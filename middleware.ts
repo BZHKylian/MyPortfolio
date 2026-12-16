@@ -5,26 +5,32 @@ export function middleware(request: NextRequest) {
     const url = request.nextUrl
     const hostname = request.headers.get('host') || ''
 
-    const rootDomain = process.env.NODE_ENV === 'production' ? process.env.ROOTDOMAIN : 'localhost:3000'
+    const fallbackDomain =
+        process.env.NODE_ENV === 'production' ? 'kylianhouedec.fr' : 'localhost:3000'
+    const rawRootDomain = process.env.ROOTDOMAIN || fallbackDomain
+    const rootDomain = rawRootDomain.replace(/^https?:\/\//, '').replace(/\/+$/, '')
 
-    // 🛑 SOLUTION : Si c'est un fichier statique (image, icône, css, js...), 
-    // on ne touche à rien et on laisse Next.js le chercher normalement dans public/
-    if (url.pathname.match(/\.(png|jpg|jpeg|svg|ico|css|js|json|webp)$/)) {
+    // Fichiers statiques : on laisse Next.js les servir directement depuis public/
+    if (url.pathname.match(/\.(png|jpg|jpeg|svg|ico|css|js|json|webp|woff2?)$/i)) {
         return NextResponse.next()
     }
 
     // 1. Si l'utilisateur visite le sous-domaine admin
     if (hostname.startsWith('admin.')) {
-        return NextResponse.rewrite(new URL(`/admin${url.pathname}`, request.url))
+        const targetPath = url.pathname === '/' ? '/admin' : `/admin${url.pathname}`
+        return NextResponse.rewrite(new URL(targetPath, request.url))
     }
 
-    // 2. Si l'utilisateur tape monsite.com/admin
+    // 2. Si l'utilisateur tape /admin sur le domaine principal
     if (url.pathname.startsWith('/admin')) {
-        const protocol = request.headers.get('x-forwarded-proto') || 'http'
+        const isLocal = rootDomain.startsWith('localhost')
+        const protocol =
+            request.headers.get('x-forwarded-proto') || (isLocal ? 'http' : 'https')
         const adminHost = `admin.${rootDomain}`
-        const cleanPath = url.pathname.replace('/admin', '')
-        
-        return NextResponse.redirect(`${protocol}://${adminHost}${cleanPath}`)
+        const restPath = url.pathname.slice('/admin'.length)
+        const cleanPath = restPath.startsWith('/') || restPath === '' ? restPath : `/${restPath}`
+
+        return NextResponse.redirect(`${protocol}://${adminHost}${cleanPath}${url.search}`)
     }
 
     return NextResponse.next()
