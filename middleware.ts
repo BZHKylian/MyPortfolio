@@ -5,7 +5,7 @@ export function middleware(request: NextRequest) {
     const url = request.nextUrl
     const hostname = request.headers.get('host') || ''
 
-    const rootDomain = process.env.NODE_ENV === 'production' ? 'monsite.com' : 'localhost:3000'
+    const rootDomain = process.env.NODE_ENV === 'production' ? process.env.ROOTDOMAIN : 'localhost:3000'
 
     // 🛑 SOLUTION : Si c'est un fichier statique (image, icône, css, js...), 
     // on ne touche à rien et on laisse Next.js le chercher normalement dans public/
