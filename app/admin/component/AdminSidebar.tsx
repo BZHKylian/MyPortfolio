@@ -10,10 +10,10 @@ type AdminSidebarProps = {
 };
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "Vue d'ensemble", icon: "📊" },
-  { href: "/admin/projects", label: "Projets", icon: "📁" },
-  { href: "/admin/messages", label: "Messages", icon: "💬", badge: "New" },
-  { href: "/admin/skills", label: "Compétences", icon: "🛠️" },
+  { href: "/", label: "Vue d'ensemble", icon: "📊" },
+  { href: "/projects", label: "Projets", icon: "📁" },
+  { href: "/messages", label: "Messages", icon: "💬", badge: "New" },
+  { href: "/skills", label: "Compétences", icon: "🛠️" },
 ];
 
 export default function AdminSidebar({
