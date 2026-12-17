@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { auth, signIn, signOut } from "@/app/api/auth/[...nextauth]/route";
 import { getAuthLogsSummary } from "@/lib/auth-logs";
 import Link from "next/link";
@@ -11,7 +12,15 @@ function formatDateFr(date: Date | string | undefined) {
   }).format(new Date(date));
 }
 
-export default async function AdminPage() {
+function AdminLoadingFallback() {
+  return (
+    <div className="flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-400">
+      Chargement de l&apos;espace administration...
+    </div>
+  );
+}
+
+async function AdminDashboardContent() {
   const session = await auth();
 
   // 🔒 CAS 1 : Non connecté
@@ -78,7 +87,7 @@ export default async function AdminPage() {
       />
 
       {/* Décalage de 72 (18rem) à gauche pour compenser la sidebar fixed */}
-      <main className="min-h-screen pl-72 bg-gradient-to-b from-[#09090b] to-[#060608]">
+      <main className="min-h-screen bg-gradient-to-b from-[#09090b] to-[#060608] pl-72">
         <div className="space-y-10 p-10">
           <header className="flex items-center justify-between">
             <div>
@@ -235,5 +244,13 @@ export default async function AdminPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense fallback={<AdminLoadingFallback />}>
+      <AdminDashboardContent />
+    </Suspense>
   );
 }
