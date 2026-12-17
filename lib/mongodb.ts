@@ -1,30 +1,34 @@
-import { MongoClient } from 'mongodb'
+import { MongoClient } from "mongodb";
 
-if (!process.env.MONGODB_URI) {
-  throw new Error('Veuillez ajouter votre MONGODB_URI dans le fichier .env.local')
+declare global {
+  // eslint-disable-next-line no-var
+  var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-const uri = process.env.MONGODB_URI
-const options = {}
-
-let client: MongoClient
-let clientPromise: Promise<MongoClient>
-
-if (process.env.NODE_ENV === 'development') {
-  // En mode dev, on utilise une variable globale pour que la connexion survive aux rechargements de Next.js
-  let globalWithMongo = global as typeof globalThis & {
-    _mongoClientPromise?: Promise<MongoClient>
+function createClientPromise(): Promise<MongoClient> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error("Veuillez ajouter votre MONGODB_URI dans le fichier .env.local");
   }
 
-  if (!globalWithMongo._mongoClientPromise) {
-    client = new MongoClient(uri, options)
-    globalWithMongo._mongoClientPromise = client.connect()
+  if (process.env.NODE_ENV === "development") {
+    if (!global._mongoClientPromise) {
+      const client = new MongoClient(uri);
+      global._mongoClientPromise = client.connect();
+    }
+    return global._mongoClientPromise;
   }
-  clientPromise = globalWithMongo._mongoClientPromise
-} else {
-  // En production, on crée une connexion normale
-  client = new MongoClient(uri, options)
-  clientPromise = client.connect()
+
+  const client = new MongoClient(uri);
+  return client.connect();
 }
 
-export default clientPromise
+const clientPromise: Promise<MongoClient> = new Proxy({} as Promise<MongoClient>, {
+  get(_target, prop, receiver) {
+    const realPromise = createClientPromise();
+    const value = Reflect.get(realPromise, prop, receiver);
+    return typeof value === "function" ? value.bind(realPromise) : value;
+  },
+});
+
+export default clientPromise;
