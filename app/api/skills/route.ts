@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
     await fs.writeFile(filePath, buffer);
     await fs.chmod(filePath, 0o644);
 
-    const imageUrl = `/asset/image/${fileName}`;
+    const imageUrl = `/api/assets/image/${fileName}`;
 
     const client = await clientPromise;
     const db = client.db(DB_NAME);
