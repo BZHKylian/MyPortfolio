@@ -6,6 +6,8 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
+RUN mkdir -p public/asset/image && chmod 755 public/asset public/asset/image
+
 RUN npm run build
 
 EXPOSE 3000
