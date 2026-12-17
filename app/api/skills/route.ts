@@ -113,6 +113,7 @@ export async function POST(req: NextRequest) {
 
     const uploadDir = path.join(process.cwd(), "public", "asset", "image");
     await fs.mkdir(uploadDir, { recursive: true });
+    await fs.chmod(uploadDir, 0o755);
 
     const baseName = slugify(name) || "skill";
     const uniqueSuffix = crypto.randomBytes(4).toString("hex");
@@ -121,6 +122,7 @@ export async function POST(req: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
     await fs.writeFile(filePath, buffer);
+    await fs.chmod(filePath, 0o644);
 
     const imageUrl = `/asset/image/${fileName}`;
 
