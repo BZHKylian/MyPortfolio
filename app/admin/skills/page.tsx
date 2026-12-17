@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { auth, signOut } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
 import Link from "next/link";
@@ -6,7 +7,15 @@ import SkillsManager, { SkillItem } from "../component/SkillsManager";
 
 const DB_NAME = process.env.MONGODB_DB || "portfolio";
 
-export default async function AdminSkillsPage() {
+function AdminSkillsFallback() {
+  return (
+    <div className="flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-400">
+      Chargement des compétences...
+    </div>
+  );
+}
+
+async function AdminSkillsContent() {
   const session = await auth();
 
   if (!session) {
@@ -92,5 +101,13 @@ export default async function AdminSkillsPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function AdminSkillsPage() {
+  return (
+    <Suspense fallback={<AdminSkillsFallback />}>
+      <AdminSkillsContent />
+    </Suspense>
   );
 }
