@@ -1,12 +1,19 @@
+import { Suspense } from "react";
 import ErrorCard3D from "./ErrorCard3D";
 
 type ErrorPageProps = {
   searchParams: Promise<{ error?: string }>;
 };
 
-export default async function AdminAuthErrorPage({
-  searchParams,
-}: ErrorPageProps) {
+function ErrorPageFallback() {
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#070709] px-6 text-zinc-400">
+      Chargement...
+    </main>
+  );
+}
+
+async function AdminAuthErrorContent({ searchParams }: ErrorPageProps) {
   const { error } = await searchParams;
   const isAccessDenied = error === "AccessDenied";
   const errorCode = error || "ACCESS_DENIED";
@@ -41,5 +48,13 @@ export default async function AdminAuthErrorPage({
 
       <ErrorCard3D isAccessDenied={isAccessDenied} errorCode={errorCode} />
     </main>
+  );
+}
+
+export default function AdminAuthErrorPage({ searchParams }: ErrorPageProps) {
+  return (
+    <Suspense fallback={<ErrorPageFallback />}>
+      <AdminAuthErrorContent searchParams={searchParams} />
+    </Suspense>
   );
 }
