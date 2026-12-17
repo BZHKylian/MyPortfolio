@@ -38,14 +38,23 @@ export default async function AdminSkillsPage() {
     .sort({ createdAt: -1 })
     .toArray();
 
-  const skills: SkillItem[] = rawSkills.map((s) => ({
-    _id: String(s._id),
-    name: String(s.name ?? ""),
-    category: String(s.category ?? ""),
-    level: String(s.level ?? ""),
-    description: String(s.description ?? ""),
-    imageUrl: String(s.imageUrl ?? ""),
-  }));
+  const skills: SkillItem[] = rawSkills.map((s) => {
+    const normalizedCategories = Array.isArray(s.categories)
+      ? s.categories.map(String)
+      : s.category
+      ? [String(s.category)]
+      : [];
+
+    return {
+      _id: String(s._id),
+      name: String(s.name ?? ""),
+      category: String(s.category ?? normalizedCategories[0] ?? ""),
+      categories: normalizedCategories,
+      level: String(s.level ?? ""),
+      description: String(s.description ?? ""),
+      imageUrl: String(s.imageUrl ?? ""),
+    };
+  });
 
   async function handleSignOut() {
     "use server";
