@@ -544,12 +544,6 @@ export default function SkillsManager({
                   </p>
                 )}
               </div>
-
-              <div className="relative mt-5 border-t border-zinc-800/70 pt-3">
-                <span className="block truncate font-mono text-[11px] text-zinc-500">
-                  {skill.imageUrl}
-                </span>
-              </div>
             </article>
           ))}
         </div>
@@ -572,12 +566,6 @@ export default function SkillsManager({
                     ? `Modifier « ${editingSkill.name} »`
                     : "Nouvelle compétence"}
                 </h3>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Image enregistrée dans{" "}
-                  <code className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-200">
-                    web/public/asset/image
-                  </code>
-                </p>
               </div>
               <button
                 type="button"
