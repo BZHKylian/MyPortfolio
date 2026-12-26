@@ -4,15 +4,32 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --admin-grid: linear-gradient(to right, rgba(24, 24, 27, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.08) 1px, transparent 1px);
+  --admin-grid: linear-gradient(to right, rgba(24, 24, 27, 0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.15) 1px, transparent 1px);
+  --site-grid-line: rgba(24, 24, 27, 0.14);
+  --site-dot-color: rgba(24, 24, 27, 0.22);
   color-scheme: light;
 }
 
 :root.dark {
   --background: #09090b;
   --foreground: #f4f4f5;
-  --admin-grid: linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  --admin-grid: linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  --site-grid-line: rgba(255, 255, 255, 0.08);
+  --site-dot-color: rgba(255, 255, 255, 0.14);
   color-scheme: dark;
+}
+
+/* Motifs de fond partagés entre l'accueil et les pages /projets */
+.bg-site-grid {
+  background-image:
+    linear-gradient(to right, var(--site-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--site-grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-site-dots {
+  background-image: radial-gradient(var(--site-dot-color) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
 }
 
 @theme inline {
@@ -45,7 +62,7 @@ body {
 
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="border-zinc-800"],
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="border-zinc-700"] {
-  border-color: #e4e4e7 !important;
+  border-color: #d4d4d8 !important;
 }
 
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-white"]:not(button):not(button *):not([class*="bg-indigo"]):not([class*="bg-gradient"]),

@@ -36,7 +36,7 @@ function getCardClasses(cardStyle: HomeCardStyle) {
       return "border border-transparent bg-neutral-100/60 dark:bg-neutral-900/40";
     case "glass":
     default:
-      return "border border-neutral-200/80 bg-neutral-50/75 backdrop-blur-md dark:border-neutral-800/80 dark:bg-neutral-900/55";
+      return "border border-neutral-300/90 bg-white/80 backdrop-blur-md shadow-sm dark:border-neutral-800/80 dark:bg-neutral-900/55 dark:shadow-none";
   }
 }
 
@@ -175,29 +175,11 @@ export default function HomeRenderer({
         );
       case "grid":
         return (
-          <div
-            className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-30"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, rgba(128,128,128,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.16) 1px, transparent 1px)",
-              backgroundSize: "36px 36px",
-              maskImage:
-                "linear-gradient(to bottom, black 25%, transparent 95%)",
-            }}
-          />
+          <div className="bg-site-grid pointer-events-none absolute inset-0" />
         );
       case "dots":
         return (
-          <div
-            className="pointer-events-none absolute inset-0 opacity-55 dark:opacity-35"
-            style={{
-              backgroundImage:
-                "radial-gradient(rgba(128,128,128,0.32) 1px, transparent 1px)",
-              backgroundSize: "22px 22px",
-              maskImage:
-                "linear-gradient(to bottom, black 25%, transparent 95%)",
-            }}
-          />
+          <div className="bg-site-dots pointer-events-none absolute inset-0" />
         );
       case "clean":
       default:

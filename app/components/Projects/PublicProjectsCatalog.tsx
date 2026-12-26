@@ -66,26 +66,10 @@ export function PublicSiteChrome({
         </div>
       )}
       {theme.backgroundStyle === "grid" && (
-        <div
-          className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-25"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(128,128,128,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.16) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
-            maskImage: "linear-gradient(to bottom, black 20%, transparent 95%)",
-          }}
-        />
+        <div className="bg-site-grid pointer-events-none absolute inset-0" />
       )}
       {theme.backgroundStyle === "dots" && (
-        <div
-          className="pointer-events-none absolute inset-0 opacity-50 dark:opacity-30"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(128,128,128,0.3) 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-            maskImage: "linear-gradient(to bottom, black 20%, transparent 95%)",
-          }}
-        />
+        <div className="bg-site-dots pointer-events-none absolute inset-0" />
       )}
 
       <div className="relative z-10 flex min-h-screen flex-col">
@@ -274,7 +258,7 @@ export default function PublicProjectsCatalog({
       ? "border border-neutral-300 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
       : theme.cardStyle === "minimal"
         ? "border border-transparent bg-neutral-100/70 dark:bg-neutral-900/40"
-        : "border border-neutral-200/80 bg-neutral-50/75 backdrop-blur-md dark:border-neutral-800/80 dark:bg-neutral-900/55";
+        : "border border-neutral-300/90 bg-white/80 backdrop-blur-md shadow-sm dark:border-neutral-800/80 dark:bg-neutral-900/55 dark:shadow-none";
 
   const hoverCls =
     theme.hoverEffect === "lift"

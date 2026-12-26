@@ -334,7 +334,7 @@ export default function PublicProjectDetail({
       ? "border border-neutral-300 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
       : theme.cardStyle === "minimal"
         ? "border border-transparent bg-neutral-100/70 dark:bg-neutral-900/40"
-        : "border border-neutral-200/80 bg-neutral-50/75 backdrop-blur-md dark:border-neutral-800/80 dark:bg-neutral-900/55";
+        : "border border-neutral-300/90 bg-white/80 backdrop-blur-md shadow-sm dark:border-neutral-800/80 dark:bg-neutral-900/55 dark:shadow-none";
 
   const hasContext =
     project.context.role ||
