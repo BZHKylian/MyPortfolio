@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Vue d'ensemble", icon: "📊" },
   { href: "/home", label: "Page d'accueil", icon: "🎨" },
   { href: "/projects", label: "Projets", icon: "📁" },
+  { href: "/cv", label: "CV & Signature", icon: "📄" },
   { href: "/messages", label: "Messages", icon: "💬", badge: "New" },
   { href: "/skills", label: "Compétences", icon: "🛠️" },
 ];

@@ -1,0 +1,262 @@
+import type {
+  HomeAccentId,
+  HomeConfig,
+  HomeTimelineItem,
+} from "./home-config";
+
+export interface CvLanguageItem {
+  id: string;
+  name: string;
+  level: string;
+}
+
+export interface CvConfig {
+  isPublic: boolean;
+  layout: "sidebar" | "classic";
+  fullName: string;
+  headline: string;
+  summary: string;
+  availability: string;
+  email: string;
+  phone: string;
+  location: string;
+  website: string;
+  autoIncludeProjects: boolean;
+  autoIncludeExperience: boolean;
+  autoIncludeEducation: boolean;
+  autoIncludeSkills: boolean;
+  maxProjects: number;
+  maxSkills: number;
+  languages: CvLanguageItem[];
+  interests: string[];
+  // Signature / footer de mail
+  signatureGreeting: string;
+  signatureCtaLabel: string;
+  signatureCtaUrl: string;
+  signatureShowSocials: boolean;
+  signatureShowAvailability: boolean;
+  signatureShowLogo: boolean;
+  updatedAt?: string;
+}
+
+export interface CvProjectSummary {
+  _id: string;
+  publicId: string;
+  title: string;
+  summary: string;
+  period: string;
+  role: string;
+  technologies: string[];
+  liveUrl: string;
+  repoUrl: string;
+}
+
+export interface CvSkillSummary {
+  _id: string;
+  name: string;
+  categories: string[];
+  level: string;
+}
+
+export interface CvResolvedData {
+  config: CvConfig;
+  accentColor: HomeAccentId;
+  websiteFallback: string;
+  socials: { id: string; icon: string; label: string; url: string }[];
+  experiences: HomeTimelineItem[];
+  educations: HomeTimelineItem[];
+  projects: CvProjectSummary[];
+  skills: CvSkillSummary[];
+}
+
+export const CV_ACCENT_HEX: Record<
+  HomeAccentId,
+  { primary: string; soft: string; text: string }
+> = {
+  indigo: { primary: "#4f46e5", soft: "#eef2ff", text: "#3730a3" },
+  emerald: { primary: "#059669", soft: "#ecfdf5", text: "#065f46" },
+  violet: { primary: "#7c3aed", soft: "#f5f3ff", text: "#5b21b6" },
+  sky: { primary: "#0284c7", soft: "#f0f9ff", text: "#075985" },
+  cyan: { primary: "#0891b2", soft: "#ecfeff", text: "#155e75" },
+  rose: { primary: "#e11d48", soft: "#fff1f2", text: "#9f1239" },
+  amber: { primary: "#d97706", soft: "#fffbeb", text: "#92400e" },
+  orange: { primary: "#ea580c", soft: "#fff7ed", text: "#9a3412" },
+};
+
+export const DEFAULT_CV_CONFIG: CvConfig = {
+  isPublic: true,
+  layout: "sidebar",
+  fullName: "Kylian Houedec",
+  headline: "Développeur Fullstack & Architecture Web",
+  summary:
+    "Passionné par la conception d'applications web modernes, performantes et maintenables. J'attache une importance particulière à la qualité du code, à la sécurité et à la documentation de mes choix techniques.",
+  availability: "Recherche une alternance",
+  email: "khouedec@proton.me",
+  phone: "",
+  location: "Bretagne, France",
+  website: "https://kylianhouedec.fr",
+  autoIncludeProjects: true,
+  autoIncludeExperience: true,
+  autoIncludeEducation: true,
+  autoIncludeSkills: true,
+  maxProjects: 4,
+  maxSkills: 16,
+  languages: [
+    { id: "lang-fr", name: "Français", level: "Langue maternelle" },
+    { id: "lang-en", name: "Anglais", level: "Technique / B2" },
+  ],
+  interests: ["Open Source", "Architecture logicielle", "Cybersécurité"],
+  signatureGreeting: "Cordialement,",
+  signatureCtaLabel: "Voir mon portfolio",
+  signatureCtaUrl: "https://kylianhouedec.fr",
+  signatureShowSocials: true,
+  signatureShowAvailability: true,
+  signatureShowLogo: true,
+};
+
+function normalizeSearchText(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+/**
+ * Détecte automatiquement les sections `timeline` de la page d'accueil
+ * correspondant à « Expérience professionnelle » et « Formation ».
+ */
+export function extractTimelineSectionsFromHome(homeConfig: HomeConfig): {
+  experiences: HomeTimelineItem[];
+  educations: HomeTimelineItem[];
+} {
+  const experiences: HomeTimelineItem[] = [];
+  const educations: HomeTimelineItem[] = [];
+
+  for (const section of homeConfig.sections) {
+    if (section.type !== "timeline") continue;
+    const key = normalizeSearchText(`${section.title} ${section.subtitle}`);
+
+    const isExperience =
+      key.includes("experience") ||
+      key.includes("professionnel") ||
+      key.includes("stage") ||
+      key.includes("carriere") ||
+      key.includes("emploi");
+
+    const isEducation =
+      key.includes("formation") ||
+      key.includes("etude") ||
+      key.includes("diplome") ||
+      key.includes("education") ||
+      key.includes("scolarite");
+
+    if (isExperience) {
+      experiences.push(...section.items);
+    } else if (isEducation) {
+      educations.push(...section.items);
+    }
+  }
+
+  return { experiences, educations };
+}
+
+export function normalizeCvConfig(raw: unknown): CvConfig {
+  if (!raw || typeof raw !== "object") {
+    return structuredClone(DEFAULT_CV_CONFIG);
+  }
+  const doc = raw as Record<string, unknown>;
+
+  const languages: CvLanguageItem[] = Array.isArray(doc.languages)
+    ? doc.languages
+        .map((entry, idx) => {
+          const r =
+            entry && typeof entry === "object"
+              ? (entry as Record<string, unknown>)
+              : {};
+          return {
+            id: String(r.id ?? `lang-${idx}`),
+            name: String(r.name ?? "").trim().slice(0, 60),
+            level: String(r.level ?? "").trim().slice(0, 60),
+          };
+        })
+        .filter((l) => l.name)
+        .slice(0, 10)
+    : structuredClone(DEFAULT_CV_CONFIG.languages);
+
+  const interests: string[] = Array.isArray(doc.interests)
+    ? doc.interests
+        .map((i) => String(i ?? "").trim().slice(0, 50))
+        .filter(Boolean)
+        .slice(0, 12)
+    : structuredClone(DEFAULT_CV_CONFIG.interests);
+
+  return {
+    isPublic: typeof doc.isPublic === "boolean" ? doc.isPublic : true,
+    layout: doc.layout === "classic" ? "classic" : "sidebar",
+    fullName:
+      String(doc.fullName ?? DEFAULT_CV_CONFIG.fullName)
+        .trim()
+        .slice(0, 100) || DEFAULT_CV_CONFIG.fullName,
+    headline: String(doc.headline ?? DEFAULT_CV_CONFIG.headline)
+      .trim()
+      .slice(0, 140),
+    summary: String(doc.summary ?? DEFAULT_CV_CONFIG.summary)
+      .trim()
+      .slice(0, 900),
+    availability: String(doc.availability ?? "").trim().slice(0, 80),
+    email: String(doc.email ?? "").trim().slice(0, 120),
+    phone: String(doc.phone ?? "").trim().slice(0, 40),
+    location: String(doc.location ?? "").trim().slice(0, 100),
+    website: String(doc.website ?? "").trim().slice(0, 200),
+    autoIncludeProjects:
+      typeof doc.autoIncludeProjects === "boolean"
+        ? doc.autoIncludeProjects
+        : true,
+    autoIncludeExperience:
+      typeof doc.autoIncludeExperience === "boolean"
+        ? doc.autoIncludeExperience
+        : true,
+    autoIncludeEducation:
+      typeof doc.autoIncludeEducation === "boolean"
+        ? doc.autoIncludeEducation
+        : true,
+    autoIncludeSkills:
+      typeof doc.autoIncludeSkills === "boolean" ? doc.autoIncludeSkills : true,
+    maxProjects: Math.min(8, Math.max(1, Number(doc.maxProjects) || 4)),
+    maxSkills: Math.min(30, Math.max(4, Number(doc.maxSkills) || 16)),
+    languages,
+    interests,
+    signatureGreeting: String(
+      doc.signatureGreeting ?? DEFAULT_CV_CONFIG.signatureGreeting
+    )
+      .trim()
+      .slice(0, 60),
+    signatureCtaLabel: String(
+      doc.signatureCtaLabel ?? DEFAULT_CV_CONFIG.signatureCtaLabel
+    )
+      .trim()
+      .slice(0, 40),
+    signatureCtaUrl: String(
+      doc.signatureCtaUrl ?? DEFAULT_CV_CONFIG.signatureCtaUrl
+    )
+      .trim()
+      .slice(0, 200),
+    signatureShowSocials:
+      typeof doc.signatureShowSocials === "boolean"
+        ? doc.signatureShowSocials
+        : true,
+    signatureShowAvailability:
+      typeof doc.signatureShowAvailability === "boolean"
+        ? doc.signatureShowAvailability
+        : true,
+    signatureShowLogo:
+      typeof doc.signatureShowLogo === "boolean" ? doc.signatureShowLogo : true,
+    updatedAt:
+      doc.updatedAt instanceof Date
+        ? doc.updatedAt.toISOString()
+        : typeof doc.updatedAt === "string"
+          ? doc.updatedAt
+          : undefined,
+  };
+}

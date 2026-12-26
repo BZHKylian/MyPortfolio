@@ -1,0 +1,601 @@
+import {
+  CV_ACCENT_HEX,
+  CvResolvedData,
+} from "./cv-config";
+
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getBaseSiteUrl(data: CvResolvedData): string {
+  const raw = data.config.website || data.websiteFallback;
+  return raw.replace(/\/+$/, "");
+}
+
+/**
+ * Génère le HTML inline (compatible Gmail, Outlook, Thunderbird, Proton Mail)
+ * de la signature / footer de mail accordée au thème du portfolio.
+ */
+export function generateSignatureHtml(data: CvResolvedData): string {
+  const { config, accentColor, socials } = data;
+  const palette = CV_ACCENT_HEX[accentColor];
+  const baseUrl = getBaseSiteUrl(data);
+  const logoSrc = `${baseUrl}/assets/image/logo/logo_dark.png`;
+  const contactParts: string[] = [];
+
+  if (config.email) {
+    contactParts.push(
+      `<a href="mailto:${escapeHtml(config.email)}" style="color:#18181b;text-decoration:none;">${escapeHtml(config.email)}</a>`
+    );
+  }
+  if (config.phone) {
+    contactParts.push(
+      `<span style="color:#3f3f46;">${escapeHtml(config.phone)}</span>`
+    );
+  }
+  if (config.location) {
+    contactParts.push(
+      `<span style="color:#71717a;">${escapeHtml(config.location)}</span>`
+    );
+  }
+
+  const socialLinks = config.signatureShowSocials
+    ? socials
+        .slice(0, 5)
+        .map(
+          (s) =>
+            `<a href="${escapeHtml(s.url)}" style="color:${palette.primary};text-decoration:none;font-weight:600;margin-right:12px;">${escapeHtml(s.label)}</a>`
+        )
+        .join("")
+    : "";
+
+  const availabilityHtml =
+    config.signatureShowAvailability && config.availability
+      ? `<div style="margin-top:6px;"><span style="display:inline-block;background:${palette.soft};color:${palette.text};border:1px solid ${palette.primary}33;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600;">${escapeHtml(config.availability)}</span></div>`
+      : "";
+
+  const ctaHtml =
+    config.signatureCtaLabel && config.signatureCtaUrl
+      ? `<a href="${escapeHtml(config.signatureCtaUrl)}" style="display:inline-block;margin-top:8px;background:${palette.primary};color:#ffffff;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;">${escapeHtml(config.signatureCtaLabel)} →</a>`
+      : "";
+
+  const logoCell = config.signatureShowLogo
+    ? `<td style="vertical-align:top;padding-right:14px;">
+        <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(config.fullName)}" width="56" height="56" style="display:block;border-radius:12px;border:1px solid #e4e4e7;background:#ffffff;padding:6px;object-fit:contain;" />
+      </td>`
+    : "";
+
+  const greetingHtml = config.signatureGreeting
+    ? `<div style="font-size:13px;color:#52525b;margin-bottom:10px;">${escapeHtml(config.signatureGreeting)}</div>`
+    : "";
+
+  return `${greetingHtml}<table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;border-collapse:collapse;border-left:4px solid ${palette.primary};padding-left:14px;">
+  <tr>
+    ${logoCell}
+    <td style="vertical-align:top;padding-left:${config.signatureShowLogo ? "0" : "12px"};">
+      <div style="font-size:16px;font-weight:700;color:#09090b;line-height:1.25;">${escapeHtml(config.fullName)}</div>
+      <div style="font-size:12px;font-weight:600;color:${palette.primary};margin-top:2px;">${escapeHtml(config.headline)}</div>
+      ${availabilityHtml}
+      ${contactParts.length > 0 ? `<div style="font-size:11px;color:#52525b;margin-top:8px;line-height:1.5;">${contactParts.join(" &nbsp;•&nbsp; ")}</div>` : ""}
+      ${socialLinks ? `<div style="font-size:11px;margin-top:6px;">${socialLinks}</div>` : ""}
+      ${ctaHtml}
+    </td>
+  </tr>
+</table>`;
+}
+
+/**
+ * Génère un document HTML autonome imprimable / exportable du CV.
+ */
+export function generateCvHtml(data: CvResolvedData): string {
+  const { config, accentColor, experiences, educations, projects, skills } = data;
+  const palette = CV_ACCENT_HEX[accentColor];
+  const visibleProjects = config.autoIncludeProjects
+    ? projects.slice(0, config.maxProjects)
+    : [];
+  const visibleSkills = config.autoIncludeSkills
+    ? skills.slice(0, config.maxSkills)
+    : [];
+  const visibleExp = config.autoIncludeExperience ? experiences : [];
+  const visibleEdu = config.autoIncludeEducation ? educations : [];
+
+  const expHtml = visibleExp
+    .map(
+      (item) => `<div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <strong style="font-size:13px;color:#09090b;">${escapeHtml(item.title)}</strong>
+          <span style="font-size:11px;color:${palette.text};font-weight:600;">${escapeHtml(item.period)}</span>
+        </div>
+        ${item.organization ? `<div style="font-size:11px;color:${palette.primary};font-weight:600;">${escapeHtml(item.organization)}</div>` : ""}
+        ${item.description ? `<p style="font-size:11px;color:#3f3f46;margin:4px 0 0;line-height:1.45;">${escapeHtml(item.description)}</p>` : ""}
+      </div>`
+    )
+    .join("");
+
+  const eduHtml = visibleEdu
+    .map(
+      (item) => `<div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <strong style="font-size:13px;color:#09090b;">${escapeHtml(item.title)}</strong>
+          <span style="font-size:11px;color:${palette.text};font-weight:600;">${escapeHtml(item.period)}</span>
+        </div>
+        ${item.organization ? `<div style="font-size:11px;color:${palette.primary};font-weight:600;">${escapeHtml(item.organization)}</div>` : ""}
+        ${item.description ? `<p style="font-size:11px;color:#3f3f46;margin:3px 0 0;line-height:1.4;">${escapeHtml(item.description)}</p>` : ""}
+      </div>`
+    )
+    .join("");
+
+  const projHtml = visibleProjects
+    .map(
+      (p) => `<div style="margin-bottom:11px;padding:10px 12px;border:1px solid #e4e4e7;border-radius:10px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <strong style="font-size:12px;color:#09090b;">${escapeHtml(p.title)}</strong>
+          <span style="font-size:10px;color:#71717a;">${escapeHtml(p.period)}</span>
+        </div>
+        ${p.summary ? `<p style="font-size:11px;color:#3f3f46;margin:4px 0 0;line-height:1.4;">${escapeHtml(p.summary)}</p>` : ""}
+        ${p.technologies.length > 0 ? `<div style="margin-top:6px;font-size:10px;color:${palette.text};font-weight:600;">${p.technologies.map(escapeHtml).join(" · ")}</div>` : ""}
+      </div>`
+    )
+    .join("");
+
+  const skillsHtml = visibleSkills
+    .map(
+      (s) =>
+        `<span style="display:inline-block;margin:0 5px 5px 0;padding:3px 8px;border-radius:6px;background:${palette.soft};color:${palette.text};font-size:10px;font-weight:600;">${escapeHtml(s.name)}</span>`
+    )
+    .join("");
+
+  const langsHtml = config.languages
+    .map(
+      (l) =>
+        `<div style="font-size:11px;margin-bottom:4px;"><strong>${escapeHtml(l.name)}</strong>${l.level ? ` — <span style="color:#52525b;">${escapeHtml(l.level)}</span>` : ""}</div>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>CV — ${escapeHtml(config.fullName)}</title>
+</head>
+<body style="margin:0;padding:24px;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;">
+  <main style="max-width:794px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+    <header style="background:${palette.primary};color:#ffffff;padding:28px 32px;">
+      <h1 style="margin:0;font-size:26px;font-weight:800;">${escapeHtml(config.fullName)}</h1>
+      <p style="margin:4px 0 0;font-size:14px;opacity:0.92;">${escapeHtml(config.headline)}</p>
+      <div style="margin-top:12px;font-size:11px;opacity:0.9;">
+        ${[config.email, config.phone, config.location, config.website].filter(Boolean).map(escapeHtml).join("  •  ")}
+      </div>
+    </header>
+    <div style="padding:28px 32px;">
+      ${config.summary ? `<p style="font-size:12px;line-height:1.55;color:#3f3f46;margin:0 0 20px;">${escapeHtml(config.summary)}</p>` : ""}
+      ${expHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:0 0 12px;">Expériences professionnelles</h2>${expHtml}` : ""}
+      ${eduHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 12px;">Formations</h2>${eduHtml}` : ""}
+      ${projHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 12px;">Projets sélectionnés</h2>${projHtml}` : ""}
+      ${skillsHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 10px;">Compétences</h2><div>${skillsHtml}</div>` : ""}
+      ${langsHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 8px;">Langues</h2>${langsHtml}` : ""}
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+  maxLines = 4
+): number {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  let line = "";
+  let currentY = y;
+  let lineCount = 0;
+
+  for (let i = 0; i < words.length; i++) {
+    const testLine = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      ctx.fillText(line, x, currentY);
+      currentY += lineHeight;
+      lineCount++;
+      line = words[i];
+      if (lineCount >= maxLines - 1) {
+        const rest = [line, ...words.slice(i + 1)].join(" ");
+        let trimmed = rest;
+        while (
+          ctx.measureText(`${trimmed}...`).width > maxWidth &&
+          trimmed.length > 0
+        ) {
+          trimmed = trimmed.slice(0, -1);
+        }
+        ctx.fillText(
+          trimmed.length < rest.length ? `${trimmed}...` : rest,
+          x,
+          currentY
+        );
+        return currentY + lineHeight;
+      }
+    } else {
+      line = testLine;
+    }
+  }
+
+  if (line) {
+    ctx.fillText(line, x, currentY);
+    currentY += lineHeight;
+  }
+  return currentY;
+}
+
+function triggerCanvasDownload(canvas: HTMLCanvasElement, filename: string) {
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+/**
+ * Exporte le CV en image PNG haute résolution (A4 2x : 1588×2246)
+ * via Canvas natif (aucune dépendance externe, compatible Tailwind v4).
+ */
+export function downloadCvPng(data: CvResolvedData) {
+  const { config, accentColor, experiences, educations, projects, skills } = data;
+  const palette = CV_ACCENT_HEX[accentColor];
+
+  const width = 794;
+  const height = 1123;
+  const scale = 2;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+
+  // Bandeau d'en-tête
+  ctx.fillStyle = palette.primary;
+  ctx.fillRect(0, 0, width, 138);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 30px Arial, sans-serif";
+  ctx.fillText(config.fullName, 40, 56);
+
+  ctx.font = "500 15px Arial, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.fillText(config.headline, 40, 82);
+
+  if (config.availability) {
+    ctx.font = "600 11px Arial, sans-serif";
+    const badgeW = ctx.measureText(config.availability).width + 20;
+    ctx.fillStyle = "rgba(255,255,255,0.2)";
+    ctx.beginPath();
+    ctx.roundRect(width - 40 - badgeW, 38, badgeW, 24, 12);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(config.availability, width - 30 - badgeW, 54);
+  }
+
+  ctx.font = "400 11px Arial, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  const contactLine = [
+    config.email,
+    config.phone,
+    config.location,
+    config.website,
+  ]
+    .filter(Boolean)
+    .join("   •   ");
+  ctx.fillText(contactLine, 40, 114);
+
+  const isSidebar = config.layout === "sidebar";
+  const mainX = isSidebar ? 250 : 40;
+  const mainW = isSidebar ? width - mainX - 40 : width - 80;
+
+  if (isSidebar) {
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(0, 138, 224, height - 138);
+    ctx.strokeStyle = "#e4e4e7";
+    ctx.beginPath();
+    ctx.moveTo(224, 138);
+    ctx.lineTo(224, height);
+    ctx.stroke();
+
+    let sideY = 172;
+
+    if (config.autoIncludeSkills && skills.length > 0) {
+      ctx.fillStyle = palette.primary;
+      ctx.font = "700 11px Arial, sans-serif";
+      ctx.fillText("COMPÉTENCES", 26, sideY);
+      sideY += 16;
+
+      let chipX = 26;
+      const chipMaxX = 200;
+      ctx.font = "600 10px Arial, sans-serif";
+      for (const skill of skills.slice(0, config.maxSkills)) {
+        const w = ctx.measureText(skill.name).width + 14;
+        if (chipX + w > chipMaxX && chipX > 26) {
+          chipX = 26;
+          sideY += 24;
+        }
+        ctx.fillStyle = palette.soft;
+        ctx.beginPath();
+        ctx.roundRect(chipX, sideY, w, 19, 5);
+        ctx.fill();
+        ctx.fillStyle = palette.text;
+        ctx.fillText(skill.name, chipX + 7, sideY + 13);
+        chipX += w + 5;
+      }
+      sideY += 42;
+    }
+
+    if (config.languages.length > 0) {
+      ctx.fillStyle = palette.primary;
+      ctx.font = "700 11px Arial, sans-serif";
+      ctx.fillText("LANGUES", 26, sideY);
+      sideY += 18;
+      for (const lang of config.languages) {
+        ctx.fillStyle = "#18181b";
+        ctx.font = "700 11px Arial, sans-serif";
+        ctx.fillText(lang.name, 26, sideY);
+        sideY += 14;
+        if (lang.level) {
+          ctx.fillStyle = "#52525b";
+          ctx.font = "400 10px Arial, sans-serif";
+          ctx.fillText(lang.level, 26, sideY);
+          sideY += 16;
+        }
+      }
+      sideY += 12;
+    }
+
+    if (config.interests.length > 0) {
+      ctx.fillStyle = palette.primary;
+      ctx.font = "700 11px Arial, sans-serif";
+      ctx.fillText("CENTRES D'INTÉRÊT", 26, sideY);
+      sideY += 18;
+      ctx.fillStyle = "#3f3f46";
+      ctx.font = "400 11px Arial, sans-serif";
+      for (const item of config.interests) {
+        ctx.fillText(`• ${item}`, 26, sideY);
+        sideY += 16;
+      }
+    }
+  }
+
+  let y = 172;
+  const drawHeading = (label: string) => {
+    if (y > height - 80) return false;
+    ctx.fillStyle = palette.primary;
+    ctx.font = "700 11px Arial, sans-serif";
+    ctx.fillText(label.toUpperCase(), mainX, y);
+    y += 6;
+    ctx.fillStyle = palette.soft;
+    ctx.fillRect(mainX, y, mainW, 2);
+    y += 18;
+    return true;
+  };
+
+  if (config.summary) {
+    ctx.fillStyle = "#3f3f46";
+    ctx.font = "400 11.5px Arial, sans-serif";
+    y = wrapCanvasText(ctx, config.summary, mainX, y, mainW, 17, 4) + 14;
+  }
+
+  const visibleExp = config.autoIncludeExperience ? experiences : [];
+  if (visibleExp.length > 0 && drawHeading("Expériences professionnelles")) {
+    for (const item of visibleExp) {
+      if (y > height - 70) break;
+      ctx.fillStyle = "#09090b";
+      ctx.font = "700 12.5px Arial, sans-serif";
+      ctx.fillText(item.title, mainX, y);
+
+      if (item.period) {
+        ctx.fillStyle = palette.text;
+        ctx.font = "600 10.5px Arial, sans-serif";
+        const pw = ctx.measureText(item.period).width;
+        ctx.fillText(item.period, mainX + mainW - pw, y);
+      }
+      y += 15;
+      if (item.organization) {
+        ctx.fillStyle = palette.primary;
+        ctx.font = "600 11px Arial, sans-serif";
+        ctx.fillText(item.organization, mainX, y);
+        y += 14;
+      }
+      if (item.description) {
+        ctx.fillStyle = "#52525b";
+        ctx.font = "400 10.5px Arial, sans-serif";
+        y = wrapCanvasText(ctx, item.description, mainX, y, mainW, 15, 3) + 6;
+      }
+      y += 6;
+    }
+  }
+
+  const visibleEdu = config.autoIncludeEducation ? educations : [];
+  if (visibleEdu.length > 0 && drawHeading("Formations")) {
+    for (const item of visibleEdu) {
+      if (y > height - 70) break;
+      ctx.fillStyle = "#09090b";
+      ctx.font = "700 12.5px Arial, sans-serif";
+      ctx.fillText(item.title, mainX, y);
+      if (item.period) {
+        ctx.fillStyle = palette.text;
+        ctx.font = "600 10.5px Arial, sans-serif";
+        const pw = ctx.measureText(item.period).width;
+        ctx.fillText(item.period, mainX + mainW - pw, y);
+      }
+      y += 15;
+      if (item.organization) {
+        ctx.fillStyle = palette.primary;
+        ctx.font = "600 11px Arial, sans-serif";
+        ctx.fillText(item.organization, mainX, y);
+        y += 14;
+      }
+      if (item.description) {
+        ctx.fillStyle = "#52525b";
+        ctx.font = "400 10.5px Arial, sans-serif";
+        y = wrapCanvasText(ctx, item.description, mainX, y, mainW, 15, 2) + 6;
+      }
+      y += 4;
+    }
+  }
+
+  const visibleProjects = config.autoIncludeProjects
+    ? projects.slice(0, config.maxProjects)
+    : [];
+  if (visibleProjects.length > 0 && drawHeading("Projets sélectionnés")) {
+    for (const p of visibleProjects) {
+      if (y > height - 75) break;
+      ctx.fillStyle = "#fafafa";
+      ctx.strokeStyle = "#e4e4e7";
+      ctx.beginPath();
+      ctx.roundRect(mainX, y - 10, mainW, 66, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#09090b";
+      ctx.font = "700 12px Arial, sans-serif";
+      ctx.fillText(p.title, mainX + 12, y + 6);
+      if (p.period) {
+        ctx.fillStyle = "#71717a";
+        ctx.font = "500 10px Arial, sans-serif";
+        const pw = ctx.measureText(p.period).width;
+        ctx.fillText(p.period, mainX + mainW - 12 - pw, y + 6);
+      }
+      if (p.summary) {
+        ctx.fillStyle = "#52525b";
+        ctx.font = "400 10px Arial, sans-serif";
+        wrapCanvasText(ctx, p.summary, mainX + 12, y + 22, mainW - 24, 13, 2);
+      }
+      if (p.technologies.length > 0) {
+        ctx.fillStyle = palette.text;
+        ctx.font = "600 9.5px Arial, sans-serif";
+        ctx.fillText(
+          p.technologies.slice(0, 6).join(" · "),
+          mainX + 12,
+          y + 49
+        );
+      }
+      y += 76;
+    }
+  }
+
+  const safeSlug =
+    config.fullName
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "cv";
+
+  triggerCanvasDownload(canvas, `cv-${safeSlug}.png`);
+}
+
+/**
+ * Exporte la signature / footer de mail en PNG haute résolution (2x).
+ */
+export function downloadSignaturePng(data: CvResolvedData) {
+  const { config, accentColor, socials } = data;
+  const palette = CV_ACCENT_HEX[accentColor];
+
+  const width = 620;
+  const height = 176;
+  const scale = 2;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = "#e4e4e7";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(1, 1, width - 2, height - 2, 16);
+  ctx.stroke();
+
+  // Barre d'accent verticale
+  ctx.fillStyle = palette.primary;
+  ctx.beginPath();
+  ctx.roundRect(16, 20, 5, height - 40, 3);
+  ctx.fill();
+
+  let x = 38;
+  if (config.signatureGreeting) {
+    ctx.fillStyle = "#71717a";
+    ctx.font = "400 12px Arial, sans-serif";
+    ctx.fillText(config.signatureGreeting, x, 34);
+  }
+
+  ctx.fillStyle = "#09090b";
+  ctx.font = "800 22px Arial, sans-serif";
+  ctx.fillText(config.fullName, x, 62);
+
+  ctx.fillStyle = palette.primary;
+  ctx.font = "600 13px Arial, sans-serif";
+  ctx.fillText(config.headline, x, 82);
+
+  let nextY = 104;
+  if (config.signatureShowAvailability && config.availability) {
+    ctx.font = "600 11px Arial, sans-serif";
+    const bw = ctx.measureText(config.availability).width + 18;
+    ctx.fillStyle = palette.soft;
+    ctx.beginPath();
+    ctx.roundRect(x, nextY - 12, bw, 20, 10);
+    ctx.fill();
+    ctx.fillStyle = palette.text;
+    ctx.fillText(config.availability, x + 9, nextY + 2);
+    nextY += 22;
+  }
+
+  const contacts = [config.email, config.phone, config.location].filter(Boolean);
+  if (contacts.length > 0) {
+    ctx.fillStyle = "#3f3f46";
+    ctx.font = "400 11.5px Arial, sans-serif";
+    ctx.fillText(contacts.join("  •  "), x, nextY + 4);
+    nextY += 18;
+  }
+
+  if (config.signatureShowSocials && socials.length > 0) {
+    ctx.fillStyle = palette.primary;
+    ctx.font = "600 11px Arial, sans-serif";
+    ctx.fillText(
+      socials
+        .slice(0, 5)
+        .map((s) => s.label)
+        .join("   •   "),
+      x,
+      nextY + 6
+    );
+  }
+
+  if (config.signatureCtaLabel) {
+    ctx.font = "600 11px Arial, sans-serif";
+    const cw = ctx.measureText(`${config.signatureCtaLabel} →`).width + 24;
+    ctx.fillStyle = palette.primary;
+    ctx.beginPath();
+    ctx.roundRect(width - 24 - cw, height - 48, cw, 28, 8);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(`${config.signatureCtaLabel} →`, width - 12 - cw, height - 30);
+  }
+
+  x = 0;
+  void x;
+  triggerCanvasDownload(canvas, "signature-mail.png");
+}
