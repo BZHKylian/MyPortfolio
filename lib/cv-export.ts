@@ -56,7 +56,7 @@ export function generateSignatureHtml(data: CvResolvedData): string {
         .slice(0, 5)
         .map(
           (s) =>
-            `<a href="${escapeHtml(s.url)}" style="color:${palette.gradEnd};text-decoration:none;font-weight:600;margin-right:12px;">${escapeHtml(s.label)}</a>`
+            `<a href="${escapeHtml(s.url)}" style="background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:${palette.primary};text-decoration:none;font-weight:600;margin-right:12px;">${escapeHtml(s.label)}</a>`
         )
         .join("")
     : "";
@@ -773,16 +773,17 @@ export async function downloadSignaturePng(data: CvResolvedData) {
   }
 
   if (config.signatureShowSocials && socials.length > 0) {
-    ctx.fillStyle = palette.gradEnd;
+    const socialText = socials
+      .slice(0, 5)
+      .map((s) => s.label)
+      .join("   •   ");
     ctx.font = "600 11.5px Arial, sans-serif";
-    ctx.fillText(
-      socials
-        .slice(0, 5)
-        .map((s) => s.label)
-        .join("   •   "),
-      x,
-      130
-    );
+    const sw = ctx.measureText(socialText).width || 180;
+    const socialGrad = ctx.createLinearGradient(x, 0, x + sw, 0);
+    socialGrad.addColorStop(0, palette.primary);
+    socialGrad.addColorStop(1, palette.gradEnd);
+    ctx.fillStyle = socialGrad;
+    ctx.fillText(socialText, x, 130);
   }
 
   // Badge disponibilité + bouton CTA alignés à droite
