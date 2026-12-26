@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
-import fs from "node:fs/promises";
+import { ensureUploadDir, writeUploadFile } from "@/lib/upload-fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
@@ -111,9 +111,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "assets", "image", "skills");
-    await fs.mkdir(uploadDir, { recursive: true });
-    await fs.chmod(uploadDir, 0o755);
+    const uploadDir = await ensureUploadDir("skills");
 
     const baseName = slugify(name) || "skill";
     const uniqueSuffix = crypto.randomBytes(4).toString("hex");
@@ -121,8 +119,7 @@ export async function POST(req: NextRequest) {
     const filePath = path.join(uploadDir, fileName);
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(filePath, buffer);
-    await fs.chmod(filePath, 0o644);
+    await writeUploadFile(filePath, buffer);
 
     const imageUrl = `/assets/image/skills/${fileName}`;
 

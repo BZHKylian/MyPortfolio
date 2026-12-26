@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
-import fs from "node:fs/promises";
+import { ensureUploadDir, writeUploadFile } from "@/lib/upload-fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
@@ -96,16 +96,13 @@ export async function PATCH(
         );
       }
 
-      const uploadDir = path.join(process.cwd(), "public", "assets", "image", "skills");
-      await fs.mkdir(uploadDir, { recursive: true });
-      await fs.chmod(uploadDir, 0o755);
+      const uploadDir = await ensureUploadDir("skills");
 
       const baseName = slugify(name) || "skill";
       const fileName = `${baseName}-${crypto.randomBytes(4).toString("hex")}${ext}`;
       const filePath = path.join(uploadDir, fileName);
 
-      await fs.writeFile(filePath, Buffer.from(await file.arrayBuffer()));
-      await fs.chmod(filePath, 0o644);
+      await writeUploadFile(filePath, Buffer.from(await file.arrayBuffer()));
       imageUrl = `/assets/image/skills/${fileName}`;
     }
 

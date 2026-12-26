@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import clientPromise from "@/lib/mongodb";
+import { ensureUploadDir, writeUploadFile } from "@/lib/upload-fs";
 import { ensureProjectPublicId } from "@/lib/project-hash";
 import { serializeProject, slugifyProject } from "@/lib/projects";
 import {
@@ -41,17 +42,14 @@ export async function saveHomeImage(
     throw new Error("Format non supporté (PNG, JPG, WebP, AVIF, SVG).");
   }
 
-  const uploadDir = getUploadDir();
-  await fs.mkdir(uploadDir, { recursive: true });
-  await fs.chmod(uploadDir, 0o755);
+  const uploadDir = await ensureUploadDir("home");
 
   const baseName = slugifyProject(baseNameInput) || "home";
   const uniqueSuffix = crypto.randomBytes(4).toString("hex");
   const fileName = `${baseName}-${uniqueSuffix}${ext}`;
   const filePath = path.join(uploadDir, fileName);
 
-  await fs.writeFile(filePath, Buffer.from(await file.arrayBuffer()));
-  await fs.chmod(filePath, 0o644);
+  await writeUploadFile(filePath, Buffer.from(await file.arrayBuffer()));
 
   return `${HOME_IMAGE_PREFIX}${fileName}`;
 }
