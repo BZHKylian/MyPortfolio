@@ -1,8 +1,11 @@
-import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import clientPromise from "@/lib/mongodb";
-import { ensureUploadDir, writeUploadFile } from "@/lib/upload-fs";
+import {
+  deleteUploadFileIfLocal,
+  ensureUploadDir,
+  writeUploadFile,
+} from "@/lib/upload-fs";
 import { ensureProjectPublicId } from "@/lib/project-hash";
 import { serializeProject, slugifyProject } from "@/lib/projects";
 import {
@@ -29,10 +32,6 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const SECTION_IMAGE_PREFIX = "sectionImage_";
 
-function getUploadDir() {
-  return path.join(process.cwd(), "public", "assets", "image", "home");
-}
-
 export async function saveHomeImage(
   file: File,
   baseNameInput: string
@@ -55,20 +54,7 @@ export async function saveHomeImage(
 }
 
 export async function deleteHomeImageIfLocal(imageUrl: string) {
-  if (!imageUrl || !imageUrl.startsWith(HOME_IMAGE_PREFIX)) return;
-  const uploadDir = getUploadDir();
-  const fileName = path.basename(imageUrl);
-  const resolvedPath = path.resolve(uploadDir, fileName);
-  if (!resolvedPath.startsWith(uploadDir + path.sep)) return;
-
-  try {
-    await fs.unlink(resolvedPath);
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code !== "ENOENT") {
-      console.warn("Unable to remove home image:", error);
-    }
-  }
+  await deleteUploadFileIfLocal(imageUrl, HOME_IMAGE_PREFIX, "home");
 }
 
 export async function getHomeConfig(): Promise<HomeConfig> {

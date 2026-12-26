@@ -179,6 +179,9 @@ export default function SkillsManager({
   const [skills, setSkills] = useState<SkillItem[]>(initialSkills);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<SkillItem | null>(null);
+  const [skillToDelete, setSkillToDelete] = useState<SkillItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Filtres & recherche (sélection multiple de catégories)
   const [search, setSearch] = useState("");
@@ -383,6 +386,30 @@ export default function SkillsManager({
     }
   }
 
+  async function confirmDeleteSkill() {
+    if (!skillToDelete) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch(`/api/skills/${skillToDelete._id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setDeleteError(data.error || "Erreur lors de la suppression.");
+        return;
+      }
+      setSkills((prev) =>
+        prev.filter((item) => item._id !== skillToDelete._id)
+      );
+      setSkillToDelete(null);
+    } catch {
+      setDeleteError("Erreur réseau lors de la suppression.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const filteredSkills = skills.filter((skill) => {
     const skillCats = skill.categories ?? [];
     const matchesCategory =
@@ -501,13 +528,25 @@ export default function SkillsManager({
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(skill)}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900/90 px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-indigo-500/50 hover:bg-indigo-500/15 hover:text-indigo-200"
-                  >
-                    Modifier
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(skill)}
+                      className="rounded-lg border border-zinc-800 bg-zinc-900/90 px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-indigo-500/50 hover:bg-indigo-500/15 hover:text-indigo-200"
+                    >
+                      Modifier
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError(null);
+                        setSkillToDelete(skill);
+                      }}
+                      className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-400 transition hover:border-rose-500/40 hover:bg-rose-500/20"
+                    >
+                      Supprimer
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -710,6 +749,53 @@ export default function SkillsManager({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modale de confirmation de suppression */}
+      {skillToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => !deleting && setSkillToDelete(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#0d0d12] p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-semibold text-white">
+              Supprimer cette compétence ?
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+              La compétence{" "}
+              <span className="font-medium text-zinc-200">
+                « {skillToDelete.name} »
+              </span>{" "}
+              et son image sur le serveur seront définitivement supprimées.
+            </p>
+            {deleteError && (
+              <div className="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                {deleteError}
+              </div>
+            )}
+            <div className="mt-5 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setSkillToDelete(null)}
+                disabled={deleting}
+                className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteSkill}
+                disabled={deleting}
+                className="rounded-xl border border-rose-500/30 bg-rose-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-rose-500 disabled:opacity-50"
+              >
+                {deleting ? "Suppression..." : "Supprimer"}
+              </button>
+            </div>
           </div>
         </div>
       )}

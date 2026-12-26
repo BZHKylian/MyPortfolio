@@ -69,3 +69,35 @@ export async function writeUploadFile(
   await fs.writeFile(filePath, buffer);
   await applyPermissions(filePath, FILE_MODE);
 }
+
+/**
+ * Supprime un fichier image local en vérifiant qu'il appartient bien au dossier
+ * attendu (protection contre le path traversal). Ignore silencieusement `ENOENT`.
+ */
+export async function deleteUploadFileIfLocal(
+  imageUrl: string,
+  expectedPrefix: string,
+  ...segments: string[]
+): Promise<void> {
+  if (!imageUrl || !imageUrl.startsWith(expectedPrefix)) return;
+
+  const uploadDir = path.join(
+    process.cwd(),
+    "public",
+    "assets",
+    "image",
+    ...segments
+  );
+  const fileName = path.basename(imageUrl);
+  const resolvedPath = path.resolve(uploadDir, fileName);
+  if (!resolvedPath.startsWith(uploadDir + path.sep)) return;
+
+  try {
+    await fs.unlink(resolvedPath);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "ENOENT") {
+      console.warn("Unable to remove local image:", error);
+    }
+  }
+}

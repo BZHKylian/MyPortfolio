@@ -83,3 +83,34 @@ export async function PUT(req: NextRequest) {
     );
   }
 }
+
+export async function DELETE() {
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+  }
+
+  try {
+    const previousConfig = await getHomeConfig();
+    const urlsToDelete = collectHomeLocalImageUrls(previousConfig.sections);
+
+    const client = await clientPromise;
+    const db = client.db(DB_NAME);
+    await db
+      .collection<{ _id: string }>("site_config")
+      .deleteOne({ _id: HOME_DOC_ID });
+
+    await Promise.all(
+      [...urlsToDelete].map((url) => deleteHomeImageIfLocal(url))
+    );
+
+    const config = await getHomeConfig();
+    return NextResponse.json({ reset: true, config });
+  } catch (error) {
+    console.error("DELETE /api/home error:", error);
+    return NextResponse.json(
+      { error: "Erreur lors de la réinitialisation de la page d'accueil." },
+      { status: 500 }
+    );
+  }
+}

@@ -2,11 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
-import { ensureUploadDir, writeUploadFile } from "@/lib/upload-fs";
+import {
+  deleteUploadFileIfLocal,
+  ensureUploadDir,
+  writeUploadFile,
+} from "@/lib/upload-fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
 const DB_NAME = process.env.MONGODB_DB || "portfolio";
+const SKILL_IMAGE_PREFIX = "/assets/image/skills/";
 
 const ALLOWED_MIME_TYPES: Record<string, string> = {
   "image/png": ".png",
@@ -36,6 +41,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
+  let newUploadedUrl = "";
   try {
     const { id } = await context.params;
     if (!ObjectId.isValid(id)) {
@@ -78,7 +84,8 @@ export async function PATCH(
       );
     }
 
-    let imageUrl = String(existing.imageUrl ?? "");
+    const previousImageUrl = String(existing.imageUrl ?? "");
+    let imageUrl = previousImageUrl;
 
     if (file instanceof File && file.size > 0) {
       if (file.size > MAX_FILE_SIZE) {
@@ -97,13 +104,13 @@ export async function PATCH(
       }
 
       const uploadDir = await ensureUploadDir("skills");
-
       const baseName = slugify(name) || "skill";
       const fileName = `${baseName}-${crypto.randomBytes(4).toString("hex")}${ext}`;
       const filePath = path.join(uploadDir, fileName);
 
       await writeUploadFile(filePath, Buffer.from(await file.arrayBuffer()));
-      imageUrl = `/assets/image/skills/${fileName}`;
+      newUploadedUrl = `${SKILL_IMAGE_PREFIX}${fileName}`;
+      imageUrl = newUploadedUrl;
     }
 
     const updateFields = {
@@ -119,6 +126,15 @@ export async function PATCH(
       .collection("skills")
       .updateOne({ _id: objectId }, { $set: updateFields });
 
+    // Supprime l'ancienne image du disque si elle a été remplacée
+    if (newUploadedUrl && previousImageUrl && previousImageUrl !== newUploadedUrl) {
+      await deleteUploadFileIfLocal(
+        previousImageUrl,
+        SKILL_IMAGE_PREFIX,
+        "skills"
+      );
+    }
+
     return NextResponse.json({
       skill: {
         ...existing,
@@ -127,9 +143,56 @@ export async function PATCH(
       },
     });
   } catch (error) {
+    if (newUploadedUrl) {
+      await deleteUploadFileIfLocal(newUploadedUrl, SKILL_IMAGE_PREFIX, "skills");
+    }
     console.error("PATCH /api/skills/[id] error:", error);
     return NextResponse.json(
       { error: "Erreur lors de la modification." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+  }
+
+  try {
+    const { id } = await context.params;
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "ID invalide." }, { status: 400 });
+    }
+
+    const client = await clientPromise;
+    const db = client.db(DB_NAME);
+    const objectId = new ObjectId(id);
+
+    const existing = await db.collection("skills").findOne({ _id: objectId });
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Compétence introuvable." },
+        { status: 404 }
+      );
+    }
+
+    await db.collection("skills").deleteOne({ _id: objectId });
+    await deleteUploadFileIfLocal(
+      String(existing.imageUrl ?? ""),
+      SKILL_IMAGE_PREFIX,
+      "skills"
+    );
+
+    return NextResponse.json({ deleted: true, _id: id });
+  } catch (error) {
+    console.error("DELETE /api/skills/[id] error:", error);
+    return NextResponse.json(
+      { error: "Erreur lors de la suppression." },
       { status: 500 }
     );
   }

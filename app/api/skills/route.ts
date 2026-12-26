@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
-import { ensureUploadDir, writeUploadFile } from "@/lib/upload-fs";
+import {
+  deleteUploadFileIfLocal,
+  ensureUploadDir,
+  writeUploadFile,
+} from "@/lib/upload-fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
@@ -62,6 +66,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
+  let savedImageUrl = "";
   try {
     const formData = await req.formData();
     const name = String(formData.get("name") ?? "").trim();
@@ -122,6 +127,7 @@ export async function POST(req: NextRequest) {
     await writeUploadFile(filePath, buffer);
 
     const imageUrl = `/assets/image/skills/${fileName}`;
+    savedImageUrl = imageUrl;
 
     const client = await clientPromise;
     const db = client.db(DB_NAME);
@@ -147,6 +153,9 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    if (savedImageUrl) {
+      await deleteUploadFileIfLocal(savedImageUrl, "/assets/image/skills/", "skills");
+    }
     console.error("POST /api/skills error:", error);
     return NextResponse.json(
       { error: "Erreur lors de l'enregistrement de la compétence." },

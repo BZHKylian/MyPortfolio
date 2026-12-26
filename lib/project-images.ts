@@ -1,7 +1,10 @@
-import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { ensureUploadDir, writeUploadFile } from "@/lib/upload-fs";
+import {
+  deleteUploadFileIfLocal,
+  ensureUploadDir,
+  writeUploadFile,
+} from "@/lib/upload-fs";
 import {
   PROJECT_IMAGE_PREFIX,
   ProjectBlock,
@@ -32,10 +35,6 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const BLOCK_IMAGE_FIELD_PREFIX = "blockImage_";
-
-function getUploadDir() {
-  return path.join(process.cwd(), "public", "assets", "image", "projects");
-}
 
 function validateImageFile(file: File, label: string): string | null {
   if (file.size > MAX_FILE_SIZE) {
@@ -69,20 +68,7 @@ export async function saveProjectImage(
 }
 
 export async function deleteProjectImageIfLocal(imageUrl: string) {
-  if (!imageUrl || !imageUrl.startsWith(PROJECT_IMAGE_PREFIX)) return;
-  const uploadDir = getUploadDir();
-  const fileName = path.basename(imageUrl);
-  const resolvedPath = path.resolve(uploadDir, fileName);
-  if (!resolvedPath.startsWith(uploadDir + path.sep)) return;
-
-  try {
-    await fs.unlink(resolvedPath);
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code !== "ENOENT") {
-      console.warn("Unable to remove project image:", error);
-    }
-  }
+  await deleteUploadFileIfLocal(imageUrl, PROJECT_IMAGE_PREFIX, "projects");
 }
 
 export interface ParsedProjectPayload {
