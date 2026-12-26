@@ -7,6 +7,7 @@
   --admin-grid: linear-gradient(to right, rgba(24, 24, 27, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(24, 24, 27, 0.08) 1px, transparent 1px);
   --site-grid-line: rgba(24, 24, 27, 0.065);
   --site-dot-color: rgba(24, 24, 27, 0.11);
+  --site-pattern-rgb: 24, 24, 27;
   color-scheme: light;
 }
 
@@ -16,6 +17,7 @@
   --admin-grid: linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   --site-grid-line: rgba(255, 255, 255, 0.05);
   --site-dot-color: rgba(255, 255, 255, 0.09);
+  --site-pattern-rgb: 255, 255, 255;
   color-scheme: dark;
 }
 

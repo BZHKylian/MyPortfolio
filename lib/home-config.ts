@@ -268,6 +268,8 @@ export interface HomeNavbarConfig {
 export interface HomeThemeConfig {
   accentColor: HomeAccentId;
   backgroundStyle: HomeBackgroundStyle;
+  patternOpacity: number;
+  patternSize: number;
   cardStyle: HomeCardStyle;
   radius: HomeRadiusStyle;
   fontStyle: HomeFontStyle;
@@ -776,6 +778,8 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
   theme: {
     accentColor: "indigo",
     backgroundStyle: "aurora",
+    patternOpacity: 10,
+    patternSize: 1,
     cardStyle: "glass",
     radius: "rounded",
     fontStyle: "sans",
@@ -1127,6 +1131,8 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
 
   const accentRaw = String(rawTheme.accentColor ?? "indigo");
   const bgRaw = String(rawTheme.backgroundStyle ?? "aurora");
+  const patternOpacityRaw = Number(rawTheme.patternOpacity);
+  const patternSizeRaw = Number(rawTheme.patternSize);
   const cardRaw = String(rawTheme.cardStyle ?? "glass");
   const radiusRaw = String(rawTheme.radius ?? "rounded");
   const fontRaw = String(rawTheme.fontStyle ?? "sans");
@@ -1294,6 +1300,12 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
     backgroundStyle: VALID_BACKGROUNDS.has(bgRaw)
       ? (bgRaw as HomeBackgroundStyle)
       : "aurora",
+    patternOpacity: Number.isFinite(patternOpacityRaw)
+      ? Math.min(100, Math.max(0, Math.round(patternOpacityRaw)))
+      : 10,
+    patternSize: Number.isFinite(patternSizeRaw)
+      ? Math.min(30, Math.max(1, Math.round(patternSizeRaw)))
+      : 1,
     cardStyle: VALID_CARD_STYLES.has(cardRaw)
       ? (cardRaw as HomeCardStyle)
       : "glass",

@@ -173,14 +173,36 @@ export default function HomeRenderer({
             />
           </div>
         );
-      case "grid":
+      case "grid": {
+        const size = config.theme.patternSize;
+        const opacity = config.theme.patternOpacity / 100;
+        const cellSize = Math.max(36, size * 2 + 24);
         return (
-          <div className="bg-site-grid pointer-events-none absolute inset-0 z-0" />
+          <div
+            className="pointer-events-none absolute inset-0 z-0"
+            style={{
+              backgroundImage: `linear-gradient(to right, rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px), linear-gradient(to bottom, rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px)`,
+              backgroundSize: `${cellSize}px ${cellSize}px`,
+              opacity,
+            }}
+          />
         );
-      case "dots":
+      }
+      case "dots": {
+        const size = config.theme.patternSize;
+        const opacity = config.theme.patternOpacity / 100;
+        const cellSize = Math.max(22, size * 2 + 16);
         return (
-          <div className="bg-site-dots pointer-events-none absolute inset-0 z-0" />
+          <div
+            className="pointer-events-none absolute inset-0 z-0"
+            style={{
+              backgroundImage: `radial-gradient(rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px)`,
+              backgroundSize: `${cellSize}px ${cellSize}px`,
+              opacity,
+            }}
+          />
         );
+      }
       case "clean":
       default:
         return null;

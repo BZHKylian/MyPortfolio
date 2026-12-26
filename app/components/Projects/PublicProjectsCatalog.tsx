@@ -66,10 +66,24 @@ export function PublicSiteChrome({
         </div>
       )}
       {theme.backgroundStyle === "grid" && (
-        <div className="bg-site-grid pointer-events-none absolute inset-0 z-0" />
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            backgroundImage: `linear-gradient(to right, rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px), linear-gradient(to bottom, rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px)`,
+            backgroundSize: `${Math.max(36, theme.patternSize * 2 + 24)}px ${Math.max(36, theme.patternSize * 2 + 24)}px`,
+            opacity: theme.patternOpacity / 100,
+          }}
+        />
       )}
       {theme.backgroundStyle === "dots" && (
-        <div className="bg-site-dots pointer-events-none absolute inset-0 z-0" />
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            backgroundImage: `radial-gradient(rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px)`,
+            backgroundSize: `${Math.max(22, theme.patternSize * 2 + 16)}px ${Math.max(22, theme.patternSize * 2 + 16)}px`,
+            opacity: theme.patternOpacity / 100,
+          }}
+        />
       )}
 
       <div className="relative z-10 flex min-h-screen flex-col">

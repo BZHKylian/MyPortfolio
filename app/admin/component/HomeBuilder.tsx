@@ -1547,6 +1547,79 @@ export default function HomeBuilder({
                       </button>
                     ))}
                   </div>
+
+                  {(config.theme.backgroundStyle === "grid" ||
+                    config.theme.backgroundStyle === "dots") && (
+                    <div className="mt-3 space-y-3 rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-3">
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                          <label
+                            htmlFor="pattern-opacity"
+                            className="font-medium text-zinc-300"
+                          >
+                            {config.theme.backgroundStyle === "grid"
+                              ? "Visibilité des lignes"
+                              : "Visibilité des points"}
+                          </label>
+                          <span className="font-mono font-semibold text-indigo-400">
+                            {config.theme.patternOpacity}%
+                          </span>
+                        </div>
+                        <input
+                          id="pattern-opacity"
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={1}
+                          value={config.theme.patternOpacity}
+                          onChange={(e) =>
+                            updateConfig((prev) => ({
+                              ...prev,
+                              theme: {
+                                ...prev.theme,
+                                patternOpacity: Number(e.target.value),
+                              },
+                            }))
+                          }
+                          className="h-2 w-full cursor-pointer accent-indigo-500"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                          <label
+                            htmlFor="pattern-size"
+                            className="font-medium text-zinc-300"
+                          >
+                            {config.theme.backgroundStyle === "grid"
+                              ? "Épaisseur des lignes"
+                              : "Grosseur des points"}
+                          </label>
+                          <span className="font-mono font-semibold text-indigo-400">
+                            {config.theme.patternSize}px
+                          </span>
+                        </div>
+                        <input
+                          id="pattern-size"
+                          type="range"
+                          min={1}
+                          max={30}
+                          step={1}
+                          value={config.theme.patternSize}
+                          onChange={(e) =>
+                            updateConfig((prev) => ({
+                              ...prev,
+                              theme: {
+                                ...prev.theme,
+                                patternSize: Number(e.target.value),
+                              },
+                            }))
+                          }
+                          className="h-2 w-full cursor-pointer accent-indigo-500"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
