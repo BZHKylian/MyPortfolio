@@ -1173,16 +1173,10 @@ export default function CvBuilder({
                       backgroundColor: CV_ACCENT_HEX[initialData.accentColor].primary,
                     }}
                   />
-                  {/* Rond rose décoratif à l'emplacement de la photo de profil LinkedIn */}
-                  <div className="pointer-events-none absolute -bottom-10 left-6 h-32 w-32 rounded-full bg-rose-500/20 ring-2 ring-rose-400/70 blur-[1px] sm:left-8 sm:h-36 sm:w-36" />
-                  <div className="pointer-events-none absolute -bottom-6 left-8 flex h-24 w-24 items-center justify-center rounded-full border-2 border-rose-400/80 bg-rose-500/15 text-[9px] font-medium text-rose-200/80">
-                    Photo
-                  </div>
-
-                  <div className="relative z-10 flex h-full flex-col justify-center pl-[22%]">
+                  <div className="relative z-10 flex h-full flex-col justify-center pl-[29%]">
                     {bannerShowAvailability && config.availability && (
                       <span
-                        className="mb-2 inline-flex w-fit rounded-full border px-2.5 py-0.5 text-[10px] font-semibold text-white"
+                        className="mb-2 inline-flex w-fit rounded-full border px-3 py-0.5 text-[11px] font-semibold text-white"
                         style={{
                           borderColor: `${CV_ACCENT_HEX[initialData.accentColor].primary}88`,
                           backgroundColor: `${CV_ACCENT_HEX[initialData.accentColor].primary}30`,
@@ -1192,7 +1186,7 @@ export default function CvBuilder({
                       </span>
                     )}
                     <p
-                      className="text-xl font-extrabold tracking-tight sm:text-3xl"
+                      className="text-2xl font-extrabold tracking-tight sm:text-4xl"
                       style={{
                         backgroundImage: `linear-gradient(90deg, ${CV_ACCENT_HEX[initialData.accentColor].primary}, ${CV_ACCENT_HEX[initialData.accentColor].gradEnd})`,
                         WebkitBackgroundClip: "text",
@@ -1201,7 +1195,7 @@ export default function CvBuilder({
                     >
                       {config.fullName}
                     </p>
-                    <p className="mt-0.5 text-xs font-medium text-white/90 sm:text-sm">
+                    <p className="mt-1 text-xs font-medium text-white/90 sm:text-base">
                       {config.headline}
                     </p>
                     {bannerShowTech && initialData.skills.length > 0 && (
@@ -1209,33 +1203,31 @@ export default function CvBuilder({
                         {initialData.skills.slice(0, 6).map((skill) => (
                           <span
                             key={skill._id}
-                            className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-zinc-200"
+                            className="rounded-md border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-200"
                           >
                             {skill.name}
                           </span>
                         ))}
                       </div>
                     )}
+                    {bannerShowSite && config.website && (
+                      <span
+                        className="mt-2 text-xs font-semibold sm:text-sm"
+                        style={{
+                          color: CV_ACCENT_HEX[initialData.accentColor].gradEnd,
+                        }}
+                      >
+                        {config.website
+                          .replace(/^https?:\/\//, "")
+                          .replace(/\/+$/, "")}
+                      </span>
+                    )}
                   </div>
-
-                  {bannerShowSite && config.website && (
-                    <span
-                      className="absolute bottom-3 right-5 z-10 text-[11px] font-semibold"
-                      style={{
-                        color: CV_ACCENT_HEX[initialData.accentColor].gradEnd,
-                      }}
-                    >
-                      {config.website
-                        .replace(/^https?:\/\//, "")
-                        .replace(/\/+$/, "")}
-                    </span>
-                  )}
                 </div>
               </div>
               <p className="text-[11px] text-zinc-500">
-                Le rond rose est exporté sur la bannière PNG pour encadrer ta
-                photo de profil LinkedIn. La photo choisie reste utilisée pour
-                le CV et la signature mail.
+                Export haute netteté (3× — 4752×1188 px). Le contenu est décalé
+                à droite pour rester bien dégagé de la photo de profil LinkedIn.
               </p>
             </div>
           ) : (

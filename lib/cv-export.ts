@@ -818,9 +818,9 @@ export async function downloadSignaturePng(data: CvResolvedData) {
 }
 
 /**
- * Exporte une bannière LinkedIn (ratio officiel 4:1 — 1584×396px, rendu 2x)
+ * Exporte une bannière LinkedIn (ratio officiel 4:1 — 1584×396px, rendu 3x haute netteté)
  * reprenant le style quadrillé sombre, le nom en dégradé et la stack technique.
- * La zone bas-gauche reste dégagée pour la photo de profil LinkedIn.
+ * Le contenu est décalé vers la droite pour rester bien dégagé de la photo de profil LinkedIn.
  */
 export async function downloadLinkedinBannerPng(
   data: CvResolvedData,
@@ -834,7 +834,7 @@ export async function downloadLinkedinBannerPng(
 
   const width = 1584;
   const height = 396;
-  const scale = 2;
+  const scale = 3;
 
   const canvas = document.createElement("canvas");
   canvas.width = width * scale;
@@ -844,11 +844,11 @@ export async function downloadLinkedinBannerPng(
 
   ctx.scale(scale, scale);
 
-  // Fond sombre + quadrillage
+  // Fond sombre + quadrillage net
   ctx.fillStyle = "#09090b";
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = "rgba(255,255,255,0.075)";
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
   ctx.lineWidth = 1.5;
   for (let gx = 0; gx < width; gx += 44) {
     ctx.beginPath();
@@ -865,12 +865,12 @@ export async function downloadLinkedinBannerPng(
 
   // Halos lumineux accentués
   const halo1 = ctx.createRadialGradient(
-    width * 0.82,
+    width * 0.85,
     height * 0.25,
     20,
-    width * 0.82,
+    width * 0.85,
     height * 0.25,
-    380
+    420
   );
   halo1.addColorStop(0, `${palette.primary}55`);
   halo1.addColorStop(1, "transparent");
@@ -878,105 +878,97 @@ export async function downloadLinkedinBannerPng(
   ctx.fillRect(0, 0, width, height);
 
   const halo2 = ctx.createRadialGradient(
-    width * 0.45,
-    height * 0.9,
+    width * 0.52,
+    height * 0.92,
     20,
-    width * 0.45,
-    height * 0.9,
-    340
+    width * 0.52,
+    height * 0.92,
+    360
   );
   halo2.addColorStop(0, `${palette.gradEnd}38`);
   halo2.addColorStop(1, "transparent");
   ctx.fillStyle = halo2;
   ctx.fillRect(0, 0, width, height);
 
-  // Rond rose décoratif à l'emplacement de la photo de profil LinkedIn (en bas à gauche)
-  const ringCx = 185;
-  const ringCy = height - 42;
-  const ringGlow = ctx.createRadialGradient(
-    ringCx,
-    ringCy,
-    60,
-    ringCx,
-    ringCy,
-    210
-  );
-  ringGlow.addColorStop(0, "rgba(244, 63, 94, 0.35)");
-  ringGlow.addColorStop(0.65, "rgba(244, 63, 94, 0.12)");
-  ringGlow.addColorStop(1, "transparent");
-  ctx.fillStyle = ringGlow;
-  ctx.beginPath();
-  ctx.arc(ringCx, ringCy, 210, 0, Math.PI * 2);
-  ctx.fill();
+  // Contenu décalé nettement à droite pour laisser respirer la photo de profil LinkedIn
+  const contentX = 470;
+  const maxContentRight = width - 72;
 
-  ctx.strokeStyle = "rgba(251, 113, 133, 0.7)";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(ringCx, ringCy, 118, 0, Math.PI * 2);
-  ctx.stroke();
+  const hasAvail = showAvailability && Boolean(config.availability);
+  const visibleSkills = showTech ? skills.slice(0, 6) : [];
+  const hasTech = visibleSkills.length > 0;
+  const cleanUrl =
+    showSite && config.website
+      ? config.website.replace(/^https?:\/\//, "").replace(/\/+$/, "")
+      : "";
+  const hasSite = Boolean(cleanUrl);
 
-  // Contenu décalé à droite (zone de sécurité photo de profil LinkedIn à gauche)
-  const contentX = 360;
-  let y = 128;
+  // Centrage vertical dynamique de l'ensemble du bloc texte
+  const totalBlockH =
+    (hasAvail ? 52 : 0) +
+    76 + // Nom
+    48 + // Titre
+    (hasTech ? 56 : 0) +
+    (hasSite ? 38 : 0);
+  let y = Math.max(54, (height - totalBlockH) / 2);
 
-  if (showAvailability && config.availability) {
-    ctx.font = "600 18px Arial, sans-serif";
-    const bw = ctx.measureText(config.availability).width + 36;
+  if (hasAvail) {
+    ctx.font = "600 19px Arial, sans-serif";
+    const bw = ctx.measureText(config.availability).width + 40;
     ctx.fillStyle = `${palette.primary}30`;
     ctx.beginPath();
-    ctx.roundRect(contentX, y - 24, bw, 38, 19);
+    ctx.roundRect(contentX, y, bw, 40, 20);
     ctx.fill();
     ctx.strokeStyle = `${palette.primary}99`;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(config.availability, contentX + 18, y);
-    y += 66;
+    ctx.fillText(config.availability, contentX + 20, y + 26);
+    y += 56;
   }
 
   // Nom en dégradé
-  ctx.font = "800 58px Arial, sans-serif";
-  const nw = ctx.measureText(config.fullName).width || 400;
+  ctx.font = "800 72px Arial, sans-serif";
+  const nw = ctx.measureText(config.fullName).width || 460;
   const grad = ctx.createLinearGradient(contentX, 0, contentX + nw, 0);
   grad.addColorStop(0, palette.primary);
   grad.addColorStop(1, palette.gradEnd);
   ctx.fillStyle = grad;
-  ctx.fillText(config.fullName, contentX, y);
-  y += 46;
+  ctx.fillText(config.fullName, contentX, y + 60);
+  y += 78;
 
   // Sous-titre
   ctx.fillStyle = "#f4f4f5";
-  ctx.font = "500 26px Arial, sans-serif";
-  ctx.fillText(config.headline, contentX, y);
+  ctx.font = "500 30px Arial, sans-serif";
+  ctx.fillText(config.headline, contentX, y + 26);
   y += 48;
 
   // Stack technique en badges
-  if (showTech && skills.length > 0) {
+  if (hasTech) {
     let chipX = contentX;
-    ctx.font = "600 16px Arial, sans-serif";
-    for (const skill of skills.slice(0, 7)) {
-      const tw = ctx.measureText(skill.name).width + 28;
-      if (chipX + tw > width - 80) break;
+    ctx.font = "600 18px Arial, sans-serif";
+    for (const skill of visibleSkills) {
+      const tw = ctx.measureText(skill.name).width + 32;
+      if (chipX + tw > maxContentRight) break;
       ctx.fillStyle = "rgba(255,255,255,0.08)";
       ctx.beginPath();
-      ctx.roundRect(chipX, y - 22, tw, 34, 10);
+      ctx.roundRect(chipX, y + 6, tw, 38, 10);
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.16)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 1.25;
       ctx.stroke();
       ctx.fillStyle = "#e4e4e7";
-      ctx.fillText(skill.name, chipX + 14, y);
+      ctx.fillText(skill.name, chipX + 16, y + 31);
       chipX += tw + 12;
     }
+    y += 58;
   }
 
-  // Site web discret en bas à droite
-  if (showSite && config.website) {
-    const cleanUrl = config.website.replace(/^https?:\/\//, "").replace(/\/+$/, "");
-    ctx.font = "600 19px Arial, sans-serif";
-    const uw = ctx.measureText(cleanUrl).width;
+  // Lien du site sous le reste du contenu
+  if (hasSite) {
+    ctx.font = "600 22px Arial, sans-serif";
     ctx.fillStyle = palette.gradEnd;
-    ctx.fillText(cleanUrl, width - 64 - uw, height - 42);
+    ctx.fillText(cleanUrl, contentX, y + 24);
   }
 
   triggerCanvasDownload(canvas, "banniere-linkedin.png");
