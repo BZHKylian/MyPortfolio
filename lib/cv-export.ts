@@ -63,18 +63,26 @@ export function generateSignatureHtml(data: CvResolvedData): string {
 
   const availabilityHtml =
     config.signatureShowAvailability && config.availability
-      ? `<div style="margin-top:6px;"><span style="display:inline-block;background:${palette.primary}29;color:#ffffff;border:1px solid ${palette.primary}80;border-radius:999px;padding:2px 10px;font-size:10px;font-weight:600;">${escapeHtml(config.availability)}</span></div>`
+      ? `<div style="margin-bottom:10px;"><span style="display:inline-block;background:${palette.primary}29;color:#ffffff;border:1px solid ${palette.primary}80;border-radius:999px;padding:3px 11px;font-size:10px;font-weight:600;white-space:nowrap;">${escapeHtml(config.availability)}</span></div>`
       : "";
 
   const ctaHtml =
     config.signatureCtaLabel && config.signatureCtaUrl
-      ? `<a href="${escapeHtml(config.signatureCtaUrl)}" style="display:inline-block;margin-top:10px;background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});color:#ffffff;text-decoration:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;">${escapeHtml(config.signatureCtaLabel)} →</a>`
+      ? `<a href="${escapeHtml(config.signatureCtaUrl)}" style="display:inline-block;background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});color:#ffffff;text-decoration:none;padding:7px 14px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap;">${escapeHtml(config.signatureCtaLabel)} →</a>`
+      : "";
+
+  const rightCell =
+    availabilityHtml || ctaHtml
+      ? `<td style="vertical-align:middle;text-align:right;padding-left:20px;white-space:nowrap;">
+            ${availabilityHtml}
+            ${ctaHtml}
+          </td>`
       : "";
 
   const photoCell =
     config.showHeroImage && avatarSrc
-      ? `<td style="vertical-align:middle;padding-right:16px;">
-        <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(config.fullName)}" width="64" height="64" style="display:block;border-radius:14px;border:2px solid ${palette.primary}99;background:#18181b;object-fit:cover;" />
+      ? `<td style="vertical-align:middle;padding-right:18px;width:80px;">
+        <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(config.fullName)}" width="80" height="80" style="display:block;width:80px;height:80px;border-radius:16px;border:2px solid ${palette.primary}99;background:#18181b;object-fit:cover;" />
       </td>`
       : "";
 
@@ -82,20 +90,19 @@ export function generateSignatureHtml(data: CvResolvedData): string {
     ? `<div style="font-size:13px;color:#52525b;margin-bottom:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">${escapeHtml(config.signatureGreeting)}</div>`
     : "";
 
-  return `${greetingHtml}<table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;border-collapse:collapse;background-color:#09090b;background-image:linear-gradient(to right,rgba(255,255,255,0.08) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,0.08) 1px,transparent 1px);background-size:24px 24px;border-radius:16px;border:1px solid #27272a;overflow:hidden;">
+  return `${greetingHtml}<table cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:720px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;border-collapse:collapse;background-color:#09090b;background-image:linear-gradient(to right,rgba(255,255,255,0.08) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,0.08) 1px,transparent 1px);background-size:24px 24px;border-radius:16px;border:1px solid #27272a;overflow:hidden;">
   <tr>
-    <td style="padding:18px 22px;">
-      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+    <td style="padding:18px 24px;">
+      <table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
         <tr>
           ${photoCell}
           <td style="vertical-align:middle;">
-            <div style="font-size:18px;font-weight:800;line-height:1.2;background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:${palette.primary};">${escapeHtml(config.fullName)}</div>
-            <div style="font-size:12px;font-weight:500;color:#f4f4f5;margin-top:2px;">${escapeHtml(config.headline)}</div>
-            ${availabilityHtml}
-            ${contactParts.length > 0 ? `<div style="font-size:11px;color:#a1a1aa;margin-top:8px;line-height:1.5;">${contactParts.join(" &nbsp;•&nbsp; ")}</div>` : ""}
-            ${socialLinks ? `<div style="font-size:11px;margin-top:6px;">${socialLinks}</div>` : ""}
-            ${ctaHtml}
+            <div style="font-size:20px;font-weight:800;line-height:1.2;background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:${palette.primary};">${escapeHtml(config.fullName)}</div>
+            <div style="font-size:12.5px;font-weight:500;color:#f4f4f5;margin-top:2px;">${escapeHtml(config.headline)}</div>
+            ${contactParts.length > 0 ? `<div style="font-size:11px;color:#a1a1aa;margin-top:7px;line-height:1.45;">${contactParts.join(" &nbsp;•&nbsp; ")}</div>` : ""}
+            ${socialLinks ? `<div style="font-size:11px;margin-top:5px;">${socialLinks}</div>` : ""}
           </td>
+          ${rightCell}
         </tr>
       </table>
     </td>
@@ -678,8 +685,8 @@ export async function downloadSignaturePng(data: CvResolvedData) {
   const { config, accentColor, heroImageUrl, socials } = data;
   const palette = CV_ACCENT_HEX[accentColor];
 
-  const width = 660;
-  const height = 186;
+  const width = 820;
+  const height = 156;
   const scale = 2;
 
   const canvas = document.createElement("canvas");
@@ -719,7 +726,7 @@ export async function downloadSignaturePng(data: CvResolvedData) {
   if (config.showHeroImage && photoUrl) {
     const heroImg = await loadImageElement(photoUrl);
     if (heroImg) {
-      const size = 84;
+      const size = 94;
       const iy = (height - size) / 2;
       ctx.save();
       ctx.beginPath();
@@ -735,82 +742,78 @@ export async function downloadSignaturePng(data: CvResolvedData) {
       ctx.beginPath();
       ctx.roundRect(x, iy, size, size, 16);
       ctx.stroke();
-      x += size + 22;
+      x += size + 24;
     }
   }
 
+  // Bloc identité + coordonnées + réseaux au centre
   if (config.signatureGreeting) {
     ctx.fillStyle = "rgba(255,255,255,0.55)";
-    ctx.font = "400 11.5px Arial, sans-serif";
-    ctx.fillText(config.signatureGreeting, x, 36);
+    ctx.font = "400 11px Arial, sans-serif";
+    ctx.fillText(config.signatureGreeting, x, 34);
   }
 
-  ctx.font = "800 24px Arial, sans-serif";
+  ctx.font = "800 25px Arial, sans-serif";
   const nw = ctx.measureText(config.fullName).width || 220;
   const grad = ctx.createLinearGradient(x, 0, x + nw, 0);
   grad.addColorStop(0, palette.primary);
   grad.addColorStop(1, palette.gradEnd);
   ctx.fillStyle = grad;
-  ctx.fillText(config.fullName, x, 66);
+  ctx.fillText(config.fullName, x, 64);
 
   ctx.fillStyle = "#f4f4f5";
-  ctx.font = "500 13px Arial, sans-serif";
-  ctx.fillText(config.headline, x, 88);
-
-  let nextY = 112;
-  if (config.signatureShowAvailability && config.availability) {
-    ctx.font = "600 10.5px Arial, sans-serif";
-    const bw = ctx.measureText(config.availability).width + 18;
-    ctx.fillStyle = `${palette.primary}33`;
-    ctx.beginPath();
-    ctx.roundRect(x, nextY - 12, bw, 20, 10);
-    ctx.fill();
-    ctx.strokeStyle = `${palette.primary}88`;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(config.availability, x + 9, nextY + 2);
-    nextY += 22;
-  }
+  ctx.font = "500 13.5px Arial, sans-serif";
+  ctx.fillText(config.headline, x, 86);
 
   const contacts = [config.email, config.phone, config.location].filter(Boolean);
   if (contacts.length > 0) {
     ctx.fillStyle = "#a1a1aa";
-    ctx.font = "400 11px Arial, sans-serif";
-    ctx.fillText(contacts.join("  •  "), x, nextY + 4);
-    nextY += 18;
+    ctx.font = "400 11.5px Arial, sans-serif";
+    ctx.fillText(contacts.join("  •  "), x, 110);
   }
 
   if (config.signatureShowSocials && socials.length > 0) {
     ctx.fillStyle = palette.gradEnd;
-    ctx.font = "600 11px Arial, sans-serif";
+    ctx.font = "600 11.5px Arial, sans-serif";
     ctx.fillText(
       socials
         .slice(0, 5)
         .map((s) => s.label)
         .join("   •   "),
       x,
-      nextY + 6
+      130
     );
   }
 
+  // Badge disponibilité + bouton CTA alignés à droite
+  if (config.signatureShowAvailability && config.availability) {
+    ctx.font = "600 10.5px Arial, sans-serif";
+    const bw = ctx.measureText(config.availability).width + 22;
+    const bx = width - 28 - bw;
+    ctx.fillStyle = `${palette.primary}33`;
+    ctx.beginPath();
+    ctx.roundRect(bx, 40, bw, 24, 12);
+    ctx.fill();
+    ctx.strokeStyle = `${palette.primary}88`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(config.availability, bx + 11, 56);
+  }
+
   if (config.signatureCtaLabel) {
-    ctx.font = "700 11px Arial, sans-serif";
-    const cw = ctx.measureText(`${config.signatureCtaLabel} →`).width + 24;
-    const btnGrad = ctx.createLinearGradient(
-      width - 24 - cw,
-      0,
-      width - 24,
-      0
-    );
+    ctx.font = "700 11.5px Arial, sans-serif";
+    const cw = ctx.measureText(`${config.signatureCtaLabel} →`).width + 26;
+    const cx = width - 28 - cw;
+    const btnGrad = ctx.createLinearGradient(cx, 0, cx + cw, 0);
     btnGrad.addColorStop(0, palette.primary);
     btnGrad.addColorStop(1, palette.gradEnd);
     ctx.fillStyle = btnGrad;
     ctx.beginPath();
-    ctx.roundRect(width - 24 - cw, height - 48, cw, 28, 8);
+    ctx.roundRect(cx, height - 62, cw, 30, 8);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(`${config.signatureCtaLabel} →`, width - 12 - cw, height - 30);
+    ctx.fillText(`${config.signatureCtaLabel} →`, cx + 13, height - 43);
   }
 
   ctx.restore();
