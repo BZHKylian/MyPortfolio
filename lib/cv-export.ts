@@ -476,11 +476,17 @@ export async function downloadCvPng(data: CvResolvedData) {
 
   const visibleExp = config.autoIncludeExperience ? experiences : [];
   if (visibleExp.length > 0 && drawHeading("Expériences professionnelles")) {
+    const startLineY = y - 6;
+    const itemCenters: number[] = [];
+    const textX = mainX + 16;
+    const textW = mainW - 16;
+
     for (const item of visibleExp) {
       if (y > height - 70) break;
+      itemCenters.push(y - 4);
       ctx.fillStyle = "#09090b";
       ctx.font = "700 12.5px Arial, sans-serif";
-      ctx.fillText(item.title, mainX, y);
+      ctx.fillText(item.title, textX, y);
 
       if (item.period) {
         ctx.fillStyle = palette.text;
@@ -492,25 +498,46 @@ export async function downloadCvPng(data: CvResolvedData) {
       if (item.organization) {
         ctx.fillStyle = palette.primary;
         ctx.font = "600 11px Arial, sans-serif";
-        ctx.fillText(item.organization, mainX, y);
+        ctx.fillText(item.organization, textX, y);
         y += 14;
       }
       if (item.description) {
         ctx.fillStyle = "#52525b";
         ctx.font = "400 10.5px Arial, sans-serif";
-        y = wrapCanvasText(ctx, item.description, mainX, y, mainW, 15, 3) + 6;
+        y = wrapCanvasText(ctx, item.description, textX, y, textW, 15, 3) + 6;
       }
       y += 6;
+    }
+
+    // Trait vertical de frise + points
+    const endLineY = Math.max(startLineY, y - 14);
+    ctx.strokeStyle = palette.soft;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(mainX + 4, startLineY);
+    ctx.lineTo(mainX + 4, endLineY);
+    ctx.stroke();
+    for (const cy of itemCenters) {
+      ctx.fillStyle = palette.primary;
+      ctx.beginPath();
+      ctx.arc(mainX + 4, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
   const visibleEdu = config.autoIncludeEducation ? educations : [];
   if (visibleEdu.length > 0 && drawHeading("Formations")) {
+    const startLineY = y - 6;
+    const itemCenters: number[] = [];
+    const textX = mainX + 16;
+    const textW = mainW - 16;
+
     for (const item of visibleEdu) {
       if (y > height - 70) break;
+      itemCenters.push(y - 4);
       ctx.fillStyle = "#09090b";
       ctx.font = "700 12.5px Arial, sans-serif";
-      ctx.fillText(item.title, mainX, y);
+      ctx.fillText(item.title, textX, y);
       if (item.period) {
         ctx.fillStyle = palette.text;
         ctx.font = "600 10.5px Arial, sans-serif";
@@ -521,15 +548,29 @@ export async function downloadCvPng(data: CvResolvedData) {
       if (item.organization) {
         ctx.fillStyle = palette.primary;
         ctx.font = "600 11px Arial, sans-serif";
-        ctx.fillText(item.organization, mainX, y);
+        ctx.fillText(item.organization, textX, y);
         y += 14;
       }
       if (item.description) {
         ctx.fillStyle = "#52525b";
         ctx.font = "400 10.5px Arial, sans-serif";
-        y = wrapCanvasText(ctx, item.description, mainX, y, mainW, 15, 2) + 6;
+        y = wrapCanvasText(ctx, item.description, textX, y, textW, 15, 2) + 6;
       }
       y += 4;
+    }
+
+    const endLineY = Math.max(startLineY, y - 14);
+    ctx.strokeStyle = palette.soft;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(mainX + 4, startLineY);
+    ctx.lineTo(mainX + 4, endLineY);
+    ctx.stroke();
+    for (const cy of itemCenters) {
+      ctx.fillStyle = palette.primary;
+      ctx.beginPath();
+      ctx.arc(mainX + 4, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 

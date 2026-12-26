@@ -232,9 +232,16 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
               >
                 Expériences professionnelles
               </h2>
-              <div className="space-y-3">
+              <div
+                className="relative space-y-3.5 border-l-2 pl-4"
+                style={{ borderColor: palette.soft }}
+              >
                 {visibleExp.map((item) => (
-                  <div key={item.id}>
+                  <div key={item.id} className="relative break-inside-avoid">
+                    <span
+                      className="absolute -left-[22px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white"
+                      style={{ backgroundColor: palette.primary }}
+                    />
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="text-[13px] font-bold text-neutral-900">
                         {item.title}
@@ -275,9 +282,16 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
               >
                 Formations
               </h2>
-              <div className="space-y-3">
+              <div
+                className="relative space-y-3.5 border-l-2 pl-4"
+                style={{ borderColor: palette.soft }}
+              >
                 {visibleEdu.map((item) => (
-                  <div key={item.id}>
+                  <div key={item.id} className="relative break-inside-avoid">
+                    <span
+                      className="absolute -left-[22px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white"
+                      style={{ backgroundColor: palette.primary }}
+                    />
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="text-[13px] font-bold text-neutral-900">
                         {item.title}
