@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { auth, signIn, signOut } from "@/app/api/auth/[...nextauth]/route";
 import { getAuthLogsSummary } from "@/lib/auth-logs";
+import clientPromise from "@/lib/mongodb";
 import Link from "next/link";
 import AdminSidebar from "./component/AdminSidebar";
+import ThemeLogo from "../components/Theme/ThemeLogo";
 
 function formatDateFr(date: Date | string | undefined) {
   if (!date) return "Première connexion";
@@ -14,7 +16,7 @@ function formatDateFr(date: Date | string | undefined) {
 
 function AdminLoadingFallback() {
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-400">
+    <div className="admin-shell flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-400">
       Chargement de l&apos;espace administration...
     </div>
   );
@@ -26,10 +28,10 @@ async function AdminDashboardContent() {
   // 🔒 CAS 1 : Non connecté
   if (!session) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-100 selection:bg-indigo-500 selection:text-white">
+      <div className="admin-shell flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-100 selection:bg-indigo-500 selection:text-white">
         <div className="w-full max-w-md rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-8 text-center shadow-2xl backdrop-blur-xl">
           <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-500/20 bg-indigo-500/10 shadow-inner">
-            <span className="text-xl font-bold text-indigo-400">⚡</span>
+            <ThemeLogo className="h-9 w-9 object-contain" />
           </div>
 
           <h1 className="mb-2 text-xl font-semibold tracking-tight text-white">
@@ -70,8 +72,23 @@ async function AdminDashboardContent() {
   }
 
   // 🚀 CAS 2 : Connecté
-  const { previousSuccess, recentLogs, deniedLogs, totalDenied } =
-    await getAuthLogsSummary(25);
+  const dbName = process.env.MONGODB_DB || "portfolio";
+  const client = await clientPromise;
+  const db = client.db(dbName);
+
+  const [{ previousSuccess, recentLogs, deniedLogs, totalDenied }, publishedProjectsCount, skillsCount, homeConfigDoc] =
+    await Promise.all([
+      getAuthLogsSummary(25),
+      db.collection("projects").countDocuments({ published: true }),
+      db.collection("skills").countDocuments({}),
+      db
+        .collection<{ _id: string; sections?: unknown[] }>("site_config")
+        .findOne({ _id: "home" }),
+    ]);
+
+  const homeSectionsCount = Array.isArray(homeConfigDoc?.sections)
+    ? homeConfigDoc.sections.length
+    : 0;
 
   async function handleSignOut() {
     "use server";
@@ -79,7 +96,7 @@ async function AdminDashboardContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] font-sans text-zinc-100 selection:bg-indigo-500 selection:text-white">
+    <div className="admin-shell min-h-screen bg-[#09090b] font-sans text-zinc-100 selection:bg-indigo-500 selection:text-white">
       <AdminSidebar
         userName={session.user?.name}
         userImage={session.user?.image}
@@ -87,8 +104,8 @@ async function AdminDashboardContent() {
       />
 
       {/* Décalage de 72 (18rem) à gauche pour compenser la sidebar fixed */}
-      <main className="min-h-screen bg-gradient-to-b from-[#09090b] to-[#060608] pl-72">
-        <div className="space-y-10 p-10">
+      <main className="min-h-screen bg-gradient-to-b from-[#09090b] to-[#060608] pt-16 lg:pl-72 lg:pt-0">
+        <div className="space-y-8 p-4 sm:p-6 lg:space-y-10 lg:p-10">
           <header className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight text-white">
@@ -106,26 +123,48 @@ async function AdminDashboardContent() {
             </div>
           </header>
 
-          {/* Statistiques principales */}
+          {/* Statistiques principales (liées aux sections admin) */}
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-6">
+            <Link
+              href="/projects"
+              className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-6 transition hover:border-indigo-500/40 hover:bg-zinc-900/70"
+            >
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Projets en ligne
               </p>
-              <p className="mt-3 text-3xl font-bold text-white">00</p>
-            </div>
-            <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Messages non lus
+              <p className="mt-3 text-3xl font-bold text-white">
+                {String(publishedProjectsCount).padStart(2, "0")}
               </p>
-              <p className="mt-3 text-3xl font-bold text-white">00</p>
-            </div>
-            <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-6">
+              <p className="mt-1 text-xs text-indigo-400">Gérer les projets →</p>
+            </Link>
+            <Link
+              href="/home"
+              className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-6 transition hover:border-indigo-500/40 hover:bg-zinc-900/70"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                Sections page d&apos;accueil
+              </p>
+              <p className="mt-3 text-3xl font-bold text-white">
+                {String(homeSectionsCount).padStart(2, "0")}
+              </p>
+              <p className="mt-1 text-xs text-indigo-400">
+                Personnaliser l&apos;accueil →
+              </p>
+            </Link>
+            <Link
+              href="/skills"
+              className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-6 transition hover:border-indigo-500/40 hover:bg-zinc-900/70"
+            >
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Stack technique
               </p>
-              <p className="mt-3 text-3xl font-bold text-white">00</p>
-            </div>
+              <p className="mt-3 text-3xl font-bold text-white">
+                {String(skillsCount).padStart(2, "0")}
+              </p>
+              <p className="mt-1 text-xs text-indigo-400">
+                Gérer les compétences →
+              </p>
+            </Link>
           </div>
 
           {/* Dernière connexion précédente + Compteur tentatives refusées */}
