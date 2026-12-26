@@ -824,7 +824,12 @@ export async function downloadSignaturePng(data: CvResolvedData) {
  */
 export async function downloadLinkedinBannerPng(
   data: CvResolvedData,
-  options: { showTech?: boolean; showAvailability?: boolean; showSite?: boolean } = {}
+  options: {
+    showTech?: boolean;
+    showAvailability?: boolean;
+    showSite?: boolean;
+    scale?: 1 | 2 | 3;
+  } = {}
 ) {
   const { config, accentColor, skills } = data;
   const palette = CV_ACCENT_HEX[accentColor];
@@ -834,7 +839,7 @@ export async function downloadLinkedinBannerPng(
 
   const width = 1584;
   const height = 396;
-  const scale = 3;
+  const scale = options.scale ?? 1;
 
   const canvas = document.createElement("canvas");
   canvas.width = width * scale;
@@ -964,12 +969,19 @@ export async function downloadLinkedinBannerPng(
     y += 58;
   }
 
-  // Lien du site sous le reste du contenu
+  // Lien du site sous le reste du contenu, avec le même dégradé que le nom
   if (hasSite) {
     ctx.font = "600 22px Arial, sans-serif";
-    ctx.fillStyle = palette.gradEnd;
+    const uw = ctx.measureText(cleanUrl).width || 220;
+    const linkGrad = ctx.createLinearGradient(contentX, 0, contentX + uw, 0);
+    linkGrad.addColorStop(0, palette.primary);
+    linkGrad.addColorStop(1, palette.gradEnd);
+    ctx.fillStyle = linkGrad;
     ctx.fillText(cleanUrl, contentX, y + 24);
   }
 
-  triggerCanvasDownload(canvas, "banniere-linkedin.png");
+  triggerCanvasDownload(
+    canvas,
+    scale > 1 ? `banniere-linkedin-x${scale}.png` : "banniere-linkedin.png"
+  );
 }

@@ -332,25 +332,48 @@ export default function CvBuilder({
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={async () => {
-                setExportingPng(true);
-                try {
-                  await downloadLinkedinBannerPng(liveData, {
-                    showTech: bannerShowTech,
-                    showAvailability: bannerShowAvailability,
-                    showSite: bannerShowSite,
-                  });
-                } finally {
-                  setExportingPng(false);
-                }
-              }}
-              disabled={exportingPng}
-              className="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-500/25 disabled:opacity-50 dark:text-indigo-200"
-            >
-              {exportingPng ? "Export PNG..." : "Télécharger PNG (1584×396)"}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={async () => {
+                  setExportingPng(true);
+                  try {
+                    await downloadLinkedinBannerPng(liveData, {
+                      showTech: bannerShowTech,
+                      showAvailability: bannerShowAvailability,
+                      showSite: bannerShowSite,
+                      scale: 1,
+                    });
+                  } finally {
+                    setExportingPng(false);
+                  }
+                }}
+                disabled={exportingPng}
+                className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:opacity-50"
+              >
+                {exportingPng ? "Export PNG..." : "Télécharger PNG (1584×396)"}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setExportingPng(true);
+                  try {
+                    await downloadLinkedinBannerPng(liveData, {
+                      showTech: bannerShowTech,
+                      showAvailability: bannerShowAvailability,
+                      showSite: bannerShowSite,
+                      scale: 3,
+                    });
+                  } finally {
+                    setExportingPng(false);
+                  }
+                }}
+                disabled={exportingPng}
+                className="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-500/25 disabled:opacity-50 dark:text-indigo-200"
+              >
+                {exportingPng ? "Export PNG..." : "Télécharger PNG ×3"}
+              </button>
+            </>
           )}
 
           <button
@@ -1212,9 +1235,11 @@ export default function CvBuilder({
                     )}
                     {bannerShowSite && config.website && (
                       <span
-                        className="mt-2 text-xs font-semibold sm:text-sm"
+                        className="mt-2 inline-block w-fit text-xs font-semibold sm:text-sm"
                         style={{
-                          color: CV_ACCENT_HEX[initialData.accentColor].gradEnd,
+                          backgroundImage: `linear-gradient(90deg, ${CV_ACCENT_HEX[initialData.accentColor].primary}, ${CV_ACCENT_HEX[initialData.accentColor].gradEnd})`,
+                          WebkitBackgroundClip: "text",
+                          WebkitTextFillColor: "transparent",
                         }}
                       >
                         {config.website
