@@ -88,7 +88,7 @@ export default function AnnouncementBanner({
     <div
       role="region"
       aria-label="Annonce"
-      className={`relative z-40 w-full border-b px-4 py-2.5 backdrop-blur-md ${style.bar}`}
+      className={`relative z-40 w-full border-b px-4 py-2.5 backdrop-blur-md print:hidden ${style.bar}`}
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-2 pr-7 text-center text-xs sm:text-[13px]">
         {announcement.badge && (

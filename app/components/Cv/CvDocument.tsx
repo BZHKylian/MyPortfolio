@@ -143,12 +143,12 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
       <div
         className={`flex-1 ${
           isSidebar
-            ? "grid grid-cols-1 md:grid-cols-[224px_1fr]"
+            ? "grid grid-cols-1 md:grid-cols-[224px_1fr] print:grid-cols-[224px_1fr]"
             : "flex flex-col"
         }`}
       >
         {isSidebar && (
-          <aside className="space-y-6 border-b border-neutral-200 bg-neutral-50 p-6 md:border-b-0 md:border-r">
+          <aside className="space-y-6 border-b border-neutral-200 bg-neutral-50 p-6 md:border-b-0 md:border-r print:border-b-0 print:border-r">
             {visibleSkills.length > 0 && (
               <section>
                 <h2
@@ -217,7 +217,7 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
           </aside>
         )}
 
-        <div className="space-y-5 p-6 sm:p-7">
+        <div className="space-y-5 p-6 sm:p-7 print:p-7">
           {config.summary && (
             <p className="text-xs leading-relaxed text-neutral-700">
               {config.summary}
@@ -322,7 +322,7 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                 {visibleProjects.map((project) => (
                   <div
                     key={project.publicId}
-                    className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3"
+                    className="break-inside-avoid rounded-xl border border-neutral-200 bg-neutral-50/70 p-3"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="text-xs font-bold text-neutral-900">

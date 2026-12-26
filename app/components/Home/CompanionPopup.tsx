@@ -129,7 +129,7 @@ export default function CompanionPopup({
 
   return (
     <div
-      className={`fixed z-40 flex max-w-[calc(100vw-2rem)] flex-col gap-2.5 ${containerPosClass}`}
+      className={`fixed z-40 flex max-w-[calc(100vw-2rem)] flex-col gap-2.5 print:hidden ${containerPosClass}`}
     >
       {/* Bulle popup du compagnon */}
       {isOpen && message && (

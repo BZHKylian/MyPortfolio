@@ -102,7 +102,7 @@ export function PublicSiteChrome({
           <header
             className={`${
               nav.sticky ? "sticky top-0" : "relative"
-            } z-30 border-b border-neutral-200/80 bg-white/80 backdrop-blur-lg dark:border-neutral-800/80 dark:bg-neutral-950/80`}
+            } z-30 border-b border-neutral-200/80 bg-white/80 backdrop-blur-lg print:hidden dark:border-neutral-800/80 dark:bg-neutral-950/80`}
           >
             <div
               className={`mx-auto flex h-16 ${widthClass} items-center justify-between gap-4 px-4 sm:px-6`}
@@ -198,12 +198,12 @@ export function PublicSiteChrome({
           </header>
         )}
 
-        <main className={`mx-auto w-full flex-1 ${widthClass} px-4 py-10 sm:px-6 sm:py-14`}>
+        <main className={`mx-auto w-full flex-1 ${widthClass} px-4 py-10 sm:px-6 sm:py-14 print:m-0 print:max-w-none print:p-0`}>
           {children}
         </main>
 
         {theme.showFooter && (
-          <footer className="border-t border-neutral-200 py-8 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+          <footer className="border-t border-neutral-200 py-8 text-xs text-neutral-500 print:hidden dark:border-neutral-800 dark:text-neutral-400">
             <div
               className={`mx-auto flex ${widthClass} flex-col items-center justify-between gap-4 px-4 text-center md:flex-row md:text-left sm:px-6`}
             >
