@@ -7,7 +7,11 @@ import {
   PROJECT_BLOCK_REGISTRY,
   ProjectBlock,
 } from "@/lib/project-blocks";
-import { ProjectItem, ProjectLink, getBlockSearchText } from "@/lib/projects";
+import { ProjectItem, ProjectLink } from "@/lib/projects";
+import {
+  estimateProjectReadingSeconds,
+  formatReadingTime,
+} from "@/lib/reading-time";
 import {
   HomeProjectSummary,
   HomeThemeConfig,
@@ -22,23 +26,6 @@ const CALLOUT_STYLES: Record<CalloutVariant, string> = {
     "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200",
   security: "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-200",
 };
-
-function estimateReadingMinutes(project: ProjectItem): number {
-  const chunks = [
-    project.title,
-    project.summary,
-    project.description,
-    ...project.objectives,
-    ...project.roadmap,
-    ...project.blocks.map((b) => getBlockSearchText(b)),
-  ];
-  const words = chunks
-    .join(" ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return Math.max(1, Math.round(words / 180));
-}
 
 function BlockView({
   block,
@@ -441,7 +428,9 @@ export default function PublicProjectDetail({
     }
   }
 
-  const readingMinutes = estimateReadingMinutes(project);
+  const readingTimeLabel = formatReadingTime(
+    estimateProjectReadingSeconds(project)
+  );
   const hasEndCtaBlock =
     project.blocks.length > 0 &&
     project.blocks[project.blocks.length - 1].type === "cta";
@@ -525,7 +514,7 @@ export default function PublicProjectDetail({
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <span>⏱ ~{readingMinutes} min de lecture</span>
+            <span>⏱ {readingTimeLabel}</span>
             <button
               type="button"
               onClick={handleShare}
