@@ -224,19 +224,19 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
             </p>
           )}
 
-          {visibleExp.length > 0 && (
+          {visibleEdu.length > 0 && (
             <section>
               <h2
                 className="mb-2.5 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
                 style={{ color: palette.primary, borderColor: palette.soft }}
               >
-                Expériences professionnelles
+                Formations
               </h2>
               <div
                 className="relative space-y-3.5 border-l-2 pl-4"
                 style={{ borderColor: palette.soft }}
               >
-                {visibleExp.map((item) => (
+                {visibleEdu.map((item) => (
                   <div key={item.id} className="relative break-inside-avoid">
                     <span
                       className="absolute -left-[22px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white"
@@ -274,19 +274,19 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
             </section>
           )}
 
-          {visibleEdu.length > 0 && (
+          {visibleExp.length > 0 && (
             <section>
               <h2
                 className="mb-2.5 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
                 style={{ color: palette.primary, borderColor: palette.soft }}
               >
-                Formations
+                Expériences professionnelles
               </h2>
               <div
                 className="relative space-y-3.5 border-l-2 pl-4"
                 style={{ borderColor: palette.soft }}
               >
-                {visibleEdu.map((item) => (
+                {visibleExp.map((item) => (
                   <div key={item.id} className="relative break-inside-avoid">
                     <span
                       className="absolute -left-[22px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white"

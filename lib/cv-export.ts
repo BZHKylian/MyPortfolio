@@ -174,8 +174,8 @@ export function generateCvHtml(data: CvResolvedData): string {
     </header>
     <div style="padding:28px 32px;">
       ${config.summary ? `<p style="font-size:12px;line-height:1.55;color:#3f3f46;margin:0 0 20px;">${escapeHtml(config.summary)}</p>` : ""}
-      ${expHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:0 0 12px;">Expériences professionnelles</h2>${expHtml}` : ""}
-      ${eduHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 12px;">Formations</h2>${eduHtml}` : ""}
+      ${eduHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:0 0 12px;">Formations</h2>${eduHtml}` : ""}
+      ${expHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 12px;">Expériences professionnelles</h2>${expHtml}` : ""}
       ${projHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 12px;">Projets sélectionnés</h2>${projHtml}` : ""}
       ${skillsHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 10px;">Compétences</h2><div>${skillsHtml}</div>` : ""}
       ${langsHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 8px;">Langues</h2>${langsHtml}` : ""}
@@ -474,6 +474,55 @@ export async function downloadCvPng(data: CvResolvedData) {
     y = wrapCanvasText(ctx, config.summary, mainX, y, mainW, 17, 4) + 14;
   }
 
+  const visibleEdu = config.autoIncludeEducation ? educations : [];
+  if (visibleEdu.length > 0 && drawHeading("Formations")) {
+    const startLineY = y - 6;
+    const itemCenters: number[] = [];
+    const textX = mainX + 16;
+    const textW = mainW - 16;
+
+    for (const item of visibleEdu) {
+      if (y > height - 70) break;
+      itemCenters.push(y - 4);
+      ctx.fillStyle = "#09090b";
+      ctx.font = "700 12.5px Arial, sans-serif";
+      ctx.fillText(item.title, textX, y);
+      if (item.period) {
+        ctx.fillStyle = palette.text;
+        ctx.font = "600 10.5px Arial, sans-serif";
+        const pw = ctx.measureText(item.period).width;
+        ctx.fillText(item.period, mainX + mainW - pw, y);
+      }
+      y += 15;
+      if (item.organization) {
+        ctx.fillStyle = palette.primary;
+        ctx.font = "600 11px Arial, sans-serif";
+        ctx.fillText(item.organization, textX, y);
+        y += 14;
+      }
+      if (item.description) {
+        ctx.fillStyle = "#52525b";
+        ctx.font = "400 10.5px Arial, sans-serif";
+        y = wrapCanvasText(ctx, item.description, textX, y, textW, 15, 2) + 6;
+      }
+      y += 4;
+    }
+
+    const endLineY = Math.max(startLineY, y - 14);
+    ctx.strokeStyle = palette.soft;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(mainX + 4, startLineY);
+    ctx.lineTo(mainX + 4, endLineY);
+    ctx.stroke();
+    for (const cy of itemCenters) {
+      ctx.fillStyle = palette.primary;
+      ctx.beginPath();
+      ctx.arc(mainX + 4, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   const visibleExp = config.autoIncludeExperience ? experiences : [];
   if (visibleExp.length > 0 && drawHeading("Expériences professionnelles")) {
     const startLineY = y - 6;
@@ -510,55 +559,6 @@ export async function downloadCvPng(data: CvResolvedData) {
     }
 
     // Trait vertical de frise + points
-    const endLineY = Math.max(startLineY, y - 14);
-    ctx.strokeStyle = palette.soft;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(mainX + 4, startLineY);
-    ctx.lineTo(mainX + 4, endLineY);
-    ctx.stroke();
-    for (const cy of itemCenters) {
-      ctx.fillStyle = palette.primary;
-      ctx.beginPath();
-      ctx.arc(mainX + 4, cy, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  const visibleEdu = config.autoIncludeEducation ? educations : [];
-  if (visibleEdu.length > 0 && drawHeading("Formations")) {
-    const startLineY = y - 6;
-    const itemCenters: number[] = [];
-    const textX = mainX + 16;
-    const textW = mainW - 16;
-
-    for (const item of visibleEdu) {
-      if (y > height - 70) break;
-      itemCenters.push(y - 4);
-      ctx.fillStyle = "#09090b";
-      ctx.font = "700 12.5px Arial, sans-serif";
-      ctx.fillText(item.title, textX, y);
-      if (item.period) {
-        ctx.fillStyle = palette.text;
-        ctx.font = "600 10.5px Arial, sans-serif";
-        const pw = ctx.measureText(item.period).width;
-        ctx.fillText(item.period, mainX + mainW - pw, y);
-      }
-      y += 15;
-      if (item.organization) {
-        ctx.fillStyle = palette.primary;
-        ctx.font = "600 11px Arial, sans-serif";
-        ctx.fillText(item.organization, textX, y);
-        y += 14;
-      }
-      if (item.description) {
-        ctx.fillStyle = "#52525b";
-        ctx.font = "400 10.5px Arial, sans-serif";
-        y = wrapCanvasText(ctx, item.description, textX, y, textW, 15, 2) + 6;
-      }
-      y += 4;
-    }
-
     const endLineY = Math.max(startLineY, y - 14);
     ctx.strokeStyle = palette.soft;
     ctx.lineWidth = 2;
