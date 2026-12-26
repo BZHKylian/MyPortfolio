@@ -20,6 +20,7 @@ export const PROJECT_BLOCK_TYPES = [
   "callout",
   "faq",
   "retrospective",
+  "cta",
 ] as const;
 
 export type ProjectBlockType = (typeof PROJECT_BLOCK_TYPES)[number];
@@ -138,6 +139,15 @@ export interface RetrospectiveBlock extends BaseBlock {
   improvements: string[];
 }
 
+export interface CtaBlock extends BaseBlock {
+  type: "cta";
+  badge: string;
+  primaryLabel: string;
+  primaryUrl: string;
+  secondaryLabel: string;
+  secondaryUrl: string;
+}
+
 export type ProjectBlock =
   | TextBlock
   | ImplementationBlock
@@ -150,7 +160,8 @@ export type ProjectBlock =
   | ImageBlock
   | CalloutBlock
   | FaqBlock
-  | RetrospectiveBlock;
+  | RetrospectiveBlock
+  | CtaBlock;
 
 export interface ProjectBlockMeta {
   type: ProjectBlockType;
@@ -302,6 +313,18 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     placeholderTitle: "Ex. Ce que je ferais différemment aujourd'hui",
     placeholderContent: "Synthèse du retour d'expérience...",
   },
+  cta: {
+    type: "cta",
+    label: "Appel à l'action",
+    shortDesc: "Encart avec boutons (contact, démo, code)",
+    group: "reflection",
+    icon: "🚀",
+    badgeClass:
+      "border-indigo-500/25 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
+    placeholderTitle: "Ex. Envie d'en savoir plus ou d'en discuter ?",
+    placeholderContent:
+      "Invite le visiteur à explorer le code, tester la démo ou te contacter...",
+  },
 };
 
 export const PROJECT_BLOCK_TEMPLATES: readonly {
@@ -404,6 +427,18 @@ export function createEmptyBlock(type: ProjectBlockType): ProjectBlock {
       return { id, type, title: "", content: "" };
     case "retrospective":
       return { id, type, title: "", content: "", workedWell: [], improvements: [] };
+    case "cta":
+      return {
+        id,
+        type,
+        title: "",
+        content: "",
+        badge: "Échangeons",
+        primaryLabel: "Me contacter",
+        primaryUrl: "/#contact",
+        secondaryLabel: "",
+        secondaryUrl: "",
+      };
     case "text":
     default:
       return { id, type: "text", title: "", content: "" };
@@ -487,6 +522,12 @@ export function isBlockEmpty(block: ProjectBlock): boolean {
       return (
         block.workedWell.every((s) => !s.trim()) &&
         block.improvements.every((s) => !s.trim())
+      );
+    case "cta":
+      return (
+        !block.primaryLabel.trim() &&
+        !block.secondaryLabel.trim() &&
+        !block.badge.trim()
       );
     default:
       return true;
@@ -594,6 +635,34 @@ function normalizeRawBlock(
         workedWell: cleanStringList(rec.workedWell, 25, 400),
         improvements: cleanStringList(rec.improvements, 25, 400),
       };
+    case "cta": {
+      const cleanLinkUrl = (raw: unknown) => {
+        const s = String(raw ?? "").trim().slice(0, 300);
+        if (!s) return "";
+        if (s.startsWith("#") || s.startsWith("/") || s.startsWith("mailto:")) {
+          return s;
+        }
+        try {
+          const parsed = new URL(s);
+          return parsed.protocol === "http:" || parsed.protocol === "https:"
+            ? parsed.toString()
+            : "";
+        } catch {
+          return "";
+        }
+      };
+      return {
+        id,
+        type,
+        title,
+        content,
+        badge: String(rec.badge ?? "").trim().slice(0, 60),
+        primaryLabel: String(rec.primaryLabel ?? "").trim().slice(0, 50),
+        primaryUrl: cleanLinkUrl(rec.primaryUrl),
+        secondaryLabel: String(rec.secondaryLabel ?? "").trim().slice(0, 50),
+        secondaryUrl: cleanLinkUrl(rec.secondaryUrl),
+      };
+    }
     case "text":
     default:
       return { id, type: "text", title, content };

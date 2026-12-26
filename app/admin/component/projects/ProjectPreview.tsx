@@ -78,6 +78,40 @@ function PreviewBlock({
     );
   }
 
+  if (block.type === "cta") {
+    return (
+      <div className="rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-5 text-center">
+        {block.badge && (
+          <span className="inline-flex rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
+            {block.badge}
+          </span>
+        )}
+        <h4 className="mt-2 text-sm font-semibold text-white">
+          {block.title || "Appel à l'action"}
+        </h4>
+        {block.content && (
+          <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+            {block.content}
+          </p>
+        )}
+        {(block.primaryLabel || block.secondaryLabel) && (
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {block.primaryLabel && (
+              <span className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-semibold text-white">
+                {block.primaryLabel}
+              </span>
+            )}
+            {block.secondaryLabel && (
+              <span className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-zinc-200">
+                {block.secondaryLabel}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <section className="space-y-3 rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-5">
       <div className="flex flex-wrap items-center gap-2">

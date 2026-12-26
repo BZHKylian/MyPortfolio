@@ -71,9 +71,28 @@ async function ProjetsContent({
       );
     }
 
+    const projectCats = new Set(
+      project.categories.map((c) => c.toLowerCase())
+    );
+    const projectTechs = new Set(
+      project.technologies.map((t) => t.toLowerCase())
+    );
+
     const relatedProjects = projects
       .filter((p) => p.publicId !== project.publicId)
-      .slice(0, 3);
+      .map((p) => {
+        let score = p.featured ? 1 : 0;
+        for (const cat of p.categories) {
+          if (projectCats.has(cat.toLowerCase())) score += 3;
+        }
+        for (const tech of p.technologies) {
+          if (projectTechs.has(tech.toLowerCase())) score += 2;
+        }
+        return { project: p, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((entry) => entry.project);
 
     return (
       <PublicProjectDetail

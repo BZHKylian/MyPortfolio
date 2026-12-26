@@ -383,6 +383,9 @@ export function getBlockSearchText(block: ProjectBlock): string {
     case "retrospective":
       parts.push(...block.workedWell, ...block.improvements);
       break;
+    case "cta":
+      parts.push(block.badge, block.primaryLabel, block.secondaryLabel);
+      break;
     default:
       break;
   }

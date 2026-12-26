@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CalloutVariant,
   PROJECT_BLOCK_REGISTRY,
   ProjectBlock,
 } from "@/lib/project-blocks";
-import { ProjectItem, ProjectLink } from "@/lib/projects";
+import { ProjectItem, ProjectLink, getBlockSearchText } from "@/lib/projects";
 import {
   HomeProjectSummary,
   HomeThemeConfig,
@@ -23,16 +23,41 @@ const CALLOUT_STYLES: Record<CalloutVariant, string> = {
   security: "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-200",
 };
 
+function estimateReadingMinutes(project: ProjectItem): number {
+  const chunks = [
+    project.title,
+    project.summary,
+    project.description,
+    ...project.objectives,
+    ...project.roadmap,
+    ...project.blocks.map((b) => getBlockSearchText(b)),
+  ];
+  const words = chunks
+    .join(" ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 180));
+}
+
 function BlockView({
   block,
   cardCls,
   cardRadius,
+  btnRadius,
+  accentButton,
+  accentOutline,
+  accentBadge,
   isOpen,
   onToggle,
 }: {
   block: ProjectBlock;
   cardCls: string;
   cardRadius: string;
+  btnRadius: string;
+  accentButton: string;
+  accentOutline: string;
+  accentBadge: string;
   isOpen: boolean;
   onToggle: () => void;
 }) {
@@ -40,7 +65,10 @@ function BlockView({
 
   if (block.type === "faq") {
     return (
-      <div className={`overflow-hidden ${cardRadius} ${cardCls}`}>
+      <div
+        id={`bloc-${block.id}`}
+        className={`scroll-mt-24 overflow-hidden ${cardRadius} ${cardCls}`}
+      >
         <button
           type="button"
           onClick={onToggle}
@@ -68,7 +96,10 @@ function BlockView({
 
   if (block.type === "callout") {
     return (
-      <div className={`border p-5 ${cardRadius} ${CALLOUT_STYLES[block.variant]}`}>
+      <div
+        id={`bloc-${block.id}`}
+        className={`scroll-mt-24 border p-5 ${cardRadius} ${CALLOUT_STYLES[block.variant]}`}
+      >
         <p className="text-sm font-semibold">
           {meta.icon} {block.title}
         </p>
@@ -81,8 +112,71 @@ function BlockView({
     );
   }
 
+  if (block.type === "cta") {
+    const isExtPrimary =
+      block.primaryUrl.startsWith("http://") ||
+      block.primaryUrl.startsWith("https://");
+    const isExtSecondary =
+      block.secondaryUrl.startsWith("http://") ||
+      block.secondaryUrl.startsWith("https://");
+
+    return (
+      <section
+        id={`bloc-${block.id}`}
+        className={`scroll-mt-24 border p-6 text-center sm:p-8 ${cardRadius} ${cardCls}`}
+      >
+        <div className="mx-auto max-w-2xl space-y-3">
+          {block.badge && (
+            <span
+              className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium ${accentBadge}`}
+            >
+              {block.badge}
+            </span>
+          )}
+          <h2 className="text-xl font-bold text-neutral-900 sm:text-2xl dark:text-neutral-50">
+            {block.title}
+          </h2>
+          {block.content && (
+            <p className="text-sm leading-relaxed whitespace-pre-wrap text-neutral-600 dark:text-neutral-300">
+              {block.content}
+            </p>
+          )}
+          {(block.primaryLabel || block.secondaryLabel) && (
+            <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+              {block.primaryLabel && (
+                <a
+                  href={block.primaryUrl || "/#contact"}
+                  target={isExtPrimary ? "_blank" : undefined}
+                  rel={isExtPrimary ? "noopener noreferrer" : undefined}
+                  className={`inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold transition active:scale-[0.98] ${btnRadius} ${accentButton}`}
+                >
+                  <span>{block.primaryLabel}</span>
+                  <span>{isExtPrimary ? "↗" : "→"}</span>
+                </a>
+              )}
+              {block.secondaryLabel && (
+                <a
+                  href={block.secondaryUrl || "/projets"}
+                  target={isExtSecondary ? "_blank" : undefined}
+                  rel={isExtSecondary ? "noopener noreferrer" : undefined}
+                  className={`inline-flex items-center gap-1.5 border px-5 py-2.5 text-xs font-semibold transition active:scale-[0.98] ${btnRadius} ${accentOutline}`}
+                >
+                  <span>{block.secondaryLabel}</span>
+                  <span>{isExtSecondary ? "↗" : "→"}</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className={`space-y-4 p-5 sm:p-6 ${cardRadius} ${cardCls}`}>
+    <section
+      id={`bloc-${block.id}`}
+      className={`scroll-mt-24 space-y-4 p-5 sm:p-6 ${cardRadius} ${cardCls}`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${meta.badgeClass}`}
@@ -317,6 +411,40 @@ export default function PublicProjectDetail({
     const firstFaq = project.blocks.find((b) => b.type === "faq");
     return firstFaq ? [firstFaq.id] : [];
   });
+  const [copied, setCopied] = useState(false);
+  const [readProgress, setReadProgress] = useState(0);
+
+  // Barre de progression de lecture en haut de l'écran
+  useEffect(() => {
+    function onScroll() {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) {
+        setReadProgress(0);
+        return;
+      }
+      const ratio = Math.min(1, Math.max(0, window.scrollY / scrollable));
+      setReadProgress(Math.round(ratio * 100));
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  async function handleShare() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  const readingMinutes = estimateReadingMinutes(project);
+  const hasEndCtaBlock =
+    project.blocks.length > 0 &&
+    project.blocks[project.blocks.length - 1].type === "cta";
 
   const accent = getHomeAccent(theme.accentColor);
   const cardRadius =
@@ -362,23 +490,50 @@ export default function PublicProjectDetail({
 
   return (
     <PublicSiteChrome theme={theme}>
+      {/* Barre de progression de lecture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-1 bg-transparent"
+      >
+        <div
+          className={`h-full transition-[width] duration-150 ${accent.swatch}`}
+          style={{ width: `${readProgress}%` }}
+        />
+      </div>
+
       <article className="space-y-8">
-        {/* Fil d'Ariane */}
-        <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500 dark:text-neutral-400">
-          <Link href="/" className="hover:text-neutral-900 dark:hover:text-white">
-            Accueil
-          </Link>
-          <span>/</span>
-          <Link
-            href="/projets"
-            className="hover:text-neutral-900 dark:hover:text-white"
-          >
-            Projets
-          </Link>
-          <span>/</span>
-          <span className="truncate font-medium text-neutral-800 dark:text-neutral-200">
-            {project.title}
-          </span>
+        {/* Fil d'Ariane + temps de lecture + partage */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Link
+              href="/"
+              className="hover:text-neutral-900 dark:hover:text-white"
+            >
+              Accueil
+            </Link>
+            <span>/</span>
+            <Link
+              href="/projets"
+              className="hover:text-neutral-900 dark:hover:text-white"
+            >
+              Projets
+            </Link>
+            <span>/</span>
+            <span className="truncate font-medium text-neutral-800 dark:text-neutral-200">
+              {project.title}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <span>⏱ ~{readingMinutes} min de lecture</span>
+            <button
+              type="button"
+              onClick={handleShare}
+              className={`inline-flex items-center gap-1.5 border border-neutral-300 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-700 transition hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 ${btnRadius}`}
+            >
+              <span>{copied ? "✓ Lien copié" : "🔗 Partager"}</span>
+            </button>
+          </div>
         </div>
 
         {/* En-tête du projet */}
@@ -534,6 +689,38 @@ export default function PublicProjectDetail({
           </section>
         )}
 
+        {/* Sommaire auto-généré pour les études de cas détaillées */}
+        {project.blocks.length >= 2 && (
+          <nav
+            aria-label="Sommaire du projet"
+            className={`p-4 sm:p-5 ${cardRadius} ${cardCls}`}
+          >
+            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+              Sommaire
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {project.blocks.map((block, idx) => {
+                const meta = PROJECT_BLOCK_REGISTRY[block.type];
+                return (
+                  <a
+                    key={block.id}
+                    href={`#bloc-${block.id}`}
+                    className={`inline-flex items-center gap-1.5 border border-neutral-200 bg-white px-2.5 py-1 text-xs text-neutral-700 transition hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white ${btnRadius}`}
+                  >
+                    <span className="text-[10px] text-neutral-400">
+                      {idx + 1}.
+                    </span>
+                    <span>{meta.icon}</span>
+                    <span className="max-w-[14rem] truncate">
+                      {block.title}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </nav>
+        )}
+
         {/* Blocs détaillés */}
         {project.blocks.length > 0 && (
           <div className="space-y-4">
@@ -543,6 +730,10 @@ export default function PublicProjectDetail({
                 block={block}
                 cardCls={cardCls}
                 cardRadius={cardRadius}
+                btnRadius={btnRadius}
+                accentButton={accent.button}
+                accentOutline={accent.outlineButton}
+                accentBadge={accent.badge}
                 isOpen={openFaqIds.includes(block.id)}
                 onToggle={() =>
                   setOpenFaqIds((prev) =>
@@ -570,6 +761,54 @@ export default function PublicProjectDetail({
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {/* Appel à l'action automatique de fin de projet */}
+        {!hasEndCtaBlock && (
+          <section
+            className={`relative overflow-hidden border p-6 text-center sm:p-10 ${cardRadius} ${accent.tint} ${accent.ring}`}
+          >
+            <div className="mx-auto max-w-2xl space-y-3">
+              <span
+                className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium ${accent.badge}`}
+              >
+                Envie d&apos;échanger ?
+              </span>
+              <h2 className="text-xl font-bold text-neutral-900 sm:text-2xl dark:text-neutral-50">
+                Ce projet t&apos;intéresse ou tu as une question technique ?
+              </h2>
+              <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                N&apos;hésite pas à me contacter pour discuter de
+                l&apos;architecture, de mes choix ou d&apos;une opportunité.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+                <Link
+                  href="/#contact"
+                  className={`inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold transition active:scale-[0.98] ${btnRadius} ${accent.button}`}
+                >
+                  <span>Me contacter</span>
+                  <span>→</span>
+                </Link>
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-1.5 border px-5 py-2.5 text-xs font-semibold transition active:scale-[0.98] ${btnRadius} ${accent.outlineButton}`}
+                  >
+                    <span>Voir le code</span>
+                    <span>↗</span>
+                  </a>
+                )}
+                <Link
+                  href="/projets"
+                  className={`inline-flex items-center gap-1.5 border border-neutral-300 bg-white px-5 py-2.5 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 ${btnRadius}`}
+                >
+                  <span>Tous les projets</span>
+                </Link>
+              </div>
+            </div>
           </section>
         )}
 

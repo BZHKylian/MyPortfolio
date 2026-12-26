@@ -430,6 +430,85 @@ function BlockFields({
         </div>
       )}
 
+      {block.type === "cta" && (
+        <div className="space-y-3 rounded-xl border border-indigo-500/25 bg-indigo-500/5 p-3.5">
+          <div>
+            <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+              Badge (optionnel)
+            </label>
+            <input
+              type="text"
+              maxLength={60}
+              value={block.badge}
+              onChange={(e) => onChange({ ...block, badge: e.target.value })}
+              placeholder="Ex. Échangeons, Open source..."
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+                Bouton principal (libellé)
+              </label>
+              <input
+                type="text"
+                maxLength={50}
+                value={block.primaryLabel}
+                onChange={(e) =>
+                  onChange({ ...block, primaryLabel: e.target.value })
+                }
+                placeholder="Ex. Me contacter"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+                Bouton principal (URL / #ancre)
+              </label>
+              <input
+                type="text"
+                value={block.primaryUrl}
+                onChange={(e) =>
+                  onChange({ ...block, primaryUrl: e.target.value })
+                }
+                placeholder="/#contact ou mailto:..."
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[11px] font-medium text-zinc-400">
+                Bouton secondaire (optionnel)
+              </label>
+              <input
+                type="text"
+                maxLength={50}
+                value={block.secondaryLabel}
+                onChange={(e) =>
+                  onChange({ ...block, secondaryLabel: e.target.value })
+                }
+                placeholder="Ex. Voir le code"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[11px] font-medium text-zinc-400">
+                Bouton secondaire (URL)
+              </label>
+              <input
+                type="text"
+                value={block.secondaryUrl}
+                onChange={(e) =>
+                  onChange({ ...block, secondaryUrl: e.target.value })
+                }
+                placeholder="https://github.com/..."
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Texte principal / explication */}
       <div>
         <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
