@@ -180,19 +180,25 @@ export function generateCvHtml(data: CvResolvedData): string {
     .join("");
 
   const { linkedinUrl, githubUrl } = resolveCvFooterLinks(config, data.socials);
+  const siteUrl = config.website?.trim() || data.websiteFallback || "";
+  const formatFooterUrl = (url: string) =>
+    url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
   const footerLinksHtml = [
+    siteUrl
+      ? `<a href="${escapeHtml(siteUrl)}" style="color:${palette.primary};font-weight:600;text-decoration:none;margin-right:16px;">${escapeHtml(formatFooterUrl(siteUrl))}</a>`
+      : "",
     linkedinUrl
-      ? `<a href="${escapeHtml(linkedinUrl)}" style="color:${palette.primary};font-weight:600;text-decoration:none;margin-left:14px;">LinkedIn</a>`
+      ? `<a href="${escapeHtml(linkedinUrl)}" style="color:${palette.primary};font-weight:600;text-decoration:none;margin-right:16px;">${escapeHtml(formatFooterUrl(linkedinUrl))}</a>`
       : "",
     githubUrl
-      ? `<a href="${escapeHtml(githubUrl)}" style="color:${palette.primary};font-weight:600;text-decoration:none;margin-left:14px;">GitHub</a>`
+      ? `<a href="${escapeHtml(githubUrl)}" style="color:${palette.primary};font-weight:600;text-decoration:none;">${escapeHtml(formatFooterUrl(githubUrl))}</a>`
       : "",
   ]
     .filter(Boolean)
     .join("");
   const footerHtml =
     config.showFooterLinks && (config.footerText || footerLinksHtml)
-      ? `<footer style="border-top:1px solid #e4e4e7;background:#fafafa;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:10px;color:#71717a;"><span>${escapeHtml(config.footerText)}</span><span style="white-space:nowrap;">${footerLinksHtml}</span></footer>`
+      ? `<footer style="border-top:1px solid #e4e4e7;background:#fafafa;padding:12px 32px;font-size:10px;color:#71717a;">${config.footerText ? `<div style="margin-bottom:5px;">${escapeHtml(config.footerText)}</div>` : ""}<div>${footerLinksHtml}</div></footer>`
       : "";
 
   return `<!DOCTYPE html>
@@ -685,11 +691,14 @@ export async function downloadCvPng(data: CvResolvedData) {
   }
 
   const { linkedinUrl, githubUrl } = resolveCvFooterLinks(config, data.socials);
+  const siteUrl = config.website?.trim() || data.websiteFallback || "";
+  const formatFooterUrl = (url: string) =>
+    url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
   if (
     config.showFooterLinks &&
-    (config.footerText || linkedinUrl || githubUrl)
+    (config.footerText || siteUrl || linkedinUrl || githubUrl)
   ) {
-    const footerH = 44;
+    const footerH = 54;
     const footerY = height - footerH;
     ctx.fillStyle = "#fafafa";
     ctx.fillRect(0, footerY, width, footerH);
@@ -703,19 +712,18 @@ export async function downloadCvPng(data: CvResolvedData) {
     if (config.footerText) {
       ctx.fillStyle = "#71717a";
       ctx.font = "400 9.5px Arial, sans-serif";
-      ctx.fillText(config.footerText.slice(0, 108), 40, footerY + 26);
+      ctx.fillText(config.footerText.slice(0, 125), 40, footerY + 20);
     }
 
-    const linkLabels = [
-      linkedinUrl ? "LinkedIn" : "",
-      githubUrl ? "GitHub" : "",
+    const linkTexts = [
+      siteUrl ? formatFooterUrl(siteUrl) : "",
+      linkedinUrl ? formatFooterUrl(linkedinUrl) : "",
+      githubUrl ? formatFooterUrl(githubUrl) : "",
     ].filter(Boolean);
-    if (linkLabels.length > 0) {
-      const labelText = linkLabels.join("   •   ");
-      ctx.font = "600 10px Arial, sans-serif";
-      const lw = ctx.measureText(labelText).width;
+    if (linkTexts.length > 0) {
+      ctx.font = "600 9.5px Arial, sans-serif";
       ctx.fillStyle = palette.primary;
-      ctx.fillText(labelText, width - 40 - lw, footerY + 26);
+      ctx.fillText(linkTexts.join("    •    "), 40, footerY + 38);
     }
   }
 

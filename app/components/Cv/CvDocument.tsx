@@ -27,9 +27,10 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
   const photoUrl = resolveCvPhotoUrl(config, heroImageUrl);
   const showPhoto = config.showHeroImage && Boolean(photoUrl);
   const { linkedinUrl, githubUrl } = resolveCvFooterLinks(config, socials);
+  const siteUrl = config.website?.trim() || data.websiteFallback || "";
   const hasFooter =
     config.showFooterLinks &&
-    Boolean(config.footerText || linkedinUrl || githubUrl);
+    Boolean(config.footerText || siteUrl || linkedinUrl || githubUrl);
   const formatDisplayUrl = (url: string) =>
     url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
 
@@ -497,18 +498,46 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
         </div>
       </div>
 
-      {/* Pied de page discret (liens LinkedIn / GitHub cliquables en PDF et lisibles à l'impression) */}
+      {/* Pied de page discret (liens site, LinkedIn et GitHub cliquables en PDF et lisibles à l'impression) */}
       {hasFooter && (
         <footer className="mt-auto break-inside-avoid border-t border-neutral-200 bg-neutral-50/70 px-6 py-3 sm:px-9 print:bg-white print:py-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2.5 text-[10px] text-neutral-600">
+          <div className="space-y-1.5 text-[10px] text-neutral-600">
             {config.footerText && (
-              <p className="max-w-[430px] leading-snug text-neutral-500">
+              <p className="leading-snug text-neutral-500">
                 {config.footerText}
               </p>
             )}
 
-            {(linkedinUrl || githubUrl) && (
-              <div className="flex flex-wrap items-center gap-3.5">
+            {(siteUrl || linkedinUrl || githubUrl) && (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                {siteUrl && (
+                  <a
+                    href={siteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1.5 font-medium text-neutral-700 transition hover:text-neutral-950"
+                  >
+                    <svg
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: palette.primary }}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M2 12h20" />
+                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    </svg>
+                    <span className="underline-offset-2 group-hover:underline">
+                      {formatDisplayUrl(siteUrl)}
+                    </span>
+                  </a>
+                )}
+
                 {linkedinUrl && (
                   <a
                     href={linkedinUrl}
@@ -526,10 +555,7 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                       <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M8.34 17V10.67H6.22V17H8.34M7.28 9.75A1.24 1.24 0 1 0 7.28 7.27A1.24 1.24 0 0 0 7.28 9.75M17.78 17V13.38C17.78 11.45 16.75 10.54 15.38 10.54C14.27 10.54 13.78 11.15 13.5 11.58V10.67H11.38C11.41 11.27 11.38 17 11.38 17H13.5V13.47C13.5 13.28 13.51 13.09 13.57 12.95C13.73 12.57 14.08 12.18 14.68 12.18C15.46 12.18 15.78 12.78 15.78 13.66V17H17.78Z" />
                     </svg>
                     <span className="underline-offset-2 group-hover:underline">
-                      LinkedIn
-                    </span>
-                    <span className="hidden text-[9px] text-neutral-400 print:inline">
-                      ({formatDisplayUrl(linkedinUrl)})
+                      {formatDisplayUrl(linkedinUrl)}
                     </span>
                   </a>
                 )}
@@ -551,10 +577,7 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                       <path d="M12 2A10 10 0 0 0 2 12C2 16.42 4.87 20.17 8.84 21.5C9.34 21.58 9.5 21.27 9.5 21V19.31C6.73 19.91 6.14 17.97 6.14 17.97C5.68 16.81 5.03 16.5 5.03 16.5C4.12 15.88 5.1 15.9 5.1 15.9C6.1 15.97 6.63 16.93 6.63 16.93C7.5 18.45 8.97 18 9.54 17.76C9.63 17.11 9.89 16.67 10.17 16.42C7.95 16.17 5.62 15.31 5.62 11.5C5.62 10.39 6 9.5 6.65 8.79C6.55 8.54 6.2 7.5 6.75 6.15C6.75 6.15 7.59 5.88 9.5 7.17C10.29 6.95 11.15 6.84 12 6.84C12.85 6.84 13.71 6.95 14.5 7.17C16.41 5.88 17.25 6.15 17.25 6.15C17.8 7.5 17.45 8.54 17.35 8.79C18 9.5 18.38 10.39 18.38 11.5C18.38 15.32 16.04 16.16 13.81 16.41C14.17 16.72 14.5 17.33 14.5 18.26V21C14.5 21.27 14.66 21.59 15.17 21.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z" />
                     </svg>
                     <span className="underline-offset-2 group-hover:underline">
-                      GitHub
-                    </span>
-                    <span className="hidden text-[9px] text-neutral-400 print:inline">
-                      ({formatDisplayUrl(githubUrl)})
+                      {formatDisplayUrl(githubUrl)}
                     </span>
                   </a>
                 )}
