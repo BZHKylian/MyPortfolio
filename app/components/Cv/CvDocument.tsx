@@ -43,6 +43,27 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
     ? skills.slice(0, config.maxSkills)
     : [];
 
+  // Regroupement des compétences par catégorie (première catégorie renseignée)
+  const groupedSkills = new Map<string, typeof visibleSkills>();
+  for (const skill of visibleSkills) {
+    const cat = skill.categories[0]?.trim() || "Autres";
+    const list = groupedSkills.get(cat) ?? [];
+    list.push(skill);
+    groupedSkills.set(cat, list);
+  }
+
+  const quickInfoItems = config.showQuickInfo
+    ? [
+        config.phone ? { label: "Tél.", value: config.phone } : null,
+        config.age ? { label: "Âge", value: config.age } : null,
+        config.location ? { label: "Zone", value: config.location } : null,
+        config.mobility ? { label: "Mobilité", value: config.mobility } : null,
+      ].filter((item): item is { label: string; value: string } => item !== null)
+    : [];
+
+  const visibleSoftSkills = config.showSoftSkills ? config.softSkills : [];
+  const visiblePractice = config.showPractice ? config.practiceItems : [];
+
   const contactItems = [
     config.email,
     config.phone,
@@ -162,48 +183,141 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
         }`}
       >
         {isSidebar && (
-          <aside className="space-y-6 border-b border-neutral-200 bg-neutral-50 p-6 md:border-b-0 md:border-r print:border-b-0 print:border-r">
+          <aside className="space-y-4 border-b border-neutral-200 bg-neutral-50 p-5 md:border-b-0 md:border-r print:space-y-3.5 print:border-b-0 print:border-r print:p-5">
+            {quickInfoItems.length > 0 && (
+              <section>
+                <h2
+                  className="mb-2 text-[10.5px] font-bold uppercase tracking-wider"
+                  style={{ color: palette.primary }}
+                >
+                  Informations
+                </h2>
+                <dl className="space-y-1 text-[11px]">
+                  {quickInfoItems.map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-baseline gap-1.5"
+                    >
+                      <dt className="shrink-0 font-semibold text-neutral-500">
+                        {item.label}
+                      </dt>
+                      <dd className="min-w-0 text-neutral-800">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
             {visibleSkills.length > 0 && (
               <section>
                 <h2
-                  className="mb-2.5 text-[11px] font-bold uppercase tracking-wider"
+                  className="mb-2 text-[10.5px] font-bold uppercase tracking-wider"
                   style={{ color: palette.primary }}
                 >
                   Compétences
                 </h2>
-                <div className="flex flex-wrap gap-1.5">
-                  {visibleSkills.map((skill) => (
+                {config.groupSkillsByCategory && groupedSkills.size > 1 ? (
+                  <div className="space-y-2.5">
+                    {[...groupedSkills.entries()].map(([category, list]) => (
+                      <div key={category}>
+                        <p className="mb-1 text-[9.5px] font-semibold uppercase tracking-wide text-neutral-500">
+                          {category}
+                        </p>
+                        <div className="flex flex-wrap gap-1">
+                          {list.map((skill) => (
+                            <span
+                              key={skill._id}
+                              className="rounded px-1.5 py-0.5 text-[9.5px] font-semibold"
+                              style={{
+                                backgroundColor: palette.soft,
+                                color: palette.text,
+                              }}
+                            >
+                              {skill.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {visibleSkills.map((skill) => (
+                      <span
+                        key={skill._id}
+                        className="rounded-md px-2 py-0.5 text-[9.5px] font-semibold"
+                        style={{
+                          backgroundColor: palette.soft,
+                          color: palette.text,
+                        }}
+                      >
+                        {skill.name}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {visibleSoftSkills.length > 0 && (
+              <section>
+                <h2
+                  className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wider"
+                  style={{ color: palette.primary }}
+                >
+                  Soft Skills
+                </h2>
+                <div className="flex flex-wrap gap-1">
+                  {visibleSoftSkills.map((item, i) => (
                     <span
-                      key={skill._id}
-                      className="rounded-md px-2 py-0.5 text-[10px] font-semibold"
-                      style={{
-                        backgroundColor: palette.soft,
-                        color: palette.text,
-                      }}
+                      key={i}
+                      className="rounded border border-neutral-200 bg-white px-2 py-0.5 text-[9.5px] font-medium text-neutral-700"
                     >
-                      {skill.name}
+                      {item}
                     </span>
                   ))}
                 </div>
               </section>
             )}
 
+            {visiblePractice.length > 0 && (
+              <section>
+                <h2
+                  className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wider"
+                  style={{ color: palette.primary }}
+                >
+                  {config.practiceTitle || "Pratique & Veille"}
+                </h2>
+                <ul className="space-y-1 text-[10.5px] leading-snug text-neutral-700">
+                  {visiblePractice.map((item, i) => (
+                    <li key={i} className="flex items-start gap-1.5">
+                      <span
+                        className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
+                        style={{ backgroundColor: palette.primary }}
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {config.languages.length > 0 && (
               <section>
                 <h2
-                  className="mb-2.5 text-[11px] font-bold uppercase tracking-wider"
+                  className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wider"
                   style={{ color: palette.primary }}
                 >
                   Langues
                 </h2>
-                <ul className="space-y-1.5 text-xs">
+                <ul className="space-y-1 text-[11px]">
                   {config.languages.map((lang) => (
                     <li key={lang.id}>
                       <span className="font-semibold text-neutral-900">
                         {lang.name}
                       </span>
                       {lang.level && (
-                        <span className="block text-[11px] text-neutral-500">
+                        <span className="block text-[10px] text-neutral-500">
                           {lang.level}
                         </span>
                       )}
@@ -216,14 +330,20 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
             {config.interests.length > 0 && (
               <section>
                 <h2
-                  className="mb-2.5 text-[11px] font-bold uppercase tracking-wider"
+                  className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wider"
                   style={{ color: palette.primary }}
                 >
                   Centres d&apos;intérêt
                 </h2>
-                <ul className="space-y-1 text-xs text-neutral-700">
+                <ul className="space-y-0.5 text-[10.5px] text-neutral-700">
                   {config.interests.map((item, i) => (
-                    <li key={i}>• {item}</li>
+                    <li key={i} className="flex items-start gap-1.5">
+                      <span
+                        className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
+                        style={{ backgroundColor: palette.primary }}
+                      />
+                      <span>{item}</span>
+                    </li>
                   ))}
                 </ul>
               </section>

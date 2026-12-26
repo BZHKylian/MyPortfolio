@@ -42,9 +42,19 @@ export interface CvConfig {
   autoIncludeExperience: boolean;
   autoIncludeEducation: boolean;
   autoIncludeSkills: boolean;
+  groupSkillsByCategory: boolean;
   selectedProjectIds: string[];
   maxProjects: number;
   maxSkills: number;
+  // Blocs colonne de gauche
+  showQuickInfo: boolean;
+  age: string;
+  mobility: string;
+  showSoftSkills: boolean;
+  softSkills: string[];
+  showPractice: boolean;
+  practiceTitle: string;
+  practiceItems: string[];
   languages: CvLanguageItem[];
   interests: string[];
   customSections: CvCustomSection[];
@@ -169,9 +179,26 @@ export const DEFAULT_CV_CONFIG: CvConfig = {
   autoIncludeExperience: true,
   autoIncludeEducation: true,
   autoIncludeSkills: true,
+  groupSkillsByCategory: true,
   selectedProjectIds: [],
   maxProjects: 4,
   maxSkills: 16,
+  showQuickInfo: true,
+  age: "",
+  mobility: "",
+  showSoftSkills: true,
+  softSkills: [
+    "Autonomie",
+    "Rigueur",
+    "Travail d'équipe",
+    "Curiosité technique",
+  ],
+  showPractice: true,
+  practiceTitle: "Pratique & Veille",
+  practiceItems: [
+    "Auto-hébergement VPS / Docker",
+    "Veille technologique",
+  ],
   languages: [
     { id: "lang-fr", name: "Français", level: "Langue maternelle" },
     { id: "lang-en", name: "Anglais", level: "Technique / B2" },
@@ -293,6 +320,20 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
         .slice(0, 10)
     : structuredClone(DEFAULT_CV_CONFIG.languages);
 
+  const softSkills: string[] = Array.isArray(doc.softSkills)
+    ? doc.softSkills
+        .map((i) => String(i ?? "").trim().slice(0, 50))
+        .filter(Boolean)
+        .slice(0, 12)
+    : structuredClone(DEFAULT_CV_CONFIG.softSkills);
+
+  const practiceItems: string[] = Array.isArray(doc.practiceItems)
+    ? doc.practiceItems
+        .map((i) => String(i ?? "").trim().slice(0, 80))
+        .filter(Boolean)
+        .slice(0, 8)
+    : structuredClone(DEFAULT_CV_CONFIG.practiceItems);
+
   const interests: string[] = Array.isArray(doc.interests)
     ? doc.interests
         .map((i) => String(i ?? "").trim().slice(0, 50))
@@ -380,9 +421,27 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
         : true,
     autoIncludeSkills:
       typeof doc.autoIncludeSkills === "boolean" ? doc.autoIncludeSkills : true,
+    groupSkillsByCategory:
+      typeof doc.groupSkillsByCategory === "boolean"
+        ? doc.groupSkillsByCategory
+        : true,
     selectedProjectIds,
     maxProjects: Math.min(8, Math.max(1, Number(doc.maxProjects) || 4)),
     maxSkills: Math.min(30, Math.max(4, Number(doc.maxSkills) || 16)),
+    showQuickInfo:
+      typeof doc.showQuickInfo === "boolean" ? doc.showQuickInfo : true,
+    age: String(doc.age ?? "").trim().slice(0, 30),
+    mobility: String(doc.mobility ?? "").trim().slice(0, 100),
+    showSoftSkills:
+      typeof doc.showSoftSkills === "boolean" ? doc.showSoftSkills : true,
+    softSkills,
+    showPractice:
+      typeof doc.showPractice === "boolean" ? doc.showPractice : true,
+    practiceTitle:
+      String(doc.practiceTitle ?? DEFAULT_CV_CONFIG.practiceTitle)
+        .trim()
+        .slice(0, 60) || DEFAULT_CV_CONFIG.practiceTitle,
+    practiceItems,
     languages,
     interests,
     customSections,

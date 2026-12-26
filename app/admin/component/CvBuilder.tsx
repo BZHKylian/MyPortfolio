@@ -577,6 +577,24 @@ export default function CvBuilder({
                 placeholder="https://..."
                 className={INPUT_CLS}
               />
+              <input
+                type="text"
+                value={config.age}
+                onChange={(e) =>
+                  updateConfig((p) => ({ ...p, age: e.target.value }))
+                }
+                placeholder="Âge (ex. 19 ans)"
+                className={INPUT_CLS}
+              />
+              <input
+                type="text"
+                value={config.mobility}
+                onChange={(e) =>
+                  updateConfig((p) => ({ ...p, mobility: e.target.value }))
+                }
+                placeholder="Mobilité / Permis (ex. Permis B)"
+                className={INPUT_CLS}
+              />
             </div>
           </section>
 
@@ -663,10 +681,12 @@ export default function CvBuilder({
                 {(
                   [
                     { key: "isPublic", label: "Page /cv publique" },
+                    { key: "showQuickInfo", label: "Infos pratiques" },
                     { key: "autoIncludeProjects", label: "Projets (CV)" },
                     { key: "autoIncludeExperience", label: "Expériences" },
                     { key: "autoIncludeEducation", label: "Formations" },
                     { key: "autoIncludeSkills", label: "Compétences" },
+                    { key: "groupSkillsByCategory", label: "Catégoriser skills" },
                   ] as const
                 ).map((opt) => (
                   <label
@@ -1047,6 +1067,78 @@ export default function CvBuilder({
                     </button>
                   </div>
                 ))}
+              </div>
+
+              {/* Soft Skills (Savoir-être) */}
+              <div className="space-y-2 border-t border-zinc-800/80 pt-3">
+                <label className="flex cursor-pointer items-center justify-between text-[11px] font-semibold text-zinc-300">
+                  <span>Soft Skills (Savoir-être)</span>
+                  <input
+                    type="checkbox"
+                    checked={config.showSoftSkills}
+                    onChange={(e) =>
+                      updateConfig((p) => ({
+                        ...p,
+                        showSoftSkills: e.target.checked,
+                      }))
+                    }
+                    className="h-3.5 w-3.5 accent-indigo-600"
+                  />
+                </label>
+                {config.showSoftSkills && (
+                  <StringListEditor
+                    label=""
+                    items={config.softSkills}
+                    onChange={(softSkills) =>
+                      updateConfig((p) => ({ ...p, softSkills }))
+                    }
+                    placeholder="Ex. Autonomie, Rigueur..."
+                    bulletPrefix="dot"
+                  />
+                )}
+              </div>
+
+              {/* Pratique & Veille */}
+              <div className="space-y-2 border-t border-zinc-800/80 pt-3">
+                <label className="flex cursor-pointer items-center justify-between text-[11px] font-semibold text-zinc-300">
+                  <span>Pratique / Veille (hors cursus)</span>
+                  <input
+                    type="checkbox"
+                    checked={config.showPractice}
+                    onChange={(e) =>
+                      updateConfig((p) => ({
+                        ...p,
+                        showPractice: e.target.checked,
+                      }))
+                    }
+                    className="h-3.5 w-3.5 accent-indigo-600"
+                  />
+                </label>
+                {config.showPractice && (
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      value={config.practiceTitle}
+                      onChange={(e) =>
+                        updateConfig((p) => ({
+                          ...p,
+                          practiceTitle: e.target.value,
+                        }))
+                      }
+                      placeholder="Titre du bloc (ex. Pratique & Veille)"
+                      className={INPUT_CLS}
+                    />
+                    <StringListEditor
+                      label=""
+                      items={config.practiceItems}
+                      onChange={(practiceItems) =>
+                        updateConfig((p) => ({ ...p, practiceItems }))
+                      }
+                      placeholder="Ex. Challenges CTF, VPS / Docker..."
+                      bulletPrefix="dot"
+                    />
+                  </div>
+                )}
               </div>
 
               <StringListEditor
