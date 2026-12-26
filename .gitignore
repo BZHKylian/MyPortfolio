@@ -42,6 +42,6 @@ next-env.d.ts
 
 Dockerfile.dev
 
-public/assets/home/
-public/assets/projects/
-public/assets/skills/
+*/public/assets/home/
+*/public/assets/projects/
+*/public/assets/skills/
