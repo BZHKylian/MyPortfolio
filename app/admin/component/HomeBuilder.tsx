@@ -1554,30 +1554,60 @@ export default function HomeBuilder({
                       <div>
                         <div className="mb-1.5 flex items-center justify-between text-[11px]">
                           <label
-                            htmlFor="pattern-opacity"
+                            htmlFor="pattern-opacity-light"
                             className="font-medium text-zinc-300"
                           >
-                            {config.theme.backgroundStyle === "grid"
-                              ? "Visibilité des lignes"
-                              : "Visibilité des points"}
+                            ☀️ Visibilité (thème clair)
                           </label>
                           <span className="font-mono font-semibold text-indigo-400">
-                            {config.theme.patternOpacity}%
+                            {config.theme.patternOpacityLight}%
                           </span>
                         </div>
                         <input
-                          id="pattern-opacity"
+                          id="pattern-opacity-light"
                           type="range"
                           min={0}
                           max={100}
                           step={1}
-                          value={config.theme.patternOpacity}
+                          value={config.theme.patternOpacityLight}
                           onChange={(e) =>
                             updateConfig((prev) => ({
                               ...prev,
                               theme: {
                                 ...prev.theme,
-                                patternOpacity: Number(e.target.value),
+                                patternOpacityLight: Number(e.target.value),
+                              },
+                            }))
+                          }
+                          className="h-2 w-full cursor-pointer accent-indigo-500"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                          <label
+                            htmlFor="pattern-opacity-dark"
+                            className="font-medium text-zinc-300"
+                          >
+                            🌙 Visibilité (thème sombre)
+                          </label>
+                          <span className="font-mono font-semibold text-indigo-400">
+                            {config.theme.patternOpacityDark}%
+                          </span>
+                        </div>
+                        <input
+                          id="pattern-opacity-dark"
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={1}
+                          value={config.theme.patternOpacityDark}
+                          onChange={(e) =>
+                            updateConfig((prev) => ({
+                              ...prev,
+                              theme: {
+                                ...prev.theme,
+                                patternOpacityDark: Number(e.target.value),
                               },
                             }))
                           }

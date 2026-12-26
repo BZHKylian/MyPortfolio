@@ -268,7 +268,8 @@ export interface HomeNavbarConfig {
 export interface HomeThemeConfig {
   accentColor: HomeAccentId;
   backgroundStyle: HomeBackgroundStyle;
-  patternOpacity: number;
+  patternOpacityLight: number;
+  patternOpacityDark: number;
   patternSize: number;
   cardStyle: HomeCardStyle;
   radius: HomeRadiusStyle;
@@ -778,7 +779,8 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
   theme: {
     accentColor: "indigo",
     backgroundStyle: "aurora",
-    patternOpacity: 10,
+    patternOpacityLight: 12,
+    patternOpacityDark: 4,
     patternSize: 1,
     cardStyle: "glass",
     radius: "rounded",
@@ -1131,7 +1133,9 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
 
   const accentRaw = String(rawTheme.accentColor ?? "indigo");
   const bgRaw = String(rawTheme.backgroundStyle ?? "aurora");
-  const patternOpacityRaw = Number(rawTheme.patternOpacity);
+  const legacyOpacity = Number(rawTheme.patternOpacity);
+  const patternOpacityLightRaw = Number(rawTheme.patternOpacityLight);
+  const patternOpacityDarkRaw = Number(rawTheme.patternOpacityDark);
   const patternSizeRaw = Number(rawTheme.patternSize);
   const cardRaw = String(rawTheme.cardStyle ?? "glass");
   const radiusRaw = String(rawTheme.radius ?? "rounded");
@@ -1300,9 +1304,16 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
     backgroundStyle: VALID_BACKGROUNDS.has(bgRaw)
       ? (bgRaw as HomeBackgroundStyle)
       : "aurora",
-    patternOpacity: Number.isFinite(patternOpacityRaw)
-      ? Math.min(100, Math.max(0, Math.round(patternOpacityRaw)))
-      : 10,
+    patternOpacityLight: Number.isFinite(patternOpacityLightRaw)
+      ? Math.min(100, Math.max(0, Math.round(patternOpacityLightRaw)))
+      : Number.isFinite(legacyOpacity)
+        ? Math.min(100, Math.max(0, Math.round(legacyOpacity)))
+        : 12,
+    patternOpacityDark: Number.isFinite(patternOpacityDarkRaw)
+      ? Math.min(100, Math.max(0, Math.round(patternOpacityDarkRaw)))
+      : Number.isFinite(legacyOpacity)
+        ? Math.min(100, Math.max(0, Math.round(legacyOpacity)))
+        : 4,
     patternSize: Number.isFinite(patternSizeRaw)
       ? Math.min(30, Math.max(1, Math.round(patternSizeRaw)))
       : 1,

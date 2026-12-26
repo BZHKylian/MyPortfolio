@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
@@ -67,22 +67,28 @@ export function PublicSiteChrome({
       )}
       {theme.backgroundStyle === "grid" && (
         <div
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            backgroundImage: `linear-gradient(to right, rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px), linear-gradient(to bottom, rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px)`,
-            backgroundSize: `${Math.max(36, theme.patternSize * 2 + 24)}px ${Math.max(36, theme.patternSize * 2 + 24)}px`,
-            opacity: theme.patternOpacity / 100,
-          }}
+          className="site-pattern-overlay pointer-events-none absolute inset-0 z-0"
+          style={
+            {
+              backgroundImage: `linear-gradient(to right, rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px), linear-gradient(to bottom, rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px)`,
+              backgroundSize: `${Math.max(36, theme.patternSize * 2 + 24)}px ${Math.max(36, theme.patternSize * 2 + 24)}px`,
+              "--pattern-opacity-light": theme.patternOpacityLight / 100,
+              "--pattern-opacity-dark": theme.patternOpacityDark / 100,
+            } as CSSProperties
+          }
         />
       )}
       {theme.backgroundStyle === "dots" && (
         <div
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            backgroundImage: `radial-gradient(rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px)`,
-            backgroundSize: `${Math.max(22, theme.patternSize * 2 + 16)}px ${Math.max(22, theme.patternSize * 2 + 16)}px`,
-            opacity: theme.patternOpacity / 100,
-          }}
+          className="site-pattern-overlay pointer-events-none absolute inset-0 z-0"
+          style={
+            {
+              backgroundImage: `radial-gradient(rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px)`,
+              backgroundSize: `${Math.max(22, theme.patternSize * 2 + 16)}px ${Math.max(22, theme.patternSize * 2 + 16)}px`,
+              "--pattern-opacity-light": theme.patternOpacityLight / 100,
+              "--pattern-opacity-dark": theme.patternOpacityDark / 100,
+            } as CSSProperties
+          }
         />
       )}
 

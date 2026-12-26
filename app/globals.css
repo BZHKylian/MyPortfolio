@@ -34,6 +34,15 @@
   background-size: 22px 22px;
 }
 
+/* Opacité indépendante clair/sombre pour les motifs grille et points */
+.site-pattern-overlay {
+  opacity: var(--pattern-opacity-light, 0.12);
+}
+
+:root.dark .site-pattern-overlay {
+  opacity: var(--pattern-opacity-dark, 0.04);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

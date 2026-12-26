@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
@@ -175,31 +175,39 @@ export default function HomeRenderer({
         );
       case "grid": {
         const size = config.theme.patternSize;
-        const opacity = config.theme.patternOpacity / 100;
         const cellSize = Math.max(36, size * 2 + 24);
         return (
           <div
-            className="pointer-events-none absolute inset-0 z-0"
-            style={{
-              backgroundImage: `linear-gradient(to right, rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px), linear-gradient(to bottom, rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px)`,
-              backgroundSize: `${cellSize}px ${cellSize}px`,
-              opacity,
-            }}
+            className="site-pattern-overlay pointer-events-none absolute inset-0 z-0"
+            style={
+              {
+                backgroundImage: `linear-gradient(to right, rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px), linear-gradient(to bottom, rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px)`,
+                backgroundSize: `${cellSize}px ${cellSize}px`,
+                "--pattern-opacity-light":
+                  config.theme.patternOpacityLight / 100,
+                "--pattern-opacity-dark":
+                  config.theme.patternOpacityDark / 100,
+              } as CSSProperties
+            }
           />
         );
       }
       case "dots": {
         const size = config.theme.patternSize;
-        const opacity = config.theme.patternOpacity / 100;
         const cellSize = Math.max(22, size * 2 + 16);
         return (
           <div
-            className="pointer-events-none absolute inset-0 z-0"
-            style={{
-              backgroundImage: `radial-gradient(rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px)`,
-              backgroundSize: `${cellSize}px ${cellSize}px`,
-              opacity,
-            }}
+            className="site-pattern-overlay pointer-events-none absolute inset-0 z-0"
+            style={
+              {
+                backgroundImage: `radial-gradient(rgb(var(--site-pattern-rgb)) ${size}px, transparent ${size}px)`,
+                backgroundSize: `${cellSize}px ${cellSize}px`,
+                "--pattern-opacity-light":
+                  config.theme.patternOpacityLight / 100,
+                "--pattern-opacity-dark":
+                  config.theme.patternOpacityDark / 100,
+              } as CSSProperties
+            }
           />
         );
       }
