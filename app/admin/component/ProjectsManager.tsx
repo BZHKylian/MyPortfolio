@@ -338,6 +338,11 @@ export default function ProjectsManager({
                         ★ Vedette
                       </span>
                     )}
+                    {project.showOnCv && (
+                      <span className="rounded-full border border-sky-400/40 bg-sky-600/80 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                        CV
+                      </span>
+                    )}
                   </div>
                 </div>
 

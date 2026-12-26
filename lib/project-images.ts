@@ -92,6 +92,7 @@ export interface ParsedProjectPayload {
   imageUrl: string;
   published: boolean;
   featured: boolean;
+  showOnCv: boolean;
   newlySavedUrls: string[];
 }
 
@@ -112,6 +113,7 @@ export async function parseProjectFormData(
   const period = String(formData.get("period") ?? "").trim();
   const published = formData.get("published") === "true";
   const featured = formData.get("featured") === "true";
+  const showOnCv = formData.get("showOnCv") === "true";
   const removeImage = formData.get("removeImage") === "true";
 
   if (!title) {
@@ -233,6 +235,7 @@ export async function parseProjectFormData(
         imageUrl,
         published,
         featured,
+        showOnCv,
         newlySavedUrls,
       },
     };

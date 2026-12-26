@@ -65,6 +65,7 @@ export default function ProjectModal({
   const [period, setPeriod] = useState(editingProject?.period ?? "");
   const [published, setPublished] = useState(editingProject?.published ?? true);
   const [featured, setFeatured] = useState(editingProject?.featured ?? false);
+  const [showOnCv, setShowOnCv] = useState(editingProject?.showOnCv ?? false);
 
   // Contexte, objectifs, chiffres clés, liens & roadmap
   const [context, setContext] = useState<ProjectContext>(
@@ -355,6 +356,7 @@ export default function ProjectModal({
       formData.append("period", period.trim());
       formData.append("published", String(published));
       formData.append("featured", String(featured));
+      formData.append("showOnCv", String(showOnCv));
 
       if (removeCover && !coverFile) {
         formData.append("removeImage", "true");
@@ -689,14 +691,14 @@ export default function ProjectModal({
                 </div>
 
                 {/* Options */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-3 transition hover:border-zinc-700">
                     <div>
                       <p className="text-xs font-medium text-zinc-200">
                         Publier sur le site
                       </p>
                       <p className="text-[11px] text-zinc-500">
-                        Décoché = enregistré en brouillon
+                        Décoché = brouillon
                       </p>
                     </div>
                     <input
@@ -713,7 +715,7 @@ export default function ProjectModal({
                         Mettre en vedette
                       </p>
                       <p className="text-[11px] text-zinc-500">
-                        Affiché en priorité en haut de liste
+                        Affiché en priorité
                       </p>
                     </div>
                     <input
@@ -721,6 +723,23 @@ export default function ProjectModal({
                       checked={featured}
                       onChange={(e) => setFeatured(e.target.checked)}
                       className="h-4 w-4 accent-indigo-600"
+                    />
+                  </label>
+
+                  <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-3 transition hover:border-zinc-700">
+                    <div>
+                      <p className="text-xs font-medium text-zinc-200">
+                        Afficher sur le CV
+                      </p>
+                      <p className="text-[11px] text-zinc-500">
+                        Inclus dans /cv
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={showOnCv}
+                      onChange={(e) => setShowOnCv(e.target.checked)}
+                      className="h-4 w-4 accent-emerald-600"
                     />
                   </label>
                 </div>

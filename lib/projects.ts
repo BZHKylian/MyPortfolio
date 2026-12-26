@@ -74,6 +74,7 @@ export interface ProjectItem {
   imageUrl: string;
   published: boolean;
   featured: boolean;
+  showOnCv: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -348,6 +349,7 @@ export function serializeProject(doc: Record<string, unknown>): ProjectItem {
     imageUrl: String(doc.imageUrl ?? ""),
     published: Boolean(doc.published),
     featured: Boolean(doc.featured),
+    showOnCv: Boolean(doc.showOnCv),
     createdAt,
     updatedAt,
   };
