@@ -482,57 +482,57 @@ export const HOME_SECTION_REGISTRY: Record<
 > = {
   hero: {
     label: "Hero (Bannière)",
-    icon: "✨",
+    icon: "",
     desc: "Titre principal, accroche, visuel, réseaux et boutons",
   },
   about: {
     label: "À propos",
-    icon: "👤",
+    icon: "",
     desc: "Présentation personnelle, photo et points forts",
   },
   stats: {
     label: "Chiffres clés",
-    icon: "📊",
+    icon: "",
     desc: "Bandeau de statistiques et indicateurs",
   },
   featured_projects: {
     label: "Projets en avant",
-    icon: "📁",
+    icon: "",
     desc: "Affichage dynamique de vos projets MongoDB",
   },
   skills_showcase: {
     label: "Compétences",
-    icon: "🛠️",
+    icon: "",
     desc: "Grille, badges ou catégories de votre stack",
   },
   custom_cards: {
     label: "Cartes / Services",
-    icon: "🧩",
+    icon: "",
     desc: "Grille de cartes libres (savoir-faire, domaines...)",
   },
   timeline: {
     label: "Parcours",
-    icon: "🧭",
+    icon: "",
     desc: "Frise chronologique (formations, stages, expériences)",
   },
   quote: {
     label: "Citation / Devise",
-    icon: "❝",
+    icon: "",
     desc: "Mise en avant d'une philosophie ou recommandation",
   },
   links_grid: {
     label: "Liens & Réseaux",
-    icon: "🔗",
+    icon: "",
     desc: "Cartes cliquables vers vos profils, CV, contact...",
   },
   faq: {
     label: "FAQ",
-    icon: "💬",
+    icon: "",
     desc: "Questions / réponses repliables en accordéon",
   },
   cta: {
     label: "Appel à l'action",
-    icon: "🚀",
+    icon: "",
     desc: "Bandeau de fin pour inviter au contact",
   },
 };
@@ -653,21 +653,21 @@ export function createEmptyHomeSection(type: HomeSectionType): HomeSection {
         cards: [
           {
             id: generateHomeId(),
-            icon: "⚡",
+            icon: "",
             title: "Frontend moderne",
             description:
               "Interfaces réactives, accessibles et soignées avec Next.js et Tailwind CSS.",
           },
           {
             id: generateHomeId(),
-            icon: "🛠️",
+            icon: "",
             title: "Backend & API",
             description:
               "APIs fiables, modélisation de données et authentification sécurisée.",
           },
           {
             id: generateHomeId(),
-            icon: "🐳",
+            icon: "",
             title: "DevOps & Déploiement",
             description:
               "Conteneurisation Docker, reverse proxy et mise en production propre.",
@@ -716,21 +716,21 @@ export function createEmptyHomeSection(type: HomeSectionType): HomeSection {
         items: [
           {
             id: generateHomeId(),
-            icon: "🐙",
+            icon: "",
             title: "GitHub",
             subtitle: "Projets open-source & dépôts",
             url: "https://github.com",
           },
           {
             id: generateHomeId(),
-            icon: "💼",
+            icon: "",
             title: "LinkedIn",
             subtitle: "Parcours & réseau pro",
             url: "https://linkedin.com",
           },
           {
             id: generateHomeId(),
-            icon: "✉️",
+            icon: "",
             title: "Email",
             subtitle: "khouedec@proton.me",
             url: "mailto:khouedec@proton.me",
@@ -805,7 +805,7 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
     companion: {
       enabled: true,
       name: "BzhBot",
-      icon: "🐙",
+      icon: "",
       useLogo: false,
       position: "bottom-left",
       initialDelaySeconds: 20,
@@ -876,16 +876,16 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
       cta: { label: "Me contacter", url: "#contact" },
     },
     socials: [
-      { id: "soc-github", icon: "🐙", label: "GitHub", url: "https://github.com" },
+      { id: "soc-github", icon: "", label: "GitHub", url: "https://github.com" },
       {
         id: "soc-linkedin",
-        icon: "💼",
+        icon: "",
         label: "LinkedIn",
         url: "https://linkedin.com",
       },
       {
         id: "soc-mail",
-        icon: "✉️",
+        icon: "",
         label: "Email",
         url: "mailto:khouedec@proton.me",
       },
@@ -937,21 +937,21 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
       cards: [
         {
           id: "default-card-1",
-          icon: "⚡",
+          icon: "",
           title: "Frontend moderne",
           description:
             "Interfaces réactives, accessibles et soignées avec Next.js et Tailwind CSS.",
         },
         {
           id: "default-card-2",
-          icon: "🛠️",
+          icon: "",
           title: "Backend & API",
           description:
             "APIs fiables, modélisation de données et authentification sécurisée.",
         },
         {
           id: "default-card-3",
-          icon: "🐳",
+          icon: "",
           title: "DevOps & Déploiement",
           description:
             "Conteneurisation Docker, reverse proxy et mise en production propre.",
@@ -1183,7 +1183,7 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
             s && typeof s === "object" ? (s as Record<string, unknown>) : {};
           return {
             id: String(r.id ?? `soc-${idx}`),
-            icon: String(r.icon ?? "🔗").slice(0, 8),
+            icon: String(r.icon ?? "").slice(0, 8),
             label: String(r.label ?? "").slice(0, 40),
             url: validateHomeUrl(String(r.url ?? "")) ?? "",
           };
@@ -1228,7 +1228,7 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
         enabled:
           typeof rawComp.enabled === "boolean" ? rawComp.enabled : false,
         name: String(rawComp.name ?? "BzhBot").trim().slice(0, 32) || "BzhBot",
-        icon: String(rawComp.icon ?? "🐙").trim().slice(0, 8) || "🐙",
+        icon: String(rawComp.icon ?? "").trim().slice(0, 8),
         useLogo: Boolean(rawComp.useLogo),
         position:
           rawComp.position === "bottom-right" ? "bottom-right" : "bottom-left",
@@ -1477,7 +1477,7 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
                       : {};
                   return {
                     id: String(r.id ?? `card-${idx}`),
-                    icon: String(r.icon ?? "✨").slice(0, 8),
+                    icon: String(r.icon ?? "").slice(0, 8),
                     title: String(r.title ?? "").slice(0, 100),
                     description: String(r.description ?? "").slice(0, 500),
                   };
@@ -1542,7 +1542,7 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
                       : {};
                   return {
                     id: String(r.id ?? `ql-${idx}`),
-                    icon: String(r.icon ?? "🔗").slice(0, 8),
+                    icon: String(r.icon ?? "").slice(0, 8),
                     title: String(r.title ?? "").slice(0, 80),
                     subtitle: String(r.subtitle ?? "").slice(0, 160),
                     url: validateHomeUrl(String(r.url ?? "")) ?? "",

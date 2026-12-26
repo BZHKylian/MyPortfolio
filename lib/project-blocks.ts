@@ -183,7 +183,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Section libre",
     shortDesc: "Paragraphe détaillé libre",
     group: "story",
-    icon: "📝",
+    icon: "",
     badgeClass:
       "border-zinc-700/60 bg-zinc-800/60 text-zinc-700 dark:text-zinc-300",
     placeholderTitle: "Ex. Genèse du projet ou contexte métier",
@@ -194,7 +194,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Comment j'ai fait",
     shortDesc: "Explication + étapes numérotées",
     group: "story",
-    icon: "🛠️",
+    icon: "",
     badgeClass: "border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     placeholderTitle: "Ex. Comment j'ai mis en place le système d'upload",
     placeholderContent:
@@ -205,7 +205,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Choix technique (ADR)",
     shortDesc: "Pourquoi X plutôt que Y, pour/contre",
     group: "engineering",
-    icon: "⚖️",
+    icon: "",
     badgeClass:
       "border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300",
     placeholderTitle: "Ex. Pourquoi MongoDB plutôt que PostgreSQL ?",
@@ -217,7 +217,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Difficulté & solution",
     shortDesc: "Problème rencontré et résolution",
     group: "engineering",
-    icon: "🧩",
+    icon: "",
     badgeClass:
       "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     placeholderTitle: "Ex. Erreur de rendu dynamique avec Next.js",
@@ -229,7 +229,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Architecture",
     shortDesc: "Briques, services et responsabilités",
     group: "engineering",
-    icon: "🏗️",
+    icon: "",
     badgeClass:
       "border-cyan-500/25 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
     placeholderTitle: "Ex. Découpage applicatif & flux de données",
@@ -241,7 +241,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Extrait de code",
     shortDesc: "Snippet commenté avec langage",
     group: "engineering",
-    icon: "💻",
+    icon: "",
     badgeClass:
       "border-indigo-500/25 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
     placeholderTitle: "Ex. Validation et sécurisation de la route API",
@@ -252,7 +252,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Liste / Fonctionnalités",
     shortDesc: "Points clés, tests ou sécurité",
     group: "engineering",
-    icon: "✅",
+    icon: "",
     badgeClass:
       "border-teal-500/25 bg-teal-500/10 text-teal-700 dark:text-teal-300",
     placeholderTitle: "Ex. Mesures de sécurité mises en place",
@@ -263,7 +263,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Comparatif / Avant-Après",
     shortDesc: "Mise en regard de deux approches",
     group: "media",
-    icon: "↔️",
+    icon: "",
     badgeClass:
       "border-fuchsia-500/25 bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300",
     placeholderTitle: "Ex. Optimisation des performances de la page",
@@ -274,7 +274,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Image / Schéma",
     shortDesc: "Capture ou diagramme annoté",
     group: "media",
-    icon: "🖼️",
+    icon: "",
     badgeClass:
       "border-pink-500/25 bg-pink-500/10 text-pink-700 dark:text-pink-300",
     placeholderTitle: "Ex. Schéma de l'architecture Docker",
@@ -285,7 +285,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Encadré clé",
     shortDesc: "Note, astuce, alerte ou sécurité",
     group: "story",
-    icon: "💡",
+    icon: "",
     badgeClass:
       "border-orange-500/25 bg-orange-500/10 text-orange-700 dark:text-orange-300",
     placeholderTitle: "Ex. Point d'attention sur la sécurité",
@@ -296,7 +296,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Question FAQ",
     shortDesc: "Question / réponse repliable",
     group: "reflection",
-    icon: "💬",
+    icon: "",
     badgeClass:
       "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     placeholderTitle: "Ex. Ce projet est-il déployable facilement ?",
@@ -307,7 +307,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Bilan & Rétrospective",
     shortDesc: "Points forts & axes d'amélioration",
     group: "reflection",
-    icon: "🎯",
+    icon: "",
     badgeClass:
       "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300",
     placeholderTitle: "Ex. Ce que je ferais différemment aujourd'hui",
@@ -318,7 +318,7 @@ export const PROJECT_BLOCK_REGISTRY: Record<
     label: "Appel à l'action",
     shortDesc: "Encart avec boutons (contact, démo, code)",
     group: "reflection",
-    icon: "🚀",
+    icon: "",
     badgeClass:
       "border-indigo-500/25 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
     placeholderTitle: "Ex. Envie d'en savoir plus ou d'en discuter ?",

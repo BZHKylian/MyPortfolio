@@ -235,7 +235,6 @@ export default function HomeRenderer({
               rel={external ? "noopener noreferrer" : undefined}
               className={`inline-flex items-center gap-1.5 border border-neutral-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white ${radii.btn}`}
             >
-              <span>{soc.icon || "🔗"}</span>
               <span>{soc.label}</span>
             </a>
           );
@@ -648,14 +647,16 @@ export default function HomeRenderer({
                     key={card.id}
                     className={`p-5 transition hover:-translate-y-0.5 @3xl:p-6 ${radii.card} ${cardCls}`}
                   >
-                    <div
-                      className={`mb-3.5 inline-flex h-10 w-10 items-center justify-center border text-lg @3xl:h-11 @3xl:w-11 ${radii.btn} ${accent.badge}`}
-                    >
-                      {card.icon || "✨"}
-                    </div>
-                    <h3 className="text-sm font-semibold text-neutral-900 @3xl:text-base dark:text-neutral-50">
-                      {card.title || "Carte"}
-                    </h3>
+                    {card.title && (
+                      <h3 className="text-sm font-semibold text-neutral-900 @3xl:text-base dark:text-neutral-50">
+                        {card.title}
+                      </h3>
+                    )}
+                    {!card.title && (
+                      <h3 className="text-sm font-semibold text-neutral-900 @3xl:text-base dark:text-neutral-50">
+                        Carte
+                      </h3>
+                    )}
                     {card.description && (
                       <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
                         {card.description}
@@ -743,8 +744,8 @@ export default function HomeRenderer({
                               className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-3xl text-neutral-400 dark:text-neutral-600">
-                              📁
+                            <div className="flex h-full w-full items-center justify-center text-xs font-medium text-neutral-400 dark:text-neutral-600">
+                              Aperçu
                             </div>
                           )}
                         </a>
@@ -885,7 +886,9 @@ export default function HomeRenderer({
                           className="h-full w-full object-contain"
                         />
                       ) : (
-                        <span>🛠️</span>
+                        <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
+                          {skill.name.slice(0, 2).toUpperCase()}
+                        </span>
                       )}
                     </div>
                     <div className="min-w-0">
@@ -923,7 +926,9 @@ export default function HomeRenderer({
                         className="h-full w-full object-contain"
                       />
                     ) : (
-                      <span>🛠️</span>
+                      <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
+                        {skill.name.slice(0, 2).toUpperCase()}
+                      </span>
                     )}
                   </div>
                   <p className="truncate text-xs font-semibold text-neutral-900 dark:text-neutral-100">
@@ -1051,10 +1056,7 @@ export default function HomeRenderer({
               <figure
                 className={`mx-auto max-w-3xl p-6 text-center @3xl:p-10 ${radii.card} ${cardCls}`}
               >
-                <span className={`text-3xl font-serif leading-none ${accent.text}`}>
-                  ❝
-                </span>
-                <blockquote className="mt-3 text-base font-medium leading-relaxed text-neutral-800 @3xl:text-xl dark:text-neutral-100">
+                <blockquote className="text-base font-medium leading-relaxed text-neutral-800 @3xl:text-xl dark:text-neutral-100">
                   {section.quote}
                 </blockquote>
                 {(section.author || section.role) && (
@@ -1103,11 +1105,6 @@ export default function HomeRenderer({
                       className={`group flex min-w-0 items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md ${radii.card} ${cardCls}`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center border text-base ${radii.btn} ${accent.badge}`}
-                        >
-                          {item.icon || "🔗"}
-                        </span>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-50">
                             {item.title || "Lien"}

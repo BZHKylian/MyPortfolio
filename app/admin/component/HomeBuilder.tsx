@@ -311,9 +311,9 @@ export default function HomeBuilder({
             <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950/80 p-1">
               {(
                 [
-                  { id: "desktop", label: "🖥️ Bureau" },
-                  { id: "tablet", label: "📲 Tablette" },
-                  { id: "mobile", label: "📱 Mobile" },
+                  { id: "desktop", label: "Bureau" },
+                  { id: "tablet", label: "Tablette" },
+                  { id: "mobile", label: "Mobile" },
                 ] as const
               ).map((dev) => (
                 <button
@@ -1557,7 +1557,7 @@ export default function HomeBuilder({
                             htmlFor="pattern-opacity-light"
                             className="font-medium text-zinc-300"
                           >
-                            ☀️ Visibilité (thème clair)
+                            Visibilité (thème clair)
                           </label>
                           <span className="font-mono font-semibold text-indigo-400">
                             {config.theme.patternOpacityLight}%
@@ -1589,7 +1589,7 @@ export default function HomeBuilder({
                             htmlFor="pattern-opacity-dark"
                             className="font-medium text-zinc-300"
                           >
-                            🌙 Visibilité (thème sombre)
+                            Visibilité (thème sombre)
                           </label>
                           <span className="font-mono font-semibold text-indigo-400">
                             {config.theme.patternOpacityDark}%
@@ -1900,7 +1900,7 @@ export default function HomeBuilder({
                               ...prev.theme.socials,
                               {
                                 id: generateHomeId(),
-                                icon: "🔗",
+                                icon: "",
                                 label: "",
                                 url: "",
                               },
@@ -2115,7 +2115,7 @@ export default function HomeBuilder({
                               }
                               className="rounded-lg border border-zinc-800 bg-zinc-950 px-1.5 py-1 text-[11px] text-zinc-300 hover:bg-zinc-800"
                             >
-                              {section.enabled ? "👁" : "🚫"}
+                              {section.enabled ? "Visible" : "Masqué"}
                             </button>
                             <button
                               type="button"

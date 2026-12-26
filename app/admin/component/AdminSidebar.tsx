@@ -12,12 +12,12 @@ type AdminSidebarProps = {
 };
 
 const NAV_ITEMS = [
-  { href: "/", label: "Vue d'ensemble", icon: "📊" },
-  { href: "/home", label: "Page d'accueil", icon: "🎨" },
-  { href: "/projects", label: "Projets", icon: "📁" },
-  { href: "/cv", label: "CV & Signature", icon: "📄" },
-  { href: "/messages", label: "Messages", icon: "💬", badge: "New" },
-  { href: "/skills", label: "Compétences", icon: "🛠️" },
+  { href: "/", label: "Vue d'ensemble" },
+  { href: "/home", label: "Page d'accueil" },
+  { href: "/projects", label: "Projets" },
+  { href: "/cv", label: "CV & Signature" },
+  { href: "/messages", label: "Messages", badge: "New" },
+  { href: "/skills", label: "Compétences" },
 ];
 
 export default function AdminSidebar({
@@ -84,10 +84,7 @@ export default function AdminSidebar({
                     : "text-zinc-400 hover:bg-zinc-900/80 hover:text-white"
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <span>{item.icon}</span>
-                  <span>{item.label}</span>
-                </div>
+                <span>{item.label}</span>
 
                 {item.badge && (
                   <span className="rounded-full border border-indigo-500/30 bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-400">

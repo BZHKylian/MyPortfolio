@@ -122,7 +122,7 @@ export default function CompanionPopup({
       <span
         className={`flex shrink-0 items-center justify-center rounded-full border text-lg leading-none shadow-sm ${accent.badge} ${sizeClass}`}
       >
-        {companion?.icon || "🐙"}
+        {companion?.name?.slice(0, 1).toUpperCase() || "B"}
       </span>
     );
   }
@@ -228,7 +228,9 @@ export default function CompanionPopup({
         {companion.useLogo ? (
           <ThemeLogo className="h-6 w-6 object-contain" />
         ) : (
-          <span className="text-xl leading-none">{companion.icon || "🐙"}</span>
+          <span className="text-sm font-bold leading-none text-neutral-800 dark:text-neutral-100">
+            {companion.name?.slice(0, 1).toUpperCase() || "B"}
+          </span>
         )}
         {!isOpen && (
           <span

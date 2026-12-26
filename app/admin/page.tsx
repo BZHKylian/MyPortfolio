@@ -25,7 +25,7 @@ function AdminLoadingFallback() {
 async function AdminDashboardContent() {
   const session = await auth();
 
-  // 🔒 CAS 1 : Non connecté
+  // CAS 1 : Non connecté
   if (!session) {
     return (
       <div className="admin-shell flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-100 selection:bg-indigo-500 selection:text-white">
@@ -71,7 +71,7 @@ async function AdminDashboardContent() {
     );
   }
 
-  // 🚀 CAS 2 : Connecté
+  // CAS 2 : Connecté
   const dbName = process.env.MONGODB_DB || "portfolio";
   const client = await clientPromise;
   const db = client.db(dbName);

@@ -53,8 +53,7 @@ async function ProjetsContent({
       return (
         <PublicSiteChrome theme={homeConfig.theme}>
           <div className="mx-auto max-w-lg rounded-2xl border border-neutral-200 bg-neutral-50/80 p-10 text-center dark:border-neutral-800 dark:bg-neutral-900/50">
-            <p className="text-3xl">🔎</p>
-            <h1 className="mt-3 text-xl font-bold text-neutral-900 dark:text-neutral-50">
+            <h1 className="text-xl font-bold text-neutral-900 dark:text-neutral-50">
               Projet introuvable
             </h1>
             <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">

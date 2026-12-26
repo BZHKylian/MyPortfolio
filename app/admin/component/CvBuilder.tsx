@@ -243,9 +243,9 @@ export default function CvBuilder({
           <div className="inline-flex flex-wrap rounded-xl border border-zinc-800 bg-zinc-950/80 p-1">
             {(
               [
-                { id: "cv", label: "📄 CV" },
-                { id: "signature", label: "✉️ Signature Mail" },
-                { id: "linkedin", label: "💼 Bannière LinkedIn" },
+                { id: "cv", label: "CV" },
+                { id: "signature", label: "Signature Mail" },
+                { id: "linkedin", label: "Bannière LinkedIn" },
               ] as const
             ).map((tab) => (
               <button

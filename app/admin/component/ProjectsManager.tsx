@@ -316,7 +316,6 @@ export default function ProjectsManager({
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-zinc-900 to-zinc-950 text-zinc-600">
-                      <span className="text-3xl">📁</span>
                       <span className="text-[11px] font-medium">
                         Aucune image de couverture
                       </span>
@@ -335,7 +334,7 @@ export default function ProjectsManager({
                     </span>
                     {project.featured && (
                       <span className="rounded-full border border-indigo-400/40 bg-indigo-600/80 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
-                        ★ Vedette
+                        Vedette
                       </span>
                     )}
                     {project.showOnCv && (

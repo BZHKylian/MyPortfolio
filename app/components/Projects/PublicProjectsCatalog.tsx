@@ -397,8 +397,8 @@ export default function PublicProjectsCatalog({
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-3xl text-neutral-400 dark:text-neutral-600">
-                      📁
+                    <div className="flex h-full w-full items-center justify-center text-xs font-medium text-neutral-400 dark:text-neutral-600">
+                      Aperçu
                     </div>
                   )}
                 </div>

@@ -514,13 +514,13 @@ export default function PublicProjectDetail({
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <span>⏱ {readingTimeLabel}</span>
+            <span>{readingTimeLabel}</span>
             <button
               type="button"
               onClick={handleShare}
               className={`inline-flex items-center gap-1.5 border border-neutral-300 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-700 transition hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 ${btnRadius}`}
             >
-              <span>{copied ? "✓ Lien copié" : "🔗 Partager"}</span>
+              <span>{copied ? "✓ Lien copié" : "Partager"}</span>
             </button>
           </div>
         </div>

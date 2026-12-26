@@ -38,7 +38,7 @@ function SectionAppearanceEditor({
         onClick={() => setOpen((p) => !p)}
         className="flex w-full items-center justify-between px-3 py-2 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-200"
       >
-        <span>🎨 Apparence de cette section</span>
+        <span>Apparence de cette section</span>
         <span>{open ? "−" : "+"}</span>
       </button>
 
@@ -865,7 +865,7 @@ export default function HomeSectionEditor({
                       ...section.cards,
                       {
                         id: generateHomeId(),
-                        icon: "✨",
+                        icon: "",
                         title: "",
                         description: "",
                       },
@@ -1152,7 +1152,7 @@ export default function HomeSectionEditor({
                       ...section.items,
                       {
                         id: generateHomeId(),
-                        icon: "🔗",
+                        icon: "",
                         title: "",
                         subtitle: "",
                         url: "",

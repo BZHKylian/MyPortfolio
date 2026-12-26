@@ -650,7 +650,7 @@ export default function ProjectBlockEditor({
               title={tpl.description}
               className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-700 transition hover:bg-indigo-500/20 dark:text-indigo-300"
             >
-              ⚡ {tpl.label}
+              {tpl.label}
             </button>
           ))}
         </div>
@@ -719,7 +719,7 @@ export default function ProjectBlockEditor({
           <p className="mt-1 text-xs text-zinc-500">
             Clique sur un bloc ci-dessus ou démarre avec{" "}
             <span className="font-medium text-indigo-400">
-              ⚡ Étude de cas complète
+              Étude de cas complète
             </span>
             .
           </p>
