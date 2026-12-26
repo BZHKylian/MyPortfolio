@@ -6,6 +6,7 @@ import {
   CV_ACCENT_HEX,
   CvConfig,
   CvResolvedData,
+  resolveCvFooterLinks,
   resolveCvPhotoUrl,
 } from "@/lib/cv-config";
 import {
@@ -60,6 +61,10 @@ export default function CvBuilder({
   } | null>(null);
 
   const resolvedPhotoUrl = resolveCvPhotoUrl(config, initialData.heroImageUrl);
+  const detectedFooterLinks = resolveCvFooterLinks(
+    { footerLinkedinUrl: "", footerGithubUrl: "" },
+    initialData.socials
+  );
 
   const selectedSet = new Set(config.selectedProjectIds);
   const selectedProjects = initialData.allProjects.filter((p) =>
@@ -1053,6 +1058,73 @@ export default function CvBuilder({
                 placeholder="Ex. Open Source, Escalade..."
                 bulletPrefix="dot"
               />
+
+              {/* Pied de page discret (LinkedIn / GitHub) */}
+              <div className="space-y-2.5 border-t border-zinc-800/80 pt-3">
+                <label className="flex cursor-pointer items-center justify-between text-[11px] font-semibold text-zinc-300">
+                  <span>Pied de page (LinkedIn &amp; GitHub)</span>
+                  <input
+                    type="checkbox"
+                    checked={config.showFooterLinks}
+                    onChange={(e) =>
+                      updateConfig((p) => ({
+                        ...p,
+                        showFooterLinks: e.target.checked,
+                      }))
+                    }
+                    className="h-3.5 w-3.5 accent-indigo-600"
+                  />
+                </label>
+
+                {config.showFooterLinks && (
+                  <div className="space-y-2">
+                    <textarea
+                      rows={2}
+                      value={config.footerText}
+                      onChange={(e) =>
+                        updateConfig((p) => ({
+                          ...p,
+                          footerText: e.target.value,
+                        }))
+                      }
+                      placeholder="Phrase d'accroche discrète en bas du CV..."
+                      className={INPUT_CLS}
+                    />
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <input
+                        type="url"
+                        value={config.footerLinkedinUrl}
+                        onChange={(e) =>
+                          updateConfig((p) => ({
+                            ...p,
+                            footerLinkedinUrl: e.target.value,
+                          }))
+                        }
+                        placeholder={
+                          detectedFooterLinks.linkedinUrl ||
+                          "URL LinkedIn (auto depuis l'accueil)"
+                        }
+                        className={INPUT_CLS}
+                      />
+                      <input
+                        type="url"
+                        value={config.footerGithubUrl}
+                        onChange={(e) =>
+                          updateConfig((p) => ({
+                            ...p,
+                            footerGithubUrl: e.target.value,
+                          }))
+                        }
+                        placeholder={
+                          detectedFooterLinks.githubUrl ||
+                          "URL GitHub (auto depuis l'accueil)"
+                        }
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             </section>
           ) : activeTab === "linkedin" ? (
             <section className="space-y-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4">

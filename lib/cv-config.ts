@@ -55,6 +55,11 @@ export interface CvConfig {
   signatureShowSocials: boolean;
   signatureShowAvailability: boolean;
   signatureShowLogo: boolean;
+  // Pied de page du CV (liens LinkedIn / GitHub)
+  showFooterLinks: boolean;
+  footerText: string;
+  footerLinkedinUrl: string;
+  footerGithubUrl: string;
   updatedAt?: string;
 }
 
@@ -179,7 +184,33 @@ export const DEFAULT_CV_CONFIG: CvConfig = {
   signatureShowSocials: true,
   signatureShowAvailability: true,
   signatureShowLogo: false,
+  showFooterLinks: true,
+  footerText:
+    "Envie d'en savoir plus sur mon parcours et mes projets ? N'hésitez pas à faire un tour sur mon LinkedIn et mon GitHub !",
+  footerLinkedinUrl: "",
+  footerGithubUrl: "",
 };
+
+/**
+ * Résout les URLs LinkedIn et GitHub affichées en pied de page du CV
+ * (priorité au champ dédié du CV, sinon récupération depuis les réseaux de l'accueil).
+ */
+export function resolveCvFooterLinks(
+  config: Pick<CvConfig, "footerLinkedinUrl" | "footerGithubUrl">,
+  socials: { label: string; url: string }[]
+): { linkedinUrl: string; githubUrl: string } {
+  const findSocialUrl = (needle: string) =>
+    socials.find(
+      (s) =>
+        s.label.toLowerCase().includes(needle) ||
+        s.url.toLowerCase().includes(needle)
+    )?.url || "";
+
+  return {
+    linkedinUrl: config.footerLinkedinUrl?.trim() || findSocialUrl("linkedin"),
+    githubUrl: config.footerGithubUrl?.trim() || findSocialUrl("github"),
+  };
+}
 
 /**
  * Retourne la photo sélectionnée pour le CV (partagée avec la signature
@@ -380,6 +411,13 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
         : true,
     signatureShowLogo:
       typeof doc.signatureShowLogo === "boolean" ? doc.signatureShowLogo : false,
+    showFooterLinks:
+      typeof doc.showFooterLinks === "boolean" ? doc.showFooterLinks : true,
+    footerText: String(doc.footerText ?? DEFAULT_CV_CONFIG.footerText)
+      .trim()
+      .slice(0, 260),
+    footerLinkedinUrl: String(doc.footerLinkedinUrl ?? "").trim().slice(0, 240),
+    footerGithubUrl: String(doc.footerGithubUrl ?? "").trim().slice(0, 240),
     updatedAt:
       doc.updatedAt instanceof Date
         ? doc.updatedAt.toISOString()

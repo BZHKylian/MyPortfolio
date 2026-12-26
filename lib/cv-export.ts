@@ -1,6 +1,7 @@
 import {
   CV_ACCENT_HEX,
   CvResolvedData,
+  resolveCvFooterLinks,
   resolveCvPhotoUrl,
 } from "./cv-config";
 
@@ -178,6 +179,22 @@ export function generateCvHtml(data: CvResolvedData): string {
     )
     .join("");
 
+  const { linkedinUrl, githubUrl } = resolveCvFooterLinks(config, data.socials);
+  const footerLinksHtml = [
+    linkedinUrl
+      ? `<a href="${escapeHtml(linkedinUrl)}" style="color:${palette.primary};font-weight:600;text-decoration:none;margin-left:14px;">LinkedIn</a>`
+      : "",
+    githubUrl
+      ? `<a href="${escapeHtml(githubUrl)}" style="color:${palette.primary};font-weight:600;text-decoration:none;margin-left:14px;">GitHub</a>`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("");
+  const footerHtml =
+    config.showFooterLinks && (config.footerText || footerLinksHtml)
+      ? `<footer style="border-top:1px solid #e4e4e7;background:#fafafa;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:10px;color:#71717a;"><span>${escapeHtml(config.footerText)}</span><span style="white-space:nowrap;">${footerLinksHtml}</span></footer>`
+      : "";
+
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -201,6 +218,7 @@ export function generateCvHtml(data: CvResolvedData): string {
       ${skillsHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 10px;">Compétences</h2><div>${skillsHtml}</div>` : ""}
       ${langsHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 8px;">Langues</h2>${langsHtml}` : ""}
     </div>
+    ${footerHtml}
   </main>
 </body>
 </html>`;
@@ -663,6 +681,41 @@ export async function downloadCvPng(data: CvResolvedData) {
         y = wrapCanvasText(ctx, item.description, mainX, y, mainW, 14, 2) + 4;
       }
       y += 4;
+    }
+  }
+
+  const { linkedinUrl, githubUrl } = resolveCvFooterLinks(config, data.socials);
+  if (
+    config.showFooterLinks &&
+    (config.footerText || linkedinUrl || githubUrl)
+  ) {
+    const footerH = 44;
+    const footerY = height - footerH;
+    ctx.fillStyle = "#fafafa";
+    ctx.fillRect(0, footerY, width, footerH);
+    ctx.strokeStyle = "#e4e4e7";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, footerY);
+    ctx.lineTo(width, footerY);
+    ctx.stroke();
+
+    if (config.footerText) {
+      ctx.fillStyle = "#71717a";
+      ctx.font = "400 9.5px Arial, sans-serif";
+      ctx.fillText(config.footerText.slice(0, 108), 40, footerY + 26);
+    }
+
+    const linkLabels = [
+      linkedinUrl ? "LinkedIn" : "",
+      githubUrl ? "GitHub" : "",
+    ].filter(Boolean);
+    if (linkLabels.length > 0) {
+      const labelText = linkLabels.join("   •   ");
+      ctx.font = "600 10px Arial, sans-serif";
+      const lw = ctx.measureText(labelText).width;
+      ctx.fillStyle = palette.primary;
+      ctx.fillText(labelText, width - 40 - lw, footerY + 26);
     }
   }
 
