@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 
 type ErrorCard3DProps = {
   isAccessDenied: boolean;
@@ -68,10 +69,8 @@ export default function ErrorCard3D({
       <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-rose-500/70 to-transparent" />
 
       {/* Élément flottant en profondeur 3D (translateZ) */}
-      <div
-        style={{ transform: "translateZ(35px)" }}
-        className="space-y-6"
-      >
+      <div style={{ transform: "translateZ(35px)" }} className="space-y-6">
+        <ThemeLogo className="h-10 w-10 object-contain" />
         {/* En-tête statut */}
         <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
           <div className="flex items-center gap-2.5">
