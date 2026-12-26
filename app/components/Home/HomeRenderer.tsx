@@ -175,11 +175,11 @@ export default function HomeRenderer({
         );
       case "grid":
         return (
-          <div className="bg-site-grid pointer-events-none absolute inset-0" />
+          <div className="bg-site-grid pointer-events-none absolute inset-0 z-0" />
         );
       case "dots":
         return (
-          <div className="bg-site-dots pointer-events-none absolute inset-0" />
+          <div className="bg-site-dots pointer-events-none absolute inset-0 z-0" />
         );
       case "clean":
       default:
@@ -1193,7 +1193,7 @@ export default function HomeRenderer({
 
   return (
     <div
-      className={`@container relative w-full overflow-x-clip bg-white text-neutral-900 transition-colors dark:bg-neutral-950 dark:text-neutral-100 ${fontCls} ${
+      className={`@container relative isolate w-full overflow-x-clip bg-white text-neutral-900 transition-colors dark:bg-neutral-950 dark:text-neutral-100 ${fontCls} ${
         showCompanion ? "min-h-screen" : "min-h-full"
       }`}
     >

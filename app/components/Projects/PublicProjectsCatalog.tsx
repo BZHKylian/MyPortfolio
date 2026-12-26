@@ -45,7 +45,7 @@ export function PublicSiteChrome({
 
   return (
     <div
-      className={`relative min-h-screen w-full overflow-x-clip bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 ${fontCls}`}
+      className={`relative isolate min-h-screen w-full overflow-x-clip bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 ${fontCls}`}
     >
       {/* Ambiance de fond partagée */}
       {theme.backgroundStyle === "aurora" && (
@@ -66,10 +66,10 @@ export function PublicSiteChrome({
         </div>
       )}
       {theme.backgroundStyle === "grid" && (
-        <div className="bg-site-grid pointer-events-none absolute inset-0" />
+        <div className="bg-site-grid pointer-events-none absolute inset-0 z-0" />
       )}
       {theme.backgroundStyle === "dots" && (
-        <div className="bg-site-dots pointer-events-none absolute inset-0" />
+        <div className="bg-site-dots pointer-events-none absolute inset-0 z-0" />
       )}
 
       <div className="relative z-10 flex min-h-screen flex-col">
