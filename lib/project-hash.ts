@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { Db } from "mongodb";
 import { serializeProject, ProjectItem } from "./projects";
+import { resolveProjectsTechnologyNames } from "./skills-sync";
 
 function getHashSecret(): string {
   const configured =
@@ -51,9 +52,12 @@ export async function findProjectByPublicId(
     .findOne({ ...baseFilter, publicId: cleaned });
 
   if (directDoc) {
+    const record = directDoc as unknown as Record<string, unknown>;
+    const resolved = await resolveProjectsTechnologyNames(db, [record]);
     return serializeProject({
-      ...(directDoc as unknown as Record<string, unknown>),
+      ...record,
       publicId: cleaned,
+      technologies: resolved.get(String(record._id)) ?? [],
     });
   }
 
@@ -72,9 +76,12 @@ export async function findProjectByPublicId(
       await db
         .collection("projects")
         .updateOne({ _id: doc._id }, { $set: { publicId: computed } });
+      const record = doc as unknown as Record<string, unknown>;
+      const resolved = await resolveProjectsTechnologyNames(db, [record]);
       return serializeProject({
-        ...(doc as unknown as Record<string, unknown>),
+        ...record,
         publicId: computed,
+        technologies: resolved.get(String(record._id)) ?? [],
       });
     }
   }

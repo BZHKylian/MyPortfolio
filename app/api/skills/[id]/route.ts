@@ -7,6 +7,7 @@ import {
   ensureUploadDir,
   writeUploadFile,
 } from "@/lib/upload-fs";
+import { unlinkDeletedSkillFromProjects } from "@/lib/skills-sync";
 import path from "node:path";
 import crypto from "node:crypto";
 
@@ -182,11 +183,18 @@ export async function DELETE(
     }
 
     await db.collection("skills").deleteOne({ _id: objectId });
-    await deleteUploadFileIfLocal(
-      String(existing.imageUrl ?? ""),
-      SKILL_IMAGE_PREFIX,
-      "skills"
-    );
+    await Promise.all([
+      deleteUploadFileIfLocal(
+        String(existing.imageUrl ?? ""),
+        SKILL_IMAGE_PREFIX,
+        "skills"
+      ),
+      unlinkDeletedSkillFromProjects(
+        db,
+        id,
+        typeof existing.name === "string" ? existing.name : undefined
+      ),
+    ]);
 
     return NextResponse.json({ deleted: true, _id: id });
   } catch (error) {

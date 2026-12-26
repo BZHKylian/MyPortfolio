@@ -9,7 +9,10 @@ import {
   deleteProjectImageIfLocal,
   parseProjectFormData,
 } from "@/lib/project-images";
-import { syncSkillsFromProject } from "@/lib/skills-sync";
+import {
+  resolveProjectsTechnologyNames,
+  syncSkillsAndResolveIds,
+} from "@/lib/skills-sync";
 import { serializeProject, slugifyProject } from "@/lib/projects";
 import crypto from "node:crypto";
 
@@ -28,11 +31,21 @@ export async function GET() {
       .sort({ featured: -1, createdAt: -1 })
       .toArray();
 
+    const records = docs.map(
+      (d) => d as unknown as Record<string, unknown>
+    );
+    const resolvedTechMap = await resolveProjectsTechnologyNames(db, records);
+
     const projects = await Promise.all(
-      docs.map(async (d) => {
-        const record = d as unknown as Record<string, unknown>;
+      records.map(async (record) => {
         const publicId = await ensureProjectPublicId(db, record);
-        const serialized = serializeProject({ ...record, publicId });
+        const liveTechnologies =
+          resolvedTechMap.get(String(record._id)) ?? [];
+        const serialized = serializeProject({
+          ...record,
+          publicId,
+          technologies: liveTechnologies,
+        });
         if (!session) {
           // Ne jamais exposer l'_id interne MongoDB aux requêtes publiques
           const { _id: _internalId, ...publicFields } = serialized;
@@ -84,9 +97,14 @@ export async function POST(req: NextRequest) {
       ? `${baseSlug}-${crypto.randomBytes(2).toString("hex")}`
       : baseSlug;
 
+    const { technologyIds, technologies: resolvedTechnologies } =
+      await syncSkillsAndResolveIds(db, payload.technologies);
+
     const now = new Date();
     const doc = {
       ...payload,
+      technologies: resolvedTechnologies,
+      technologyIds,
       slug,
       createdAt: now,
       updatedAt: now,
@@ -94,12 +112,9 @@ export async function POST(req: NextRequest) {
 
     const result = await db.collection("projects").insertOne(doc);
     const publicId = computeProjectPublicId(String(result.insertedId));
-    await Promise.all([
-      db
-        .collection("projects")
-        .updateOne({ _id: result.insertedId }, { $set: { publicId } }),
-      syncSkillsFromProject(db, payload.technologies),
-    ]);
+    await db
+      .collection("projects")
+      .updateOne({ _id: result.insertedId }, { $set: { publicId } });
 
     return NextResponse.json(
       {

@@ -7,7 +7,7 @@ import {
   deleteProjectImageIfLocal,
   parseProjectFormData,
 } from "@/lib/project-images";
-import { syncSkillsFromProject } from "@/lib/skills-sync";
+import { syncSkillsAndResolveIds } from "@/lib/skills-sync";
 import {
   collectProjectLocalImageUrls,
   serializeProject,
@@ -66,8 +66,13 @@ export async function PATCH(
     const publicId =
       previousSerialized.publicId || computeProjectPublicId(String(objectId));
 
+    const { technologyIds, technologies: resolvedTechnologies } =
+      await syncSkillsAndResolveIds(db, payload.technologies);
+
     const updateFields = {
       ...payload,
+      technologies: resolvedTechnologies,
+      technologyIds,
       publicId,
       slug:
         previousSerialized.slug ||
@@ -76,15 +81,12 @@ export async function PATCH(
       updatedAt: new Date(),
     };
 
-    await Promise.all([
-      db
-        .collection("projects")
-        .updateOne(
-          { _id: objectId },
-          { $set: updateFields, $unset: { sections: "" } }
-        ),
-      syncSkillsFromProject(db, payload.technologies),
-    ]);
+    await db
+      .collection("projects")
+      .updateOne(
+        { _id: objectId },
+        { $set: updateFields, $unset: { sections: "" } }
+      );
 
     // Nettoyer les anciennes images (couverture ou blocs) qui ne sont plus utilisées
     const nextImageUrls = collectProjectLocalImageUrls(updateFields);

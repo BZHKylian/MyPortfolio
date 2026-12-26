@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { auth, signOut } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
 import { ensureProjectPublicId } from "@/lib/project-hash";
+import { resolveProjectsTechnologyNames } from "@/lib/skills-sync";
 import { serializeProject } from "@/lib/projects";
 import Link from "next/link";
 import AdminSidebar from "../component/AdminSidebar";
@@ -57,11 +58,22 @@ async function AdminProjectsContent() {
       .toArray(),
   ]);
 
+  const projectRecords = rawProjects.map(
+    (p) => p as unknown as Record<string, unknown>
+  );
+  const resolvedTechMap = await resolveProjectsTechnologyNames(
+    db,
+    projectRecords
+  );
+
   const projects = await Promise.all(
-    rawProjects.map(async (p) => {
-      const record = p as unknown as Record<string, unknown>;
+    projectRecords.map(async (record) => {
       const publicId = await ensureProjectPublicId(db, record);
-      return serializeProject({ ...record, publicId });
+      return serializeProject({
+        ...record,
+        publicId,
+        technologies: resolvedTechMap.get(String(record._id)) ?? [],
+      });
     })
   );
 

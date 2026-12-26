@@ -58,6 +58,7 @@ export interface ProjectItem {
   description: string;
   categories: string[];
   technologies: string[];
+  technologyIds: string[];
   context: ProjectContext;
   objectives: string[];
   highlights: ProjectMetric[];
@@ -256,6 +257,10 @@ export function serializeProject(doc: Record<string, unknown>): ProjectItem {
     ? doc.technologies.map((t) => String(t).trim()).filter(Boolean)
     : [];
 
+  const rawTechnologyIds = Array.isArray(doc.technologyIds)
+    ? doc.technologyIds.map((id) => String(id).trim()).filter(Boolean)
+    : [];
+
   const rawCtx =
     doc.context && typeof doc.context === "object"
       ? (doc.context as Record<string, unknown>)
@@ -327,6 +332,7 @@ export function serializeProject(doc: Record<string, unknown>): ProjectItem {
     description: String(doc.description ?? ""),
     categories: rawCategories,
     technologies: rawTechnologies,
+    technologyIds: rawTechnologyIds,
     context,
     objectives,
     highlights,

@@ -7,6 +7,7 @@ import {
   writeUploadFile,
 } from "@/lib/upload-fs";
 import { ensureProjectPublicId } from "@/lib/project-hash";
+import { resolveProjectsTechnologyNames } from "@/lib/skills-sync";
 import { serializeProject, slugifyProject } from "@/lib/projects";
 import {
   DEFAULT_HOME_CONFIG,
@@ -96,11 +97,22 @@ export async function getHomeDynamicData(): Promise<{
         .toArray(),
     ]);
 
+    const projectRecords = rawProjects.map(
+      (raw) => raw as unknown as Record<string, unknown>
+    );
+    const resolvedTechMap = await resolveProjectsTechnologyNames(
+      db,
+      projectRecords
+    );
+
     const projects: HomeProjectSummary[] = await Promise.all(
-      rawProjects.map(async (raw) => {
-        const record = raw as unknown as Record<string, unknown>;
+      projectRecords.map(async (record) => {
         const publicId = await ensureProjectPublicId(db, record);
-        const p = serializeProject({ ...record, publicId });
+        const p = serializeProject({
+          ...record,
+          publicId,
+          technologies: resolvedTechMap.get(String(record._id)) ?? [],
+        });
         return {
           _id: publicId,
           publicId,
