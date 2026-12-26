@@ -172,6 +172,22 @@ export function generateCvHtml(data: CvResolvedData): string {
     )
     .join("");
 
+  const otherExpHtml = config.showOtherExperiences
+    ? config.otherExperiences
+        .filter((it) => it.visible && (it.title || it.organization || it.description))
+        .map(
+          (item) => `<div style="margin-bottom:8px;padding:7px 10px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;">
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <div><strong style="font-size:11px;color:#09090b;">${escapeHtml(item.title)}</strong>${item.organization ? `<span style="font-size:10px;color:${palette.primary};font-weight:600;"> · ${escapeHtml(item.organization)}</span>` : ""}</div>
+              <span style="font-size:9.5px;color:${palette.text};font-weight:600;white-space:nowrap;">${escapeHtml(item.period)}</span>
+            </div>
+            ${item.description ? `<p style="font-size:10px;color:#3f3f46;margin:3px 0 0;line-height:1.35;">${escapeHtml(item.description)}</p>` : ""}
+            ${item.skills ? `<p style="font-size:9.5px;color:#52525b;margin:2px 0 0;"><strong>Acquis :</strong> ${escapeHtml(item.skills)}</p>` : ""}
+          </div>`
+        )
+        .join("")
+    : "";
+
   const langsHtml = config.languages
     .map(
       (l) =>
@@ -221,6 +237,7 @@ export function generateCvHtml(data: CvResolvedData): string {
       ${eduHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:0 0 12px;">Formations</h2>${eduHtml}` : ""}
       ${expHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 12px;">Expériences professionnelles</h2>${expHtml}` : ""}
       ${projHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 12px;">Projets sélectionnés</h2>${projHtml}` : ""}
+      ${otherExpHtml ? `<h2 style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:1px solid ${palette.soft};padding-bottom:3px;margin:14px 0 8px;">Autres expériences</h2>${otherExpHtml}` : ""}
       ${skillsHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 10px;">Compétences</h2><div>${skillsHtml}</div>` : ""}
       ${langsHtml ? `<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:${palette.primary};border-bottom:2px solid ${palette.soft};padding-bottom:4px;margin:18px 0 8px;">Langues</h2>${langsHtml}` : ""}
     </div>

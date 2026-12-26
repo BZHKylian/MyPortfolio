@@ -63,6 +63,13 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
 
   const visibleSoftSkills = config.showSoftSkills ? config.softSkills : [];
   const visiblePractice = config.showPractice ? config.practiceItems : [];
+  const visibleOtherExp = config.showOtherExperiences
+    ? config.otherExperiences.filter(
+        (item) =>
+          item.visible &&
+          (item.title || item.organization || item.description)
+      )
+    : [];
 
   const contactItems = [
     config.email,
@@ -544,6 +551,63 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
               </div>
             </section>
           ))}
+
+          {/* Autres expériences (hors informatique, version compacte) */}
+          {visibleOtherExp.length > 0 && (
+            <section className="break-inside-avoid">
+              <h2
+                className="mb-2 border-b pb-0.5 text-[10px] font-bold uppercase tracking-wider"
+                style={{ color: palette.primary, borderColor: palette.soft }}
+              >
+                Autres expériences
+              </h2>
+              <div className="space-y-2">
+                {visibleOtherExp.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-lg border border-neutral-200/80 bg-neutral-50/50 px-3 py-2"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-bold text-neutral-900">
+                          {item.title}
+                        </span>
+                        {item.organization && (
+                          <span
+                            className="ml-1.5 text-[10px] font-semibold"
+                            style={{ color: palette.primary }}
+                          >
+                            · {item.organization}
+                          </span>
+                        )}
+                      </div>
+                      {item.period && (
+                        <span
+                          className="shrink-0 text-[9.5px] font-semibold"
+                          style={{ color: palette.text }}
+                        >
+                          {item.period}
+                        </span>
+                      )}
+                    </div>
+                    {item.description && (
+                      <p className="mt-0.5 text-[10px] leading-snug text-neutral-600">
+                        {item.description}
+                      </p>
+                    )}
+                    {item.skills && (
+                      <p className="mt-0.5 text-[9.5px] text-neutral-500">
+                        <span className="font-semibold text-neutral-700">
+                          Acquis :
+                        </span>{" "}
+                        {item.skills}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {!isSidebar && (
             <>

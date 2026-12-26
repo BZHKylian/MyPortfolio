@@ -24,6 +24,16 @@ export interface CvCustomSection {
   items: CvCustomSectionItem[];
 }
 
+export interface CvOtherExperienceItem {
+  id: string;
+  title: string;
+  organization: string;
+  period: string;
+  description: string;
+  skills: string;
+  visible: boolean;
+}
+
 export interface CvConfig {
   isPublic: boolean;
   layout: "sidebar" | "classic";
@@ -58,6 +68,8 @@ export interface CvConfig {
   languages: CvLanguageItem[];
   interests: string[];
   customSections: CvCustomSection[];
+  showOtherExperiences: boolean;
+  otherExperiences: CvOtherExperienceItem[];
   // Signature / footer de mail
   signatureGreeting: string;
   signatureCtaLabel: string;
@@ -205,6 +217,19 @@ export const DEFAULT_CV_CONFIG: CvConfig = {
   ],
   interests: ["Open Source", "Architecture logicielle", "Cybersécurité"],
   customSections: [],
+  showOtherExperiences: true,
+  otherExperiences: [
+    {
+      id: "other-exp-cite-marine",
+      title: "Intérimaire en élaboration",
+      organization: "Cité Marine (via Samsic Emploi)",
+      period: "Septembre – Décembre 2026",
+      description:
+        "Travail en horaires postés (2×8) en atelier d'élaboration, respect des consignes de qualité et de sécurité.",
+      skills: "Rigueur, ponctualité, adaptabilité et travail en équipe.",
+      visible: true,
+    },
+  ],
   signatureGreeting: "Cordialement,",
   signatureCtaLabel: "Voir mon portfolio",
   signatureCtaUrl: "https://kylianhouedec.fr",
@@ -385,6 +410,29 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
         .slice(0, 8)
     : [];
 
+  const otherExperiences: CvOtherExperienceItem[] = Array.isArray(
+    doc.otherExperiences
+  )
+    ? doc.otherExperiences
+        .map((it, idx) => {
+          const r =
+            it && typeof it === "object"
+              ? (it as Record<string, unknown>)
+              : {};
+          return {
+            id: String(r.id ?? `other-exp-${idx}`),
+            title: String(r.title ?? "").trim().slice(0, 120),
+            organization: String(r.organization ?? "").trim().slice(0, 120),
+            period: String(r.period ?? "").trim().slice(0, 60),
+            description: String(r.description ?? "").trim().slice(0, 400),
+            skills: String(r.skills ?? "").trim().slice(0, 200),
+            visible: typeof r.visible === "boolean" ? r.visible : true,
+          };
+        })
+        .filter((it) => it.title || it.organization || it.description)
+        .slice(0, 10)
+    : structuredClone(DEFAULT_CV_CONFIG.otherExperiences);
+
   return {
     isPublic: typeof doc.isPublic === "boolean" ? doc.isPublic : true,
     layout: doc.layout === "classic" ? "classic" : "sidebar",
@@ -445,6 +493,11 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
     languages,
     interests,
     customSections,
+    showOtherExperiences:
+      typeof doc.showOtherExperiences === "boolean"
+        ? doc.showOtherExperiences
+        : true,
+    otherExperiences,
     signatureGreeting: String(
       doc.signatureGreeting ?? DEFAULT_CV_CONFIG.signatureGreeting
     )

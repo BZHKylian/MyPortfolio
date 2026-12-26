@@ -870,6 +870,163 @@ export default function CvBuilder({
                 )}
               </div>
 
+              {/* Autres expériences (hors informatique) */}
+              <div className="space-y-2.5 border-t border-zinc-800/80 pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-zinc-300">
+                    <input
+                      type="checkbox"
+                      checked={config.showOtherExperiences}
+                      onChange={(e) =>
+                        updateConfig((p) => ({
+                          ...p,
+                          showOtherExperiences: e.target.checked,
+                        }))
+                      }
+                      className="h-3.5 w-3.5 accent-indigo-600"
+                    />
+                    <span>
+                      Autres expériences ({config.otherExperiences.length})
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateConfig((p) => ({
+                        ...p,
+                        showOtherExperiences: true,
+                        otherExperiences: [
+                          ...p.otherExperiences,
+                          {
+                            id: generateHomeId(),
+                            title: "",
+                            organization: "",
+                            period: "",
+                            description: "",
+                            skills: "",
+                            visible: true,
+                          },
+                        ],
+                      }))
+                    }
+                    className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-indigo-500/40"
+                  >
+                    + Ajouter
+                  </button>
+                </div>
+
+                {config.otherExperiences.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className={`space-y-1.5 rounded-xl border p-3 transition ${
+                      item.visible
+                        ? "border-zinc-800 bg-zinc-950/60"
+                        : "border-zinc-800/50 bg-zinc-950/30 opacity-60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="flex cursor-pointer items-center gap-1.5 text-[10px] font-medium text-zinc-400">
+                        <input
+                          type="checkbox"
+                          checked={item.visible}
+                          onChange={(e) =>
+                            updateConfig((p) => {
+                              const next = [...p.otherExperiences];
+                              next[idx] = { ...item, visible: e.target.checked };
+                              return { ...p, otherExperiences: next };
+                            })
+                          }
+                          className="h-3 w-3 accent-indigo-600"
+                        />
+                        <span>{item.visible ? "Affichée" : "Masquée"}</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateConfig((p) => ({
+                            ...p,
+                            otherExperiences: p.otherExperiences.filter(
+                              (it) => it.id !== item.id
+                            ),
+                          }))
+                        }
+                        className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-[10px] text-rose-400"
+                      >
+                        Supprimer
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-[1fr_7.5rem] gap-1.5">
+                      <input
+                        type="text"
+                        value={item.title}
+                        onChange={(e) =>
+                          updateConfig((p) => {
+                            const next = [...p.otherExperiences];
+                            next[idx] = { ...item, title: e.target.value };
+                            return { ...p, otherExperiences: next };
+                          })
+                        }
+                        placeholder="Poste"
+                        className={INPUT_CLS}
+                      />
+                      <input
+                        type="text"
+                        value={item.period}
+                        onChange={(e) =>
+                          updateConfig((p) => {
+                            const next = [...p.otherExperiences];
+                            next[idx] = { ...item, period: e.target.value };
+                            return { ...p, otherExperiences: next };
+                          })
+                        }
+                        placeholder="Période"
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={item.organization}
+                      onChange={(e) =>
+                        updateConfig((p) => {
+                          const next = [...p.otherExperiences];
+                          next[idx] = { ...item, organization: e.target.value };
+                          return { ...p, otherExperiences: next };
+                        })
+                      }
+                      placeholder="Entreprise / organisme"
+                      className={INPUT_CLS}
+                    />
+                    <textarea
+                      rows={2}
+                      value={item.description}
+                      onChange={(e) =>
+                        updateConfig((p) => {
+                          const next = [...p.otherExperiences];
+                          next[idx] = { ...item, description: e.target.value };
+                          return { ...p, otherExperiences: next };
+                        })
+                      }
+                      placeholder="Description courte..."
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      type="text"
+                      value={item.skills}
+                      onChange={(e) =>
+                        updateConfig((p) => {
+                          const next = [...p.otherExperiences];
+                          next[idx] = { ...item, skills: e.target.value };
+                          return { ...p, otherExperiences: next };
+                        })
+                      }
+                      placeholder="Acquis (ex. Rigueur, ponctualité...)"
+                      className={INPUT_CLS}
+                    />
+                  </div>
+                ))}
+              </div>
+
               {/* Sections personnalisées ajoutées au CV */}
               <div className="space-y-2.5 border-t border-zinc-800/80 pt-3">
                 <div className="flex items-center justify-between">
