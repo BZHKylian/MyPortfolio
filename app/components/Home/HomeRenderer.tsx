@@ -387,8 +387,8 @@ export default function HomeRenderer({
               }`}
             >
               <div
-                className={`min-w-0 space-y-4 @3xl:space-y-5 ${
-                  heroCentered || !hasVisual ? "max-w-3xl" : ""
+                className={`order-2 min-w-0 space-y-4 @3xl:space-y-5 ${
+                  heroCentered || !hasVisual ? "max-w-3xl" : "@4xl:order-1"
                 }`}
               >
                 {section.badge && (
@@ -451,8 +451,8 @@ export default function HomeRenderer({
 
               {hasVisual && (
                 <div
-                  className={`flex justify-center ${
-                    heroCentered ? "mt-6" : "@4xl:justify-end"
+                  className={`order-1 flex justify-center ${
+                    heroCentered ? "mb-6" : "@4xl:order-2 @4xl:justify-end"
                   }`}
                 >
                   {heroImg ? (
