@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "asset", "image");
+    const uploadDir = path.join(process.cwd(), "public", "assets", "image", "skills");
     await fs.mkdir(uploadDir, { recursive: true });
     await fs.chmod(uploadDir, 0o755);
 
@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
     await fs.writeFile(filePath, buffer);
     await fs.chmod(filePath, 0o644);
 
-    const imageUrl = `/asset/image/${fileName}`;
+    const imageUrl = `/assets/image/skills/${fileName}`;
 
     const client = await clientPromise;
     const db = client.db(DB_NAME);

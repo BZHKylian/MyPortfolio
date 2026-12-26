@@ -9,7 +9,7 @@ const DB_NAME = process.env.MONGODB_DB || "portfolio";
 
 function AdminSkillsFallback() {
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-400">
+    <div className="admin-shell flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-400">
       Chargement des compétences...
     </div>
   );
@@ -20,7 +20,7 @@ async function AdminSkillsContent() {
 
   if (!session) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-100">
+      <div className="admin-shell flex h-screen w-full items-center justify-center bg-[#09090b] font-sans text-zinc-100">
         <div className="w-full max-w-md rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-8 text-center">
           <h1 className="mb-2 text-xl font-semibold text-white">
             Accès restreint
@@ -71,15 +71,15 @@ async function AdminSkillsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] font-sans text-zinc-100 selection:bg-indigo-500 selection:text-white">
+    <div className="admin-shell min-h-screen bg-[#09090b] font-sans text-zinc-100 selection:bg-indigo-500 selection:text-white">
       <AdminSidebar
         userName={session.user?.name}
         userImage={session.user?.image}
         onSignOut={handleSignOut}
       />
 
-      <main className="min-h-screen bg-gradient-to-b from-[#09090b] to-[#060608] pl-72">
-        <div className="space-y-8 p-10">
+      <main className="min-h-screen bg-gradient-to-b from-[#09090b] to-[#060608] pt-16 lg:pl-72 lg:pt-0">
+        <div className="space-y-6 p-4 sm:p-6 lg:space-y-8 lg:p-10">
           <header className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight text-white">

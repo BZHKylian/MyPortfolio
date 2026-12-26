@@ -96,7 +96,7 @@ export async function PATCH(
         );
       }
 
-      const uploadDir = path.join(process.cwd(), "public", "asset", "image");
+      const uploadDir = path.join(process.cwd(), "public", "assets", "image", "skills");
       await fs.mkdir(uploadDir, { recursive: true });
       await fs.chmod(uploadDir, 0o755);
 
@@ -106,7 +106,7 @@ export async function PATCH(
 
       await fs.writeFile(filePath, Buffer.from(await file.arrayBuffer()));
       await fs.chmod(filePath, 0o644);
-      imageUrl = `/asset/image/${fileName}`;
+      imageUrl = `/assets/image/skills/${fileName}`;
     }
 
     const updateFields = {
