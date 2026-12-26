@@ -58,7 +58,24 @@ async function AdminDashboardContent() {
             </button>
           </form>
 
-          <div className="mt-6">
+          <p className="mt-5 text-[11px] leading-relaxed text-zinc-500">
+            Toute tentative de connexion est journalisée (pseudo et ID Discord).{" "}
+            <a
+              href="https://kylianhouedec.fr/confidentialite"
+              className="underline underline-offset-2 transition hover:text-zinc-300"
+            >
+              Confidentialité
+            </a>
+            {" · "}
+            <a
+              href="https://kylianhouedec.fr/mentions-legales"
+              className="underline underline-offset-2 transition hover:text-zinc-300"
+            >
+              Mentions légales
+            </a>
+          </p>
+
+          <div className="mt-4">
             <Link
               href="/"
               className="text-xs text-zinc-500 transition hover:text-zinc-300"

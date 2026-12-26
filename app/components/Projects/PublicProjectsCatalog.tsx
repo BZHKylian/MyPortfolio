@@ -207,7 +207,22 @@ export function PublicSiteChrome({
             <div
               className={`mx-auto flex ${widthClass} flex-col items-center justify-between gap-4 px-4 text-center md:flex-row md:text-left sm:px-6`}
             >
-              <p>{theme.footerText}</p>
+              <p className="text-neutral-500">{theme.footerText}</p>
+              <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-neutral-400 dark:text-neutral-500">
+                <Link
+                  href="/mentions-legales"
+                  className="transition hover:text-neutral-700 dark:hover:text-neutral-300"
+                >
+                  Mentions légales
+                </Link>
+                <span>·</span>
+                <Link
+                  href="/confidentialite"
+                  className="transition hover:text-neutral-700 dark:hover:text-neutral-300"
+                >
+                  Confidentialité
+                </Link>
+              </div>
               {theme.showSocialsInFooter && theme.socials.length > 0 && (
                 <div className="flex flex-wrap justify-center gap-2">
                   {theme.socials

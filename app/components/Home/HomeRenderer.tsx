@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import Link from "next/link";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
@@ -1254,7 +1255,24 @@ export default function HomeRenderer({
             <div
               className={`mx-auto flex ${widthClass} flex-col items-center justify-between gap-4 px-4 text-center @3xl:flex-row @3xl:text-left @sm:px-6`}
             >
-              <p>{config.theme.footerText}</p>
+              <div className="flex flex-col items-center gap-1.5 @3xl:items-start">
+                <p>{config.theme.footerText}</p>
+                <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-neutral-400 @3xl:justify-start dark:text-neutral-500">
+                  <Link
+                    href="/mentions-legales"
+                    className="transition hover:text-neutral-700 dark:hover:text-neutral-300"
+                  >
+                    Mentions légales
+                  </Link>
+                  <span>·</span>
+                  <Link
+                    href="/confidentialite"
+                    className="transition hover:text-neutral-700 dark:hover:text-neutral-300"
+                  >
+                    Confidentialité
+                  </Link>
+                </div>
+              </div>
               {config.theme.showSocialsInFooter && renderSocialsRow(true)}
             </div>
           </footer>
