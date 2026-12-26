@@ -9,6 +9,7 @@ import {
   deleteProjectImageIfLocal,
   parseProjectFormData,
 } from "@/lib/project-images";
+import { syncSkillsFromProject } from "@/lib/skills-sync";
 import { serializeProject, slugifyProject } from "@/lib/projects";
 import crypto from "node:crypto";
 
@@ -93,9 +94,12 @@ export async function POST(req: NextRequest) {
 
     const result = await db.collection("projects").insertOne(doc);
     const publicId = computeProjectPublicId(String(result.insertedId));
-    await db
-      .collection("projects")
-      .updateOne({ _id: result.insertedId }, { $set: { publicId } });
+    await Promise.all([
+      db
+        .collection("projects")
+        .updateOne({ _id: result.insertedId }, { $set: { publicId } }),
+      syncSkillsFromProject(db, payload.technologies),
+    ]);
 
     return NextResponse.json(
       {

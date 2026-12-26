@@ -521,11 +521,17 @@ export default function SkillsManager({
               <div className="relative">
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-zinc-800/90 bg-zinc-950 p-2.5 shadow-inner transition group-hover:border-indigo-500/30">
-                    <img
-                      src={skill.imageUrl}
-                      alt={skill.name}
-                      className="h-full w-full object-contain"
-                    />
+                    {skill.imageUrl ? (
+                      <img
+                        src={skill.imageUrl}
+                        alt={skill.name}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-lg font-bold uppercase text-zinc-500">
+                        {skill.name.slice(0, 2) || "?"}
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -553,6 +559,11 @@ export default function SkillsManager({
                   <h3 className="text-base font-semibold tracking-tight text-white">
                     {skill.name}
                   </h3>
+                  {(!skill.imageUrl || (skill.categories ?? []).length === 0) && (
+                    <span className="rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                      À compléter
+                    </span>
+                  )}
                   {skill.level && (
                     <span className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
                       {skill.level}
