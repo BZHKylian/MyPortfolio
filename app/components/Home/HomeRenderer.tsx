@@ -1,0 +1,1251 @@
+"use client";
+
+import { useState } from "react";
+import ThemeLogo from "@/app/components/Theme/ThemeLogo";
+import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
+import CompanionPopup from "@/app/components/Home/CompanionPopup";
+import {
+  HomeCardStyle,
+  HomeConfig,
+  HomeProjectSummary,
+  HomeRadiusStyle,
+  HomeSection,
+  HomeSectionStyle,
+  HomeSkillSummary,
+  HomeSpacingStyle,
+  getHomeAccent,
+} from "@/lib/home-config";
+
+function getRadiusClasses(radius: HomeRadiusStyle) {
+  switch (radius) {
+    case "sharp":
+      return { card: "rounded-lg", btn: "rounded-md", img: "rounded-lg" };
+    case "pill":
+      return { card: "rounded-3xl", btn: "rounded-full", img: "rounded-2xl" };
+    case "rounded":
+    default:
+      return { card: "rounded-2xl", btn: "rounded-xl", img: "rounded-2xl" };
+  }
+}
+
+function getCardClasses(cardStyle: HomeCardStyle) {
+  switch (cardStyle) {
+    case "solid":
+      return "border border-neutral-300 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-900";
+    case "minimal":
+      return "border border-transparent bg-neutral-100/60 dark:bg-neutral-900/40";
+    case "glass":
+    default:
+      return "border border-neutral-200/80 bg-neutral-50/75 backdrop-blur-md dark:border-neutral-800/80 dark:bg-neutral-900/55";
+  }
+}
+
+function getSectionPadding(
+  secPad: HomeSectionStyle["padding"] | undefined,
+  globalSpacing: HomeSpacingStyle
+) {
+  const effective = secPad && secPad !== "inherit" ? secPad : globalSpacing;
+  switch (effective) {
+    case "compact":
+      return "py-8 @3xl:py-12";
+    case "spacious":
+      return "py-16 @3xl:py-28";
+    case "normal":
+    default:
+      return "py-12 @3xl:py-20";
+  }
+}
+
+function getSectionBandClass(
+  bg: HomeSectionStyle["background"] | undefined,
+  accentTint: string
+) {
+  switch (bg) {
+    case "subtle":
+      return "bg-neutral-100/60 dark:bg-neutral-900/35";
+    case "tinted":
+      return accentTint;
+    case "bordered":
+      return "border-y border-neutral-200/80 bg-neutral-50/50 dark:border-neutral-800/80 dark:bg-neutral-900/25";
+    case "none":
+    default:
+      return "";
+  }
+}
+
+function CtaButton({
+  label,
+  url,
+  className,
+}: {
+  label: string;
+  url: string;
+  className: string;
+}) {
+  if (!label) return null;
+  const href = url || "#";
+  const isExternal = href.startsWith("http://") || href.startsWith("https://");
+  return (
+    <a
+      href={href}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      className={`inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition active:scale-[0.98] @sm:w-auto ${className}`}
+    >
+      <span>{label}</span>
+      {isExternal && <span aria-hidden="true">↗</span>}
+    </a>
+  );
+}
+
+export default function HomeRenderer({
+  config,
+  projects,
+  skills,
+  sectionImageOverrides = {},
+  showCompanion = true,
+}: {
+  config: HomeConfig;
+  projects: HomeProjectSummary[];
+  skills: HomeSkillSummary[];
+  sectionImageOverrides?: Record<string, string>;
+  showCompanion?: boolean;
+}) {
+  const [openFaqIds, setOpenFaqIds] = useState<string[]>([]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const accent = getHomeAccent(config.theme.accentColor);
+  const radii = getRadiusClasses(config.theme.radius);
+  const cardCls = getCardClasses(config.theme.cardStyle);
+  const hoverCls =
+    config.theme.hoverEffect === "lift"
+      ? "transition hover:-translate-y-0.5 hover:shadow-lg"
+      : config.theme.hoverEffect === "glow"
+        ? `transition hover:${accent.ring}`
+        : "";
+  const headingCls =
+    config.theme.headingStyle === "gradient"
+      ? accent.gradientText
+      : config.theme.headingStyle === "uppercase"
+        ? "uppercase tracking-wider text-neutral-900 dark:text-neutral-50"
+        : "text-neutral-900 dark:text-neutral-50";
+
+  const widthClass =
+    config.theme.containerWidth === "normal"
+      ? "max-w-4xl"
+      : config.theme.containerWidth === "full"
+        ? "max-w-7xl"
+        : "max-w-6xl";
+
+  const fontCls =
+    config.theme.fontStyle === "mono" ? "font-mono" : "font-sans";
+
+  function toggleFaq(id: string) {
+    setOpenFaqIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  function renderBackgroundOverlay() {
+    switch (config.theme.backgroundStyle) {
+      case "aurora":
+        return (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div
+              className={`absolute -top-32 left-1/2 h-80 w-[34rem] -translate-x-1/2 rounded-full blur-3xl @3xl:h-96 @3xl:w-[46rem] ${accent.glow}`}
+            />
+            <div
+              className={`absolute right-0 top-1/3 h-64 w-64 rounded-full opacity-40 blur-3xl ${accent.glow}`}
+            />
+          </div>
+        );
+      case "mesh":
+        return (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-70">
+            <div
+              className={`absolute -left-24 top-0 h-96 w-96 rounded-full blur-3xl ${accent.glow}`}
+            />
+            <div
+              className={`absolute -right-24 top-1/4 h-96 w-96 rounded-full opacity-60 blur-3xl ${accent.glow}`}
+            />
+            <div
+              className={`absolute bottom-0 left-1/3 h-80 w-80 rounded-full opacity-40 blur-3xl ${accent.glow}`}
+            />
+          </div>
+        );
+      case "grid":
+        return (
+          <div
+            className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-30"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(128,128,128,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.16) 1px, transparent 1px)",
+              backgroundSize: "36px 36px",
+              maskImage:
+                "linear-gradient(to bottom, black 25%, transparent 95%)",
+            }}
+          />
+        );
+      case "dots":
+        return (
+          <div
+            className="pointer-events-none absolute inset-0 opacity-55 dark:opacity-35"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(128,128,128,0.32) 1px, transparent 1px)",
+              backgroundSize: "22px 22px",
+              maskImage:
+                "linear-gradient(to bottom, black 25%, transparent 95%)",
+            }}
+          />
+        );
+      case "clean":
+      default:
+        return null;
+    }
+  }
+
+  function renderSocialsRow(centered: boolean) {
+    const valid = config.theme.socials.filter((s) => s.label && s.url);
+    if (valid.length === 0) return null;
+    return (
+      <div
+        className={`flex flex-wrap gap-2 ${centered ? "justify-center" : ""}`}
+      >
+        {valid.map((soc) => {
+          const external =
+            soc.url.startsWith("http://") || soc.url.startsWith("https://");
+          return (
+            <a
+              key={soc.id}
+              href={soc.url}
+              target={external ? "_blank" : undefined}
+              rel={external ? "noopener noreferrer" : undefined}
+              className={`inline-flex items-center gap-1.5 border border-neutral-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white ${radii.btn}`}
+            >
+              <span>{soc.icon || "🔗"}</span>
+              <span>{soc.label}</span>
+            </a>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function renderNavbar() {
+    const nav = config.theme.navbar;
+    if (!nav || !nav.enabled) return null;
+    const validLinks = nav.links.filter((l) => l.label && l.url);
+
+    return (
+      <header
+        className={`${
+          nav.sticky ? "sticky top-0" : "relative"
+        } z-30 border-b border-neutral-200/80 bg-white/80 backdrop-blur-lg dark:border-neutral-800/80 dark:bg-neutral-950/80`}
+      >
+        <div
+          className={`mx-auto flex h-16 ${widthClass} items-center justify-between gap-4 px-4 @sm:px-6`}
+        >
+          <a
+            href="#accueil"
+            className="flex min-w-0 items-center gap-2.5 text-sm font-bold tracking-tight text-neutral-900 dark:text-white"
+          >
+            {nav.showLogo && (
+              <ThemeLogo className="h-7 w-7 shrink-0 object-contain" />
+            )}
+            <span className="truncate">{nav.brandName || "Portfolio"}</span>
+          </a>
+
+          {/* Navigation bureau (>= 768px container) */}
+          <nav className="hidden items-center gap-1 @3xl:flex">
+            {validLinks.map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                className="rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/80 dark:hover:text-white"
+              >
+                {link.label}
+              </a>
+            ))}
+            {nav.cta.label && (
+              <a
+                href={nav.cta.url || "#contact"}
+                className={`ml-2 px-3.5 py-1.5 text-xs font-medium transition ${radii.btn} ${accent.button}`}
+              >
+                {nav.cta.label}
+              </a>
+            )}
+          </nav>
+
+          {/* Bouton hamburger mobile (< 768px container) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={mobileMenuOpen}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-800 transition hover:bg-neutral-100 @3xl:hidden dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+          >
+            {mobileMenuOpen ? (
+              <span className="text-base leading-none">✕</span>
+            ) : (
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {/* Menu mobile déroulant */}
+        {mobileMenuOpen && (
+          <div className="border-t border-neutral-200/80 bg-white px-4 pb-4 pt-2 @3xl:hidden dark:border-neutral-800/80 dark:bg-neutral-950">
+            <nav className="flex flex-col gap-1">
+              {validLinks.map((link) => (
+                <a
+                  key={link.id}
+                  href={link.url}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-900"
+                >
+                  {link.label}
+                </a>
+              ))}
+              {nav.cta.label && (
+                <a
+                  href={nav.cta.url || "#contact"}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`mt-2 flex w-full items-center justify-center px-4 py-2.5 text-sm font-medium ${radii.btn} ${accent.button}`}
+                >
+                  {nav.cta.label}
+                </a>
+              )}
+            </nav>
+          </div>
+        )}
+      </header>
+    );
+  }
+
+  function renderSectionHeader(
+    title: string,
+    subtitle: string,
+    centered: boolean
+  ) {
+    if (!title && !subtitle) return null;
+    return (
+      <div
+        className={`mb-6 space-y-2 @3xl:mb-8 ${
+          centered ? "mx-auto max-w-2xl text-center" : ""
+        }`}
+      >
+        {title && (
+          <h2
+            className={`text-xl font-bold tracking-tight @md:text-2xl @3xl:text-3xl ${headingCls}`}
+          >
+            {title}
+          </h2>
+        )}
+        {subtitle && (
+          <p className="text-xs leading-relaxed text-neutral-600 @md:text-sm dark:text-neutral-400">
+            {subtitle}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  function renderSection(section: HomeSection) {
+    if (!section.enabled) return null;
+
+    const secStyle = section.style;
+    const padCls = getSectionPadding(secStyle?.padding, config.theme.spacing);
+    const bandCls = getSectionBandClass(secStyle?.background, accent.tint);
+    const alignCentered =
+      secStyle?.alignment === "center"
+        ? true
+        : secStyle?.alignment === "left"
+          ? false
+          : false;
+
+    const anchor = secStyle?.anchorId || undefined;
+
+    switch (section.type) {
+      case "hero": {
+        const heroImg = sectionImageOverrides[section.id] || section.imageUrl;
+        const hasVisual = Boolean(heroImg || section.showLogo);
+        const heroCentered =
+          secStyle?.alignment === "center"
+            ? true
+            : secStyle?.alignment === "left"
+              ? false
+              : config.theme.heroAlignment === "center";
+        const shapeCls =
+          section.imageShape === "circle" ? "rounded-full" : radii.card;
+
+        return (
+          <section
+            key={section.id}
+            id={anchor || "accueil"}
+            className={`relative ${padCls} ${bandCls}`}
+          >
+            <div
+              className={`mx-auto ${widthClass} px-4 @sm:px-6 ${
+                heroCentered || !hasVisual
+                  ? "flex flex-col items-center text-center"
+                  : "grid grid-cols-1 items-center gap-8 @4xl:grid-cols-[1.35fr_0.65fr] @4xl:gap-12"
+              }`}
+            >
+              <div
+                className={`min-w-0 space-y-4 @3xl:space-y-5 ${
+                  heroCentered || !hasVisual ? "max-w-3xl" : ""
+                }`}
+              >
+                {section.badge && (
+                  <span
+                    className={`inline-flex max-w-full items-center gap-2 border px-3 py-1 text-[11px] font-medium @sm:text-xs ${radii.btn} ${accent.badge}`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.swatch}`}
+                    />
+                    <span className="truncate">{section.badge}</span>
+                  </span>
+                )}
+
+                <h1 className="break-words text-3xl font-bold leading-tight tracking-tight text-neutral-900 @md:text-4xl @3xl:text-5xl @5xl:text-6xl dark:text-neutral-50">
+                  {section.title}{" "}
+                  {section.highlightedWord && (
+                    <span className={accent.gradientText}>
+                      {section.highlightedWord}
+                    </span>
+                  )}
+                </h1>
+
+                {section.subtitle && (
+                  <p className="text-base font-medium text-neutral-700 @3xl:text-xl dark:text-neutral-200">
+                    {section.subtitle}
+                  </p>
+                )}
+
+                {section.description && (
+                  <p className="text-sm leading-relaxed text-neutral-600 @3xl:text-base dark:text-neutral-400">
+                    {section.description}
+                  </p>
+                )}
+
+                {(section.primaryCta.label || section.secondaryCta.label) && (
+                  <div
+                    className={`flex flex-col gap-2.5 pt-2 @sm:flex-row @sm:flex-wrap ${
+                      heroCentered || !hasVisual ? "@sm:justify-center" : ""
+                    }`}
+                  >
+                    <CtaButton
+                      label={section.primaryCta.label}
+                      url={section.primaryCta.url}
+                      className={`${radii.btn} ${accent.button}`}
+                    />
+                    <CtaButton
+                      label={section.secondaryCta.label}
+                      url={section.secondaryCta.url}
+                      className={`${radii.btn} border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800`}
+                    />
+                  </div>
+                )}
+
+                {section.showSocials && (
+                  <div className="pt-2">
+                    {renderSocialsRow(heroCentered || !hasVisual)}
+                  </div>
+                )}
+              </div>
+
+              {hasVisual && (
+                <div
+                  className={`flex justify-center ${
+                    heroCentered ? "mt-6" : "@4xl:justify-end"
+                  }`}
+                >
+                  {heroImg ? (
+                    <div
+                      className={`overflow-hidden border bg-neutral-100 p-2 shadow-xl dark:bg-neutral-900 ${shapeCls} ${accent.ring}`}
+                    >
+                      <img
+                        src={heroImg}
+                        alt={section.highlightedWord || section.title}
+                        className={`h-44 w-44 object-cover @md:h-56 @md:w-56 @4xl:h-64 @4xl:w-64 ${
+                          section.imageShape === "circle"
+                            ? "rounded-full"
+                            : radii.img
+                        }`}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className={`flex h-36 w-36 items-center justify-center border bg-neutral-100/80 p-6 shadow-lg backdrop-blur-sm @md:h-48 @md:w-48 @4xl:h-60 @4xl:w-60 dark:bg-neutral-900/70 ${shapeCls} ${accent.ring}`}
+                    >
+                      <ThemeLogo className="h-full w-full object-contain" />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      }
+
+      case "stats":
+        if (section.items.length === 0) return null;
+        return (
+          <section
+            key={section.id}
+            id={anchor}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              {section.title && (
+                <h2 className="mb-5 text-center text-xs font-semibold uppercase tracking-wider text-neutral-500 @3xl:mb-6 dark:text-neutral-400">
+                  {section.title}
+                </h2>
+              )}
+              <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @3xl:grid-cols-3 @3xl:gap-4">
+                {section.items.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`p-5 text-center @3xl:p-6 ${radii.card} ${cardCls}`}
+                  >
+                    <p
+                      className={`text-2xl font-bold tracking-tight @3xl:text-3xl ${accent.text}`}
+                    >
+                      {item.value}
+                    </p>
+                    <p className="mt-1 text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                      {item.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+
+      case "about": {
+        const aboutImg = sectionImageOverrides[section.id] || section.imageUrl;
+        return (
+          <section
+            key={section.id}
+            id={anchor || "a-propos"}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              <div
+                className={`grid grid-cols-1 items-center gap-6 @3xl:gap-10 ${
+                  aboutImg ? "@4xl:grid-cols-[0.8fr_1.2fr]" : ""
+                }`}
+              >
+                {aboutImg && (
+                  <div
+                    className={`overflow-hidden border border-neutral-200 bg-neutral-100 p-2 dark:border-neutral-800 dark:bg-neutral-900 ${radii.card}`}
+                  >
+                    <img
+                      src={aboutImg}
+                      alt={section.title || "À propos"}
+                      className={`aspect-[4/3] w-full object-cover ${radii.img}`}
+                    />
+                  </div>
+                )}
+
+                <div
+                  className={`min-w-0 space-y-4 ${
+                    alignCentered ? "mx-auto max-w-2xl text-center" : ""
+                  }`}
+                >
+                  {section.title && (
+                    <h2 className="text-xl font-bold tracking-tight text-neutral-900 @md:text-2xl @3xl:text-3xl dark:text-neutral-50">
+                      {section.title}
+                    </h2>
+                  )}
+                  {section.subtitle && (
+                    <p className={`text-xs font-medium @md:text-sm ${accent.text}`}>
+                      {section.subtitle}
+                    </p>
+                  )}
+                  {section.content && (
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-neutral-600 dark:text-neutral-300">
+                      {section.content}
+                    </p>
+                  )}
+                  {section.highlights.length > 0 && (
+                    <ul
+                      className={`space-y-2 pt-1 ${
+                        alignCentered ? "inline-block text-left" : ""
+                      }`}
+                    >
+                      {section.highlights.map((item, i) => (
+                        <li
+                          key={i}
+                          className="flex items-start gap-2.5 text-xs @md:text-sm text-neutral-700 dark:text-neutral-200"
+                        >
+                          <span className={`font-bold ${accent.text}`}>✓</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      case "custom_cards":
+        return (
+          <section
+            key={section.id}
+            id={anchor}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              {renderSectionHeader(
+                section.title,
+                section.subtitle,
+                alignCentered
+              )}
+
+              <div
+                className={`grid grid-cols-1 gap-4 @3xl:gap-5 ${
+                  section.columns === 2
+                    ? "@2xl:grid-cols-2"
+                    : "@2xl:grid-cols-2 @4xl:grid-cols-3"
+                }`}
+              >
+                {section.cards.map((card) => (
+                  <article
+                    key={card.id}
+                    className={`p-5 transition hover:-translate-y-0.5 @3xl:p-6 ${radii.card} ${cardCls}`}
+                  >
+                    <div
+                      className={`mb-3.5 inline-flex h-10 w-10 items-center justify-center border text-lg @3xl:h-11 @3xl:w-11 ${radii.btn} ${accent.badge}`}
+                    >
+                      {card.icon || "✨"}
+                    </div>
+                    <h3 className="text-sm font-semibold text-neutral-900 @3xl:text-base dark:text-neutral-50">
+                      {card.title || "Carte"}
+                    </h3>
+                    {card.description && (
+                      <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        {card.description}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+
+      case "featured_projects": {
+        const filtered = section.onlyFeatured
+          ? projects.filter((p) => p.featured)
+          : projects;
+        const displayed = filtered.slice(0, section.maxItems);
+
+        return (
+          <section
+            key={section.id}
+            id={anchor || "projets"}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              <div
+                className={`mb-6 flex flex-col gap-3 @2xl:flex-row @2xl:items-end @2xl:justify-between @3xl:mb-8 ${
+                  alignCentered ? "@2xl:flex-col @2xl:items-center @2xl:text-center" : ""
+                }`}
+              >
+                <div className="space-y-1.5">
+                  {section.title && (
+                    <h2 className="text-xl font-bold tracking-tight text-neutral-900 @md:text-2xl @3xl:text-3xl dark:text-neutral-50">
+                      {section.title}
+                    </h2>
+                  )}
+                  {section.subtitle && (
+                    <p className="text-xs text-neutral-600 @md:text-sm dark:text-neutral-400">
+                      {section.subtitle}
+                    </p>
+                  )}
+                </div>
+                {section.ctaLabel && (
+                  <CtaButton
+                    label={section.ctaLabel}
+                    url={section.ctaUrl || "/projets"}
+                    className={`border text-xs ${radii.btn} ${accent.outlineButton}`}
+                  />
+                )}
+              </div>
+
+              {displayed.length === 0 ? (
+                <div
+                  className={`border border-dashed border-neutral-300 bg-neutral-50/60 p-8 text-center text-xs text-neutral-500 @3xl:p-10 @3xl:text-sm dark:border-neutral-800 dark:bg-neutral-900/30 dark:text-neutral-400 ${radii.card}`}
+                >
+                  Les projets publiés depuis l&apos;admin apparaîtront
+                  automatiquement ici.
+                </div>
+              ) : (
+                <div
+                  className={`grid grid-cols-1 gap-4 @3xl:gap-5 ${
+                    section.columns === 2
+                      ? "@2xl:grid-cols-2"
+                      : "@2xl:grid-cols-2 @5xl:grid-cols-3"
+                  }`}
+                >
+                  {displayed.map((project) => {
+                    const detailHref = `/projets?id=${encodeURIComponent(project.publicId || project._id)}`;
+                    return (
+                    <article
+                      key={project.publicId || project._id}
+                      className={`group flex min-w-0 flex-col overflow-hidden ${hoverCls} ${radii.card} ${cardCls}`}
+                    >
+                      {section.showImage && (
+                        <a
+                          href={detailHref}
+                          className="block aspect-[16/9] w-full overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950"
+                        >
+                          {project.imageUrl ? (
+                            <img
+                              src={project.imageUrl}
+                              alt={project.title}
+                              className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-3xl text-neutral-400 dark:text-neutral-600">
+                              📁
+                            </div>
+                          )}
+                        </a>
+                      )}
+
+                      <div className="flex flex-1 flex-col justify-between gap-4 p-4 @3xl:p-5">
+                        <div className="min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <a
+                              href={detailHref}
+                              className="truncate text-sm font-semibold text-neutral-900 hover:underline @3xl:text-base dark:text-neutral-50"
+                            >
+                              {project.title}
+                            </a>
+                            <span
+                              className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-medium ${accent.badge}`}
+                            >
+                              {project.state}
+                            </span>
+                          </div>
+                          {project.summary && (
+                            <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                              {project.summary}
+                            </p>
+                          )}
+                          {section.showTech &&
+                            project.technologies.length > 0 && (
+                              <div className="mt-3 flex flex-wrap gap-1">
+                                {project.technologies.slice(0, 4).map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="rounded-md border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200/80 pt-3 text-[11px] dark:border-neutral-800/80">
+                          <a
+                            href={detailHref}
+                            className={`font-medium ${accent.text} hover:underline`}
+                          >
+                            Voir les détails →
+                          </a>
+                          <div className="flex items-center gap-3">
+                            {project.repoUrl && (
+                              <a
+                                href={project.repoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                              >
+                                Code ↗
+                              </a>
+                            )}
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                              >
+                                Démo ↗
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      }
+
+      case "skills_showcase": {
+        const displayed = skills.slice(0, section.maxItems);
+        const skillLayout = section.layout;
+        const showSkillLevel = section.showLevel;
+
+        function renderSkillGroup(items: HomeSkillSummary[]) {
+          if (skillLayout === "chips") {
+            return (
+              <div
+                className={`flex flex-wrap gap-2 ${
+                  alignCentered ? "justify-center" : ""
+                }`}
+              >
+                {items.map((skill) => (
+                  <div
+                    key={skill._id}
+                    className={`inline-flex items-center gap-2 border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-100 ${radii.btn}`}
+                  >
+                    {skill.imageUrl && (
+                      <img
+                        src={skill.imageUrl}
+                        alt={skill.name}
+                        className="h-4 w-4 object-contain"
+                      />
+                    )}
+                    <span>{skill.name}</span>
+                    {showSkillLevel && skill.level && (
+                      <span className="text-[10px] text-neutral-500">
+                        • {skill.level}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            );
+          }
+
+          if (skillLayout === "list") {
+            return (
+              <div className="grid grid-cols-1 gap-2.5 @2xl:grid-cols-2">
+                {items.map((skill) => (
+                  <div
+                    key={skill._id}
+                    className={`flex items-center gap-3 p-3 ${radii.card} ${cardCls}`}
+                  >
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center border border-neutral-200 bg-white p-1.5 dark:border-neutral-800 dark:bg-neutral-950 ${radii.img}`}
+                    >
+                      {skill.imageUrl ? (
+                        <img
+                          src={skill.imageUrl}
+                          alt={skill.name}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <span>🛠️</span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                        {skill.name}
+                      </p>
+                      {showSkillLevel && skill.level && (
+                        <p className="truncate text-[10px] text-neutral-500">
+                          {skill.level}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          }
+
+          return (
+            <div className="grid grid-cols-2 gap-3 @lg:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-6 @3xl:gap-4">
+              {items.map((skill) => (
+                <div
+                  key={skill._id}
+                  className={`flex flex-col items-center gap-2 p-3.5 text-center transition hover:-translate-y-0.5 @3xl:p-4 ${radii.card} ${cardCls}`}
+                >
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center border border-neutral-200 bg-white p-2 @3xl:h-11 @3xl:w-11 dark:border-neutral-800 dark:bg-neutral-950 ${radii.img}`}
+                  >
+                    {skill.imageUrl ? (
+                      <img
+                        src={skill.imageUrl}
+                        alt={skill.name}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <span>🛠️</span>
+                    )}
+                  </div>
+                  <p className="truncate text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                    {skill.name}
+                  </p>
+                  {showSkillLevel && skill.level && (
+                    <p className="line-clamp-1 text-[10px] text-neutral-500">
+                      {skill.level}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          );
+        }
+
+        const grouped = new Map<string, HomeSkillSummary[]>();
+        if (section.groupByCategory) {
+          for (const skill of displayed) {
+            const cat = skill.categories[0] || "Autres";
+            const arr = grouped.get(cat) ?? [];
+            arr.push(skill);
+            grouped.set(cat, arr);
+          }
+        }
+
+        return (
+          <section
+            key={section.id}
+            id={anchor || "competences"}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              {renderSectionHeader(
+                section.title,
+                section.subtitle,
+                alignCentered
+              )}
+
+              {displayed.length === 0 ? (
+                <div
+                  className={`border border-dashed border-neutral-300 bg-neutral-50/60 p-8 text-center text-xs text-neutral-500 @3xl:p-10 @3xl:text-sm dark:border-neutral-800 dark:bg-neutral-900/30 dark:text-neutral-400 ${radii.card}`}
+                >
+                  Vos compétences ajoutées dans l&apos;admin s&apos;afficheront
+                  ici.
+                </div>
+              ) : section.groupByCategory ? (
+                <div className="space-y-6">
+                  {[...grouped.entries()].map(([cat, items]) => (
+                    <div key={cat} className="space-y-3">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                        {cat}
+                      </h3>
+                      {renderSkillGroup(items)}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                renderSkillGroup(displayed)
+              )}
+            </div>
+          </section>
+        );
+      }
+
+      case "timeline":
+        return (
+          <section
+            key={section.id}
+            id={anchor || "parcours"}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              {renderSectionHeader(
+                section.title,
+                section.subtitle,
+                alignCentered
+              )}
+
+              <div className="space-y-4 border-l-2 border-neutral-200 pl-5 @3xl:pl-6 dark:border-neutral-800">
+                {section.items.map((item) => (
+                  <div key={item.id} className="relative">
+                    <span
+                      className={`absolute -left-[27px] top-2 h-3 w-3 rounded-full border-2 border-white @3xl:-left-[31px] dark:border-neutral-950 ${accent.swatch}`}
+                    />
+                    <div className={`p-4 @3xl:p-5 ${radii.card} ${cardCls}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                          {item.title}
+                        </h3>
+                        {item.period && (
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${accent.badge}`}
+                          >
+                            {item.period}
+                          </span>
+                        )}
+                      </div>
+                      {item.organization && (
+                        <p className={`mt-1 text-xs font-medium ${accent.text}`}>
+                          {item.organization}
+                        </p>
+                      )}
+                      {item.description && (
+                        <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+
+      case "quote":
+        return (
+          <section
+            key={section.id}
+            id={anchor}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              <figure
+                className={`mx-auto max-w-3xl p-6 text-center @3xl:p-10 ${radii.card} ${cardCls}`}
+              >
+                <span className={`text-3xl font-serif leading-none ${accent.text}`}>
+                  ❝
+                </span>
+                <blockquote className="mt-3 text-base font-medium leading-relaxed text-neutral-800 @3xl:text-xl dark:text-neutral-100">
+                  {section.quote}
+                </blockquote>
+                {(section.author || section.role) && (
+                  <figcaption className="mt-4 text-xs text-neutral-500 dark:text-neutral-400">
+                    <span className="font-semibold text-neutral-900 dark:text-neutral-200">
+                      {section.author}
+                    </span>
+                    {section.author && section.role ? " — " : ""}
+                    {section.role}
+                  </figcaption>
+                )}
+              </figure>
+            </div>
+          </section>
+        );
+
+      case "links_grid":
+        return (
+          <section
+            key={section.id}
+            id={anchor || "liens"}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              {renderSectionHeader(
+                section.title,
+                section.subtitle,
+                alignCentered
+              )}
+
+              <div
+                className={`grid grid-cols-1 gap-3 @2xl:grid-cols-2 @3xl:gap-4 ${
+                  section.columns === 3 ? "@4xl:grid-cols-3" : ""
+                }`}
+              >
+                {section.items.map((item) => {
+                  const external =
+                    item.url.startsWith("http://") ||
+                    item.url.startsWith("https://");
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.url || "#"}
+                      target={external ? "_blank" : undefined}
+                      rel={external ? "noopener noreferrer" : undefined}
+                      className={`group flex min-w-0 items-center justify-between gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md ${radii.card} ${cardCls}`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center border text-base ${radii.btn} ${accent.badge}`}
+                        >
+                          {item.icon || "🔗"}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                            {item.title || "Lien"}
+                          </p>
+                          {item.subtitle && (
+                            <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                              {item.subtitle}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 text-sm transition group-hover:translate-x-0.5 ${accent.text}`}
+                      >
+                        ↗
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        );
+
+      case "faq":
+        return (
+          <section
+            key={section.id}
+            id={anchor || "faq"}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              {renderSectionHeader(
+                section.title,
+                section.subtitle,
+                alignCentered
+              )}
+
+              <div className="space-y-2.5">
+                {section.items.map((item) => {
+                  const isOpen = openFaqIds.includes(item.id);
+                  return (
+                    <div
+                      key={item.id}
+                      className={`overflow-hidden ${radii.card} ${cardCls}`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleFaq(item.id)}
+                        className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition hover:bg-neutral-100/70 @3xl:px-5 @3xl:py-4 dark:hover:bg-neutral-900"
+                      >
+                        <span className="text-xs font-semibold text-neutral-900 @md:text-sm dark:text-neutral-100">
+                          {item.question || "Question"}
+                        </span>
+                        <span
+                          className={`shrink-0 text-xs text-neutral-500 transition-transform ${
+                            isOpen ? `rotate-180 ${accent.text}` : ""
+                          }`}
+                        >
+                          ▾
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <div className="border-t border-neutral-200 px-4 py-3.5 text-xs leading-relaxed whitespace-pre-wrap text-neutral-600 @3xl:px-5 @3xl:py-4 dark:border-neutral-800 dark:text-neutral-300">
+                          {item.answer || "Réponse à rédiger."}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        );
+
+      case "cta":
+        return (
+          <section
+            key={section.id}
+            id={anchor || "contact"}
+            className={`${padCls} ${bandCls}`}
+          >
+            <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
+              <div
+                className={`relative overflow-hidden border bg-neutral-50 p-6 text-center @3xl:p-12 dark:bg-neutral-900/70 ${radii.card} ${accent.ring}`}
+              >
+                <div
+                  className={`pointer-events-none absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full blur-3xl ${accent.glow}`}
+                />
+                <div className="relative mx-auto max-w-2xl space-y-4">
+                  {section.badge && (
+                    <span
+                      className={`inline-flex border px-3 py-1 text-xs font-medium ${radii.btn} ${accent.badge}`}
+                    >
+                      {section.badge}
+                    </span>
+                  )}
+                  <h2 className="text-xl font-bold tracking-tight text-neutral-900 @md:text-2xl @3xl:text-3xl dark:text-neutral-50">
+                    {section.title}
+                  </h2>
+                  {section.description && (
+                    <p className="text-xs leading-relaxed text-neutral-600 @md:text-sm dark:text-neutral-300">
+                      {section.description}
+                    </p>
+                  )}
+                  <div className="flex flex-col gap-2.5 pt-2 @sm:flex-row @sm:flex-wrap @sm:justify-center">
+                    <CtaButton
+                      label={section.primaryCta.label}
+                      url={section.primaryCta.url}
+                      className={`${radii.btn} ${accent.button}`}
+                    />
+                    <CtaButton
+                      label={section.secondaryCta.label}
+                      url={section.secondaryCta.url}
+                      className={`${radii.btn} border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800`}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+    }
+  }
+
+  return (
+    <div
+      className={`@container relative w-full overflow-x-clip bg-white text-neutral-900 transition-colors dark:bg-neutral-950 dark:text-neutral-100 ${fontCls} ${
+        showCompanion ? "min-h-screen" : "min-h-full"
+      }`}
+    >
+      {renderBackgroundOverlay()}
+
+      <div className="relative z-10 flex min-h-full flex-col">
+        <AnnouncementBanner
+          announcement={config.theme.announcement}
+          accentColor={config.theme.accentColor}
+        />
+        {renderNavbar()}
+
+        <div className="flex-1">
+          {config.sections.map((section) => renderSection(section))}
+        </div>
+
+        {config.theme.showFooter && (
+          <footer className="border-t border-neutral-200 py-8 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+            <div
+              className={`mx-auto flex ${widthClass} flex-col items-center justify-between gap-4 px-4 text-center @3xl:flex-row @3xl:text-left @sm:px-6`}
+            >
+              <p>{config.theme.footerText}</p>
+              {config.theme.showSocialsInFooter && renderSocialsRow(true)}
+            </div>
+          </footer>
+        )}
+      </div>
+
+      {showCompanion && (
+        <CompanionPopup
+          companion={config.theme.companion}
+          accentColor={config.theme.accentColor}
+        />
+      )}
+    </div>
+  );
+}
