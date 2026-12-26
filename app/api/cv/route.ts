@@ -42,6 +42,24 @@ export async function PUT(req: NextRequest) {
       .collection<{ _id: string }>("site_config")
       .updateOne({ _id: CV_DOC_ID }, { $set: doc }, { upsert: true });
 
+    // Synchronise aussi le flag `showOnCv` sur les projets sélectionnés depuis le CV
+    if (normalized.selectedProjectIds.length > 0) {
+      await Promise.all([
+        db
+          .collection("projects")
+          .updateMany(
+            { publicId: { $in: normalized.selectedProjectIds } },
+            { $set: { showOnCv: true } }
+          ),
+        db
+          .collection("projects")
+          .updateMany(
+            { publicId: { $nin: normalized.selectedProjectIds } },
+            { $set: { showOnCv: false } }
+          ),
+      ]);
+    }
+
     return NextResponse.json({
       config: {
         ...normalized,

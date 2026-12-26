@@ -1,13 +1,24 @@
 import { CV_ACCENT_HEX, CvResolvedData } from "@/lib/cv-config";
 
 /**
- * Rendu visuel A4 du CV, partagé entre l'aperçu admin et la page publique `/cv`.
- * Synchronisé automatiquement avec la couleur d'accent du portfolio.
+ * Rendu visuel A4 (794×1123px / 210×297mm) du CV.
+ * En-tête accordé au Hero de la page d'accueil (quadrillage sombre,
+ * prénom/nom en dégradé et photo de la page d'accueil).
  */
 export default function CvDocument({ data }: { data: CvResolvedData }) {
-  const { config, accentColor, experiences, educations, projects, skills } = data;
+  const {
+    config,
+    accentColor,
+    heroImageUrl,
+    experiences,
+    educations,
+    projects,
+    skills,
+  } = data;
   const palette = CV_ACCENT_HEX[accentColor];
   const isSidebar = config.layout === "sidebar";
+  const isDarkGrid = config.headerStyle !== "accent";
+  const showPhoto = config.showHeroImage && Boolean(heroImageUrl);
 
   const visibleExp = config.autoIncludeExperience ? experiences : [];
   const visibleEdu = config.autoIncludeEducation ? educations : [];
@@ -28,50 +39,114 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
   return (
     <article
       id="cv-printable-document"
-      className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl border border-neutral-200 bg-white text-neutral-900 shadow-2xl print:max-w-none print:rounded-none print:border-0 print:shadow-none"
+      className="mx-auto flex min-h-[1123px] w-full max-w-[794px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-neutral-900 shadow-2xl print:min-h-[297mm] print:w-[210mm] print:max-w-none print:rounded-none print:border-0 print:shadow-none"
     >
-      {/* En-tête accordé à la couleur principale du portfolio */}
+      {/* En-tête accordé au Hero : quadrillage sombre + nom en dégradé + photo */}
       <header
-        className="px-6 py-7 text-white sm:px-9 sm:py-8"
-        style={{ backgroundColor: palette.primary }}
+        className={`relative overflow-hidden px-6 py-7 text-white sm:px-9 sm:py-8 ${
+          isDarkGrid ? "bg-[#09090b]" : ""
+        }`}
+        style={isDarkGrid ? undefined : { backgroundColor: palette.primary }}
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {config.fullName}
-            </h1>
-            {config.headline && (
-              <p className="mt-1 text-sm font-medium text-white/90 sm:text-base">
-                {config.headline}
-              </p>
+        {isDarkGrid && (
+          <>
+            <div
+              className="pointer-events-none absolute inset-0 opacity-35"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px)",
+                backgroundSize: "28px 28px",
+              }}
+            />
+            <div
+              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-35 blur-3xl"
+              style={{ backgroundColor: palette.primary }}
+            />
+            <div
+              className="pointer-events-none absolute -bottom-20 left-1/4 h-44 w-44 rounded-full opacity-25 blur-3xl"
+              style={{ backgroundColor: palette.gradEnd }}
+            />
+          </>
+        )}
+
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
+          <div className="flex min-w-0 flex-1 items-center gap-5">
+            {showPhoto && (
+              <div
+                className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 bg-neutral-900 shadow-xl sm:h-24 sm:w-24"
+                style={{
+                  borderColor: isDarkGrid
+                    ? `${palette.primary}88`
+                    : "rgba(255,255,255,0.4)",
+                }}
+              >
+                <img
+                  src={heroImageUrl}
+                  alt={config.fullName}
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
             )}
+
+            <div className="min-w-0">
+              <h1
+                className="text-2xl font-extrabold tracking-tight sm:text-3xl"
+                style={
+                  isDarkGrid
+                    ? {
+                        backgroundImage: `linear-gradient(90deg, ${palette.primary}, ${palette.gradEnd})`,
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                      }
+                    : undefined
+                }
+              >
+                {config.fullName}
+              </h1>
+
+              {config.headline && (
+                <p className="mt-1 text-sm font-medium text-white/90 sm:text-[15px]">
+                  {config.headline}
+                </p>
+              )}
+
+              {contactItems.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/80">
+                  {contactItems.map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {config.availability && (
-            <span className="shrink-0 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-semibold text-white">
+            <span
+              className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold text-white"
+              style={{
+                borderColor: isDarkGrid
+                  ? `${palette.primary}66`
+                  : "rgba(255,255,255,0.3)",
+                backgroundColor: isDarkGrid
+                  ? `${palette.primary}26`
+                  : "rgba(255,255,255,0.18)",
+              }}
+            >
               {config.availability}
             </span>
           )}
         </div>
-
-        {contactItems.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/90">
-            {contactItems.map((item) => (
-              <span key={item}>{item}</span>
-            ))}
-          </div>
-        )}
       </header>
 
       {/* Corps du CV */}
       <div
-        className={
+        className={`flex-1 ${
           isSidebar
-            ? "grid grid-cols-1 md:grid-cols-[228px_1fr]"
+            ? "grid grid-cols-1 md:grid-cols-[224px_1fr]"
             : "flex flex-col"
-        }
+        }`}
       >
-        {/* Colonne latérale (mode Moderne) */}
         {isSidebar && (
           <aside className="space-y-6 border-b border-neutral-200 bg-neutral-50 p-6 md:border-b-0 md:border-r">
             {visibleSkills.length > 0 && (
@@ -142,10 +217,9 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
           </aside>
         )}
 
-        {/* Colonne principale */}
-        <div className="space-y-6 p-6 sm:p-8">
+        <div className="space-y-5 p-6 sm:p-7">
           {config.summary && (
-            <p className="text-xs leading-relaxed text-neutral-700 sm:text-[13px]">
+            <p className="text-xs leading-relaxed text-neutral-700">
               {config.summary}
             </p>
           )}
@@ -153,24 +227,21 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
           {visibleExp.length > 0 && (
             <section>
               <h2
-                className="mb-3 border-b-2 pb-1 text-xs font-bold uppercase tracking-wider"
-                style={{
-                  color: palette.primary,
-                  borderColor: palette.soft,
-                }}
+                className="mb-2.5 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: palette.primary, borderColor: palette.soft }}
               >
                 Expériences professionnelles
               </h2>
-              <div className="space-y-3.5">
+              <div className="space-y-3">
                 {visibleExp.map((item) => (
                   <div key={item.id}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-bold text-neutral-900">
+                      <h3 className="text-[13px] font-bold text-neutral-900">
                         {item.title}
                       </h3>
                       {item.period && (
                         <span
-                          className="text-[11px] font-semibold"
+                          className="text-[10px] font-semibold"
                           style={{ color: palette.text }}
                         >
                           {item.period}
@@ -179,14 +250,14 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                     </div>
                     {item.organization && (
                       <p
-                        className="text-xs font-semibold"
+                        className="text-[11px] font-semibold"
                         style={{ color: palette.primary }}
                       >
                         {item.organization}
                       </p>
                     )}
                     {item.description && (
-                      <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                      <p className="mt-1 text-[11px] leading-relaxed text-neutral-600">
                         {item.description}
                       </p>
                     )}
@@ -199,11 +270,8 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
           {visibleEdu.length > 0 && (
             <section>
               <h2
-                className="mb-3 border-b-2 pb-1 text-xs font-bold uppercase tracking-wider"
-                style={{
-                  color: palette.primary,
-                  borderColor: palette.soft,
-                }}
+                className="mb-2.5 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: palette.primary, borderColor: palette.soft }}
               >
                 Formations
               </h2>
@@ -211,12 +279,12 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                 {visibleEdu.map((item) => (
                   <div key={item.id}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-bold text-neutral-900">
+                      <h3 className="text-[13px] font-bold text-neutral-900">
                         {item.title}
                       </h3>
                       {item.period && (
                         <span
-                          className="text-[11px] font-semibold"
+                          className="text-[10px] font-semibold"
                           style={{ color: palette.text }}
                         >
                           {item.period}
@@ -225,14 +293,14 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                     </div>
                     {item.organization && (
                       <p
-                        className="text-xs font-semibold"
+                        className="text-[11px] font-semibold"
                         style={{ color: palette.primary }}
                       >
                         {item.organization}
                       </p>
                     )}
                     {item.description && (
-                      <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                      <p className="mt-1 text-[11px] leading-relaxed text-neutral-600">
                         {item.description}
                       </p>
                     )}
@@ -245,22 +313,19 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
           {visibleProjects.length > 0 && (
             <section>
               <h2
-                className="mb-3 border-b-2 pb-1 text-xs font-bold uppercase tracking-wider"
-                style={{
-                  color: palette.primary,
-                  borderColor: palette.soft,
-                }}
+                className="mb-2.5 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: palette.primary, borderColor: palette.soft }}
               >
                 Projets sélectionnés
               </h2>
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {visibleProjects.map((project) => (
                   <div
                     key={project.publicId}
-                    className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5"
+                    className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-xs font-bold text-neutral-900 sm:text-sm">
+                      <h3 className="text-xs font-bold text-neutral-900">
                         {project.title}
                       </h3>
                       {project.period && (
@@ -276,7 +341,7 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                     )}
                     {project.technologies.length > 0 && (
                       <p
-                        className="mt-1.5 text-[10px] font-semibold"
+                        className="mt-1 text-[10px] font-semibold"
                         style={{ color: palette.text }}
                       >
                         {project.technologies.slice(0, 6).join(" · ")}
@@ -288,17 +353,57 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
             </section>
           )}
 
-          {/* Compétences / Langues / Intérêts en mode Classique */}
+          {/* Sections personnalisées ajoutées dans le générateur de CV */}
+          {config.customSections.map((sec) => (
+            <section key={sec.id}>
+              <h2
+                className="mb-2.5 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: palette.primary, borderColor: palette.soft }}
+              >
+                {sec.title}
+              </h2>
+              <div className="space-y-2.5">
+                {sec.items.map((item) => (
+                  <div key={item.id}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="text-xs font-bold text-neutral-900">
+                        {item.title}
+                      </h3>
+                      {item.period && (
+                        <span
+                          className="text-[10px] font-semibold"
+                          style={{ color: palette.text }}
+                        >
+                          {item.period}
+                        </span>
+                      )}
+                    </div>
+                    {item.subtitle && (
+                      <p
+                        className="text-[11px] font-semibold"
+                        style={{ color: palette.primary }}
+                      >
+                        {item.subtitle}
+                      </p>
+                    )}
+                    {item.description && (
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-neutral-600">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+
           {!isSidebar && (
             <>
               {visibleSkills.length > 0 && (
                 <section>
                   <h2
-                    className="mb-2.5 border-b-2 pb-1 text-xs font-bold uppercase tracking-wider"
-                    style={{
-                      color: palette.primary,
-                      borderColor: palette.soft,
-                    }}
+                    className="mb-2 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
+                    style={{ color: palette.primary, borderColor: palette.soft }}
                   >
                     Compétences
                   </h2>
@@ -324,7 +429,7 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                   {config.languages.length > 0 && (
                     <section>
                       <h2
-                        className="mb-2 border-b-2 pb-1 text-xs font-bold uppercase tracking-wider"
+                        className="mb-1.5 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
                         style={{
                           color: palette.primary,
                           borderColor: palette.soft,
@@ -345,7 +450,7 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                   {config.interests.length > 0 && (
                     <section>
                       <h2
-                        className="mb-2 border-b-2 pb-1 text-xs font-bold uppercase tracking-wider"
+                        className="mb-1.5 border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider"
                         style={{
                           color: palette.primary,
                           borderColor: palette.soft,

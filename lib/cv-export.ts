@@ -241,13 +241,33 @@ function triggerCanvasDownload(canvas: HTMLCanvasElement, filename: string) {
   link.click();
 }
 
+function loadImageElement(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 /**
  * Exporte le CV en image PNG haute résolution (A4 2x : 1588×2246)
  * via Canvas natif (aucune dépendance externe, compatible Tailwind v4).
+ * Reprend l'en-tête quadrillé sombre, le nom en dégradé et la photo de l'accueil.
  */
-export function downloadCvPng(data: CvResolvedData) {
-  const { config, accentColor, experiences, educations, projects, skills } = data;
+export async function downloadCvPng(data: CvResolvedData) {
+  const {
+    config,
+    accentColor,
+    heroImageUrl,
+    experiences,
+    educations,
+    projects,
+    skills,
+  } = data;
   const palette = CV_ACCENT_HEX[accentColor];
+  const isDarkGrid = config.headerStyle !== "accent";
 
   const width = 794;
   const height = 1123;
@@ -263,22 +283,84 @@ export function downloadCvPng(data: CvResolvedData) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, width, height);
 
-  // Bandeau d'en-tête
-  ctx.fillStyle = palette.primary;
-  ctx.fillRect(0, 0, width, 138);
+  // Bandeau d'en-tête (quadrillage sombre comme le Hero ou couleur thème)
+  const headerH = 148;
+  ctx.fillStyle = isDarkGrid ? "#09090b" : palette.primary;
+  ctx.fillRect(0, 0, width, headerH);
 
-  ctx.fillStyle = "#ffffff";
+  if (isDarkGrid) {
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < width; gx += 28) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, headerH);
+      ctx.stroke();
+    }
+    for (let gy = 0; gy < headerH; gy += 28) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(width, gy);
+      ctx.stroke();
+    }
+  }
+
+  let textStartX = 40;
+  if (config.showHeroImage && heroImageUrl) {
+    const heroImg = await loadImageElement(heroImageUrl);
+    if (heroImg) {
+      const size = 86;
+      const ix = 40;
+      const iy = 31;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(ix, iy, size, size, 16);
+      ctx.clip();
+      const ratio = Math.max(size / heroImg.width, size / heroImg.height);
+      const dw = heroImg.width * ratio;
+      const dh = heroImg.height * ratio;
+      ctx.drawImage(heroImg, ix + (size - dw) / 2, iy + (size - dh) / 2, dw, dh);
+      ctx.restore();
+
+      ctx.strokeStyle = isDarkGrid
+        ? palette.primary
+        : "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(ix, iy, size, size, 16);
+      ctx.stroke();
+      textStartX = ix + size + 22;
+    }
+  }
+
+  // Prénom / Nom en dégradé en mode grille sombre
   ctx.font = "800 30px Arial, sans-serif";
-  ctx.fillText(config.fullName, 40, 56);
+  if (isDarkGrid) {
+    const nameWidth = ctx.measureText(config.fullName).width || 240;
+    const grad = ctx.createLinearGradient(
+      textStartX,
+      0,
+      textStartX + nameWidth,
+      0
+    );
+    grad.addColorStop(0, palette.primary);
+    grad.addColorStop(1, palette.gradEnd);
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = "#ffffff";
+  }
+  ctx.fillText(config.fullName, textStartX, 60);
 
-  ctx.font = "500 15px Arial, sans-serif";
+  ctx.font = "500 14.5px Arial, sans-serif";
   ctx.fillStyle = "rgba(255,255,255,0.92)";
-  ctx.fillText(config.headline, 40, 82);
+  ctx.fillText(config.headline, textStartX, 86);
 
   if (config.availability) {
-    ctx.font = "600 11px Arial, sans-serif";
+    ctx.font = "600 10.5px Arial, sans-serif";
     const badgeW = ctx.measureText(config.availability).width + 20;
-    ctx.fillStyle = "rgba(255,255,255,0.2)";
+    ctx.fillStyle = isDarkGrid
+      ? `${palette.primary}33`
+      : "rgba(255,255,255,0.2)";
     ctx.beginPath();
     ctx.roundRect(width - 40 - badgeW, 38, badgeW, 24, 12);
     ctx.fill();
@@ -287,7 +369,7 @@ export function downloadCvPng(data: CvResolvedData) {
   }
 
   ctx.font = "400 11px Arial, sans-serif";
-  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
   const contactLine = [
     config.email,
     config.phone,
@@ -296,7 +378,7 @@ export function downloadCvPng(data: CvResolvedData) {
   ]
     .filter(Boolean)
     .join("   •   ");
-  ctx.fillText(contactLine, 40, 114);
+  ctx.fillText(contactLine, textStartX, 114);
 
   const isSidebar = config.layout === "sidebar";
   const mainX = isSidebar ? 250 : 40;
@@ -304,14 +386,14 @@ export function downloadCvPng(data: CvResolvedData) {
 
   if (isSidebar) {
     ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(0, 138, 224, height - 138);
+    ctx.fillRect(0, headerH, 224, height - headerH);
     ctx.strokeStyle = "#e4e4e7";
     ctx.beginPath();
-    ctx.moveTo(224, 138);
+    ctx.moveTo(224, headerH);
     ctx.lineTo(224, height);
     ctx.stroke();
 
-    let sideY = 172;
+    let sideY = headerH + 34;
 
     if (config.autoIncludeSkills && skills.length > 0) {
       ctx.fillStyle = palette.primary;
@@ -488,6 +570,36 @@ export function downloadCvPng(data: CvResolvedData) {
         );
       }
       y += 76;
+    }
+  }
+
+  for (const sec of config.customSections) {
+    if (y > height - 80 || sec.items.length === 0) break;
+    if (!drawHeading(sec.title)) break;
+    for (const item of sec.items) {
+      if (y > height - 60) break;
+      ctx.fillStyle = "#09090b";
+      ctx.font = "700 12px Arial, sans-serif";
+      ctx.fillText(item.title, mainX, y);
+      if (item.period) {
+        ctx.fillStyle = palette.text;
+        ctx.font = "600 10px Arial, sans-serif";
+        const pw = ctx.measureText(item.period).width;
+        ctx.fillText(item.period, mainX + mainW - pw, y);
+      }
+      y += 14;
+      if (item.subtitle) {
+        ctx.fillStyle = palette.primary;
+        ctx.font = "600 10.5px Arial, sans-serif";
+        ctx.fillText(item.subtitle, mainX, y);
+        y += 13;
+      }
+      if (item.description) {
+        ctx.fillStyle = "#52525b";
+        ctx.font = "400 10px Arial, sans-serif";
+        y = wrapCanvasText(ctx, item.description, mainX, y, mainW, 14, 2) + 4;
+      }
+      y += 4;
     }
   }
 

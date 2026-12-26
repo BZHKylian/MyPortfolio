@@ -25,9 +25,21 @@ export default function CvBuilder({
 }: {
   initialData: CvResolvedData;
 }) {
-  const [config, setConfig] = useState<CvConfig>(initialData.config);
+  const [config, setConfig] = useState<CvConfig>(() => {
+    // Pré-remplit selectedProjectIds depuis les projets marqués `showOnCv` si vide
+    if (initialData.config.selectedProjectIds.length > 0) {
+      return initialData.config;
+    }
+    return {
+      ...initialData.config,
+      selectedProjectIds: initialData.allProjects
+        .filter((p) => p.showOnCv)
+        .map((p) => p.publicId),
+    };
+  });
   const [activeTab, setActiveTab] = useState<"cv" | "signature">("cv");
   const [saving, setSaving] = useState(false);
+  const [exportingPng, setExportingPng] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -35,10 +47,37 @@ export default function CvBuilder({
     message: string;
   } | null>(null);
 
+  const selectedSet = new Set(config.selectedProjectIds);
+  const selectedProjects = initialData.allProjects.filter((p) =>
+    selectedSet.has(p.publicId)
+  );
+
   const liveData: CvResolvedData = {
     ...initialData,
     config,
+    projects: selectedProjects,
   };
+
+  function toggleProjectOnCv(publicId: string) {
+    updateConfig((prev) => {
+      const exists = prev.selectedProjectIds.includes(publicId);
+      return {
+        ...prev,
+        selectedProjectIds: exists
+          ? prev.selectedProjectIds.filter((id) => id !== publicId)
+          : [...prev.selectedProjectIds, publicId],
+      };
+    });
+  }
+
+  async function handleDownloadCvPng() {
+    setExportingPng(true);
+    try {
+      await downloadCvPng(liveData);
+    } finally {
+      setExportingPng(false);
+    }
+  }
 
   const signatureHtml = generateSignatureHtml(liveData);
 
@@ -160,16 +199,18 @@ export default function CvBuilder({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                title="Dans la fenêtre d'impression, choisis « Enregistrer au format PDF » (A4)"
+                className="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-500/25 dark:text-indigo-200"
               >
-                Imprimer / PDF
+                Exporter PDF (A4)
               </button>
               <button
                 type="button"
-                onClick={() => downloadCvPng(liveData)}
-                className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                onClick={handleDownloadCvPng}
+                disabled={exportingPng}
+                className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:opacity-50"
               >
-                Télécharger PNG
+                {exportingPng ? "Export PNG..." : "Télécharger PNG"}
               </button>
               <button
                 type="button"
@@ -243,7 +284,7 @@ export default function CvBuilder({
               <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2">
                 <p className="text-zinc-500">Projets (CV)</p>
                 <p className="font-bold text-white">
-                  {initialData.projects.length} sélectionné(s)
+                  {selectedProjects.length} / {initialData.allProjects.length}
                 </p>
               </div>
               <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2">
@@ -346,6 +387,45 @@ export default function CvBuilder({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 Options du CV
               </p>
+
+              <div className="flex gap-1.5">
+                {(
+                  [
+                    { id: "dark-grid", label: "Grille sombre (Accueil)" },
+                    { id: "accent", label: "Couleur thème" },
+                  ] as const
+                ).map((hs) => (
+                  <button
+                    key={hs.id}
+                    type="button"
+                    onClick={() =>
+                      updateConfig((p) => ({ ...p, headerStyle: hs.id }))
+                    }
+                    className={`flex-1 rounded-xl border py-2 text-[11px] font-medium ${
+                      config.headerStyle === hs.id
+                        ? "border-indigo-500/60 bg-indigo-600/20 text-indigo-200"
+                        : "border-zinc-800 bg-zinc-950 text-zinc-400"
+                    }`}
+                  >
+                    {hs.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-[11px] text-zinc-200">
+                <span>Afficher la photo de la page d&apos;accueil</span>
+                <input
+                  type="checkbox"
+                  checked={config.showHeroImage}
+                  onChange={(e) =>
+                    updateConfig((p) => ({
+                      ...p,
+                      showHeroImage: e.target.checked,
+                    }))
+                  }
+                  className="h-3.5 w-3.5 accent-indigo-600"
+                />
+              </label>
 
               <div className="flex gap-1.5">
                 {(
@@ -522,6 +602,250 @@ export default function CvBuilder({
                       className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-2 text-xs text-rose-400"
                     >
                       ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Sélection directe des projets à afficher sur le CV */}
+              <div className="space-y-2 border-t border-zinc-800/80 pt-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-zinc-300">
+                    Projets affichés sur le CV ({selectedProjects.length})
+                  </span>
+                </div>
+                {initialData.allProjects.length === 0 ? (
+                  <p className="text-[11px] italic text-zinc-500">
+                    Aucun projet en base pour le moment.
+                  </p>
+                ) : (
+                  <div className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
+                    {initialData.allProjects.map((proj) => {
+                      const checked = selectedSet.has(proj.publicId);
+                      return (
+                        <label
+                          key={proj.publicId}
+                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition ${
+                            checked
+                              ? "border-indigo-500/50 bg-indigo-500/10 text-white"
+                              : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700"
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-medium">{proj.title}</p>
+                            {proj.period && (
+                              <p className="text-[10px] text-zinc-500">
+                                {proj.period}
+                              </p>
+                            )}
+                          </div>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleProjectOnCv(proj.publicId)}
+                            className="h-4 w-4 shrink-0 accent-indigo-600"
+                          />
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Sections personnalisées ajoutées au CV */}
+              <div className="space-y-2.5 border-t border-zinc-800/80 pt-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-zinc-300">
+                    Sections personnalisées ({config.customSections.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateConfig((p) => ({
+                        ...p,
+                        customSections: [
+                          ...p.customSections,
+                          {
+                            id: generateHomeId(),
+                            title: "Certifications",
+                            items: [
+                              {
+                                id: generateHomeId(),
+                                title: "",
+                                subtitle: "",
+                                period: "",
+                                description: "",
+                              },
+                            ],
+                          },
+                        ],
+                      }))
+                    }
+                    className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-indigo-500/40"
+                  >
+                    + Section
+                  </button>
+                </div>
+
+                {config.customSections.map((sec, sIdx) => (
+                  <div
+                    key={sec.id}
+                    className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3"
+                  >
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={sec.title}
+                        onChange={(e) =>
+                          updateConfig((p) => {
+                            const next = [...p.customSections];
+                            next[sIdx] = { ...sec, title: e.target.value };
+                            return { ...p, customSections: next };
+                          })
+                        }
+                        placeholder="Titre (ex. Certifications, Bénévolat...)"
+                        className={INPUT_CLS}
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateConfig((p) => ({
+                            ...p,
+                            customSections: p.customSections.filter(
+                              (s) => s.id !== sec.id
+                            ),
+                          }))
+                        }
+                        className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-2.5 text-xs text-rose-400"
+                      >
+                        ×
+                      </button>
+                    </div>
+
+                    {sec.items.map((item, iIdx) => (
+                      <div
+                        key={item.id}
+                        className="space-y-1.5 rounded-lg border border-zinc-800/80 bg-zinc-900/40 p-2.5"
+                      >
+                        <div className="grid grid-cols-[1fr_6rem_auto] gap-1.5">
+                          <input
+                            type="text"
+                            value={item.title}
+                            onChange={(e) =>
+                              updateConfig((p) => {
+                                const next = [...p.customSections];
+                                const items = [...sec.items];
+                                items[iIdx] = {
+                                  ...item,
+                                  title: e.target.value,
+                                };
+                                next[sIdx] = { ...sec, items };
+                                return { ...p, customSections: next };
+                              })
+                            }
+                            placeholder="Titre / élément"
+                            className={INPUT_CLS}
+                          />
+                          <input
+                            type="text"
+                            value={item.period}
+                            onChange={(e) =>
+                              updateConfig((p) => {
+                                const next = [...p.customSections];
+                                const items = [...sec.items];
+                                items[iIdx] = {
+                                  ...item,
+                                  period: e.target.value,
+                                };
+                                next[sIdx] = { ...sec, items };
+                                return { ...p, customSections: next };
+                              })
+                            }
+                            placeholder="2026"
+                            className={INPUT_CLS}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateConfig((p) => {
+                                const next = [...p.customSections];
+                                next[sIdx] = {
+                                  ...sec,
+                                  items: sec.items.filter(
+                                    (it) => it.id !== item.id
+                                  ),
+                                };
+                                return { ...p, customSections: next };
+                              })
+                            }
+                            className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-2 text-xs text-rose-400"
+                          >
+                            ×
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          value={item.subtitle}
+                          onChange={(e) =>
+                            updateConfig((p) => {
+                              const next = [...p.customSections];
+                              const items = [...sec.items];
+                              items[iIdx] = {
+                                ...item,
+                                subtitle: e.target.value,
+                              };
+                              next[sIdx] = { ...sec, items };
+                              return { ...p, customSections: next };
+                            })
+                          }
+                          placeholder="Organisme / sous-titre (optionnel)"
+                          className={INPUT_CLS}
+                        />
+                        <textarea
+                          rows={2}
+                          value={item.description}
+                          onChange={(e) =>
+                            updateConfig((p) => {
+                              const next = [...p.customSections];
+                              const items = [...sec.items];
+                              items[iIdx] = {
+                                ...item,
+                                description: e.target.value,
+                              };
+                              next[sIdx] = { ...sec, items };
+                              return { ...p, customSections: next };
+                            })
+                          }
+                          placeholder="Détails (optionnel)..."
+                          className={INPUT_CLS}
+                        />
+                      </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateConfig((p) => {
+                          const next = [...p.customSections];
+                          next[sIdx] = {
+                            ...sec,
+                            items: [
+                              ...sec.items,
+                              {
+                                id: generateHomeId(),
+                                title: "",
+                                subtitle: "",
+                                period: "",
+                                description: "",
+                              },
+                            ],
+                          };
+                          return { ...p, customSections: next };
+                        })
+                      }
+                      className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[10px] font-medium text-zinc-300"
+                    >
+                      + Ajouter une ligne
                     </button>
                   </div>
                 ))}

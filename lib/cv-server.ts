@@ -39,9 +39,14 @@ export async function getCvResolvedData(): Promise<CvResolvedData> {
     getHomeConfig(),
   ]);
 
-  const { experiences, educations } = extractTimelineSectionsFromHome(homeConfig);
+  const { experiences, educations } =
+    extractTimelineSectionsFromHome(homeConfig);
 
-  let projects: CvProjectSummary[] = [];
+  const heroSection = homeConfig.sections.find((s) => s.type === "hero");
+  const heroImageUrl =
+    heroSection && heroSection.type === "hero" ? heroSection.imageUrl : "";
+
+  let allProjects: CvProjectSummary[] = [];
   let skills: CvSkillSummary[] = [];
 
   try {
@@ -51,7 +56,7 @@ export async function getCvResolvedData(): Promise<CvResolvedData> {
     const [rawProjects, rawSkills] = await Promise.all([
       db
         .collection("projects")
-        .find({ showOnCv: true })
+        .find({})
         .sort({ featured: -1, createdAt: -1 })
         .toArray(),
       db
@@ -66,7 +71,7 @@ export async function getCvResolvedData(): Promise<CvResolvedData> {
     );
     const resolvedTechMap = await resolveProjectsTechnologyNames(db, records);
 
-    projects = await Promise.all(
+    allProjects = await Promise.all(
       records.map(async (record) => {
         const publicId = await ensureProjectPublicId(db, record);
         const p = serializeProject({
@@ -84,6 +89,7 @@ export async function getCvResolvedData(): Promise<CvResolvedData> {
           technologies: p.technologies,
           liveUrl: p.liveUrl,
           repoUrl: p.repoUrl,
+          showOnCv: p.showOnCv,
         };
       })
     );
@@ -102,9 +108,16 @@ export async function getCvResolvedData(): Promise<CvResolvedData> {
     console.error("getCvResolvedData error:", error);
   }
 
+  const selectedSet = new Set(config.selectedProjectIds);
+  const projects =
+    selectedSet.size > 0
+      ? allProjects.filter((p) => selectedSet.has(p.publicId))
+      : allProjects.filter((p) => p.showOnCv);
+
   return {
     config,
     accentColor: homeConfig.theme.accentColor,
+    heroImageUrl,
     websiteFallback:
       process.env.NODE_ENV === "production"
         ? "https://kylianhouedec.fr"
@@ -113,6 +126,7 @@ export async function getCvResolvedData(): Promise<CvResolvedData> {
     experiences,
     educations,
     projects,
+    allProjects,
     skills,
   };
 }

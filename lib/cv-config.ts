@@ -10,9 +10,25 @@ export interface CvLanguageItem {
   level: string;
 }
 
+export interface CvCustomSectionItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  period: string;
+  description: string;
+}
+
+export interface CvCustomSection {
+  id: string;
+  title: string;
+  items: CvCustomSectionItem[];
+}
+
 export interface CvConfig {
   isPublic: boolean;
   layout: "sidebar" | "classic";
+  headerStyle: "dark-grid" | "accent";
+  showHeroImage: boolean;
   fullName: string;
   headline: string;
   summary: string;
@@ -25,10 +41,12 @@ export interface CvConfig {
   autoIncludeExperience: boolean;
   autoIncludeEducation: boolean;
   autoIncludeSkills: boolean;
+  selectedProjectIds: string[];
   maxProjects: number;
   maxSkills: number;
   languages: CvLanguageItem[];
   interests: string[];
+  customSections: CvCustomSection[];
   // Signature / footer de mail
   signatureGreeting: string;
   signatureCtaLabel: string;
@@ -49,6 +67,7 @@ export interface CvProjectSummary {
   technologies: string[];
   liveUrl: string;
   repoUrl: string;
+  showOnCv: boolean;
 }
 
 export interface CvSkillSummary {
@@ -61,31 +80,75 @@ export interface CvSkillSummary {
 export interface CvResolvedData {
   config: CvConfig;
   accentColor: HomeAccentId;
+  heroImageUrl: string;
   websiteFallback: string;
   socials: { id: string; icon: string; label: string; url: string }[];
   experiences: HomeTimelineItem[];
   educations: HomeTimelineItem[];
   projects: CvProjectSummary[];
+  allProjects: CvProjectSummary[];
   skills: CvSkillSummary[];
 }
 
 export const CV_ACCENT_HEX: Record<
   HomeAccentId,
-  { primary: string; soft: string; text: string }
+  { primary: string; soft: string; text: string; gradEnd: string }
 > = {
-  indigo: { primary: "#4f46e5", soft: "#eef2ff", text: "#3730a3" },
-  emerald: { primary: "#059669", soft: "#ecfdf5", text: "#065f46" },
-  violet: { primary: "#7c3aed", soft: "#f5f3ff", text: "#5b21b6" },
-  sky: { primary: "#0284c7", soft: "#f0f9ff", text: "#075985" },
-  cyan: { primary: "#0891b2", soft: "#ecfeff", text: "#155e75" },
-  rose: { primary: "#e11d48", soft: "#fff1f2", text: "#9f1239" },
-  amber: { primary: "#d97706", soft: "#fffbeb", text: "#92400e" },
-  orange: { primary: "#ea580c", soft: "#fff7ed", text: "#9a3412" },
+  indigo: {
+    primary: "#6366f1",
+    soft: "#eef2ff",
+    text: "#3730a3",
+    gradEnd: "#38bdf8",
+  },
+  emerald: {
+    primary: "#10b981",
+    soft: "#ecfdf5",
+    text: "#065f46",
+    gradEnd: "#22d3ee",
+  },
+  violet: {
+    primary: "#8b5cf6",
+    soft: "#f5f3ff",
+    text: "#5b21b6",
+    gradEnd: "#f472b6",
+  },
+  sky: {
+    primary: "#0ea5e9",
+    soft: "#f0f9ff",
+    text: "#075985",
+    gradEnd: "#6366f1",
+  },
+  cyan: {
+    primary: "#06b6d4",
+    soft: "#ecfeff",
+    text: "#155e75",
+    gradEnd: "#818cf8",
+  },
+  rose: {
+    primary: "#f43f5e",
+    soft: "#fff1f2",
+    text: "#9f1239",
+    gradEnd: "#fb923c",
+  },
+  amber: {
+    primary: "#f59e0b",
+    soft: "#fffbeb",
+    text: "#92400e",
+    gradEnd: "#fb7185",
+  },
+  orange: {
+    primary: "#f97316",
+    soft: "#fff7ed",
+    text: "#9a3412",
+    gradEnd: "#facc15",
+  },
 };
 
 export const DEFAULT_CV_CONFIG: CvConfig = {
   isPublic: true,
   layout: "sidebar",
+  headerStyle: "dark-grid",
+  showHeroImage: true,
   fullName: "Kylian Houedec",
   headline: "Développeur Fullstack & Architecture Web",
   summary:
@@ -99,6 +162,7 @@ export const DEFAULT_CV_CONFIG: CvConfig = {
   autoIncludeExperience: true,
   autoIncludeEducation: true,
   autoIncludeSkills: true,
+  selectedProjectIds: [],
   maxProjects: 4,
   maxSkills: 16,
   languages: [
@@ -106,6 +170,7 @@ export const DEFAULT_CV_CONFIG: CvConfig = {
     { id: "lang-en", name: "Anglais", level: "Technique / B2" },
   ],
   interests: ["Open Source", "Architecture logicielle", "Cybersécurité"],
+  customSections: [],
   signatureGreeting: "Cordialement,",
   signatureCtaLabel: "Voir mon portfolio",
   signatureCtaUrl: "https://kylianhouedec.fr",
@@ -191,9 +256,56 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
         .slice(0, 12)
     : structuredClone(DEFAULT_CV_CONFIG.interests);
 
+  const selectedProjectIds: string[] = Array.isArray(doc.selectedProjectIds)
+    ? doc.selectedProjectIds
+        .map((id) => String(id ?? "").trim())
+        .filter(Boolean)
+        .slice(0, 12)
+    : [];
+
+  const customSections: CvCustomSection[] = Array.isArray(doc.customSections)
+    ? doc.customSections
+        .map((sec, sIdx) => {
+          if (!sec || typeof sec !== "object") return null;
+          const r = sec as Record<string, unknown>;
+          const title = String(r.title ?? "").trim().slice(0, 80);
+          const items: CvCustomSectionItem[] = Array.isArray(r.items)
+            ? r.items
+                .map((it, iIdx) => {
+                  const ir =
+                    it && typeof it === "object"
+                      ? (it as Record<string, unknown>)
+                      : {};
+                  return {
+                    id: String(ir.id ?? `csi-${sIdx}-${iIdx}`),
+                    title: String(ir.title ?? "").trim().slice(0, 120),
+                    subtitle: String(ir.subtitle ?? "").trim().slice(0, 120),
+                    period: String(ir.period ?? "").trim().slice(0, 60),
+                    description: String(ir.description ?? "")
+                      .trim()
+                      .slice(0, 500),
+                  };
+                })
+                .filter((it) => it.title || it.description)
+                .slice(0, 12)
+            : [];
+          if (!title && items.length === 0) return null;
+          return {
+            id: String(r.id ?? `cs-${sIdx}`),
+            title: title || "Section",
+            items,
+          };
+        })
+        .filter((s): s is CvCustomSection => s !== null)
+        .slice(0, 8)
+    : [];
+
   return {
     isPublic: typeof doc.isPublic === "boolean" ? doc.isPublic : true,
     layout: doc.layout === "classic" ? "classic" : "sidebar",
+    headerStyle: doc.headerStyle === "accent" ? "accent" : "dark-grid",
+    showHeroImage:
+      typeof doc.showHeroImage === "boolean" ? doc.showHeroImage : true,
     fullName:
       String(doc.fullName ?? DEFAULT_CV_CONFIG.fullName)
         .trim()
@@ -223,10 +335,12 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
         : true,
     autoIncludeSkills:
       typeof doc.autoIncludeSkills === "boolean" ? doc.autoIncludeSkills : true,
+    selectedProjectIds,
     maxProjects: Math.min(8, Math.max(1, Number(doc.maxProjects) || 4)),
     maxSkills: Math.min(30, Math.max(4, Number(doc.maxSkills) || 16)),
     languages,
     interests,
+    customSections,
     signatureGreeting: String(
       doc.signatureGreeting ?? DEFAULT_CV_CONFIG.signatureGreeting
     )
