@@ -19,28 +19,34 @@ function getBaseSiteUrl(data: CvResolvedData): string {
 
 /**
  * Génère le HTML inline (compatible Gmail, Outlook, Thunderbird, Proton Mail)
- * de la signature / footer de mail accordée au thème du portfolio.
+ * de la signature / footer de mail reprenant le style de l'en-tête du CV
+ * (fond sombre quadrillé, prénom/nom en dégradé, badge et photo/logo).
  */
 export function generateSignatureHtml(data: CvResolvedData): string {
-  const { config, accentColor, socials } = data;
+  const { config, accentColor, heroImageUrl, socials } = data;
   const palette = CV_ACCENT_HEX[accentColor];
   const baseUrl = getBaseSiteUrl(data);
-  const logoSrc = `${baseUrl}/assets/image/logo/logo_dark.png`;
+  const avatarSrc =
+    config.showHeroImage && heroImageUrl
+      ? heroImageUrl.startsWith("http")
+        ? heroImageUrl
+        : `${baseUrl}${heroImageUrl}`
+      : `${baseUrl}/assets/image/logo/logo_dark.png`;
   const contactParts: string[] = [];
 
   if (config.email) {
     contactParts.push(
-      `<a href="mailto:${escapeHtml(config.email)}" style="color:#18181b;text-decoration:none;">${escapeHtml(config.email)}</a>`
+      `<a href="mailto:${escapeHtml(config.email)}" style="color:#e4e4e7;text-decoration:none;">${escapeHtml(config.email)}</a>`
     );
   }
   if (config.phone) {
     contactParts.push(
-      `<span style="color:#3f3f46;">${escapeHtml(config.phone)}</span>`
+      `<span style="color:#d4d4d8;">${escapeHtml(config.phone)}</span>`
     );
   }
   if (config.location) {
     contactParts.push(
-      `<span style="color:#71717a;">${escapeHtml(config.location)}</span>`
+      `<span style="color:#a1a1aa;">${escapeHtml(config.location)}</span>`
     );
   }
 
@@ -49,41 +55,47 @@ export function generateSignatureHtml(data: CvResolvedData): string {
         .slice(0, 5)
         .map(
           (s) =>
-            `<a href="${escapeHtml(s.url)}" style="color:${palette.primary};text-decoration:none;font-weight:600;margin-right:12px;">${escapeHtml(s.label)}</a>`
+            `<a href="${escapeHtml(s.url)}" style="color:${palette.gradEnd};text-decoration:none;font-weight:600;margin-right:12px;">${escapeHtml(s.label)}</a>`
         )
         .join("")
     : "";
 
   const availabilityHtml =
     config.signatureShowAvailability && config.availability
-      ? `<div style="margin-top:6px;"><span style="display:inline-block;background:${palette.soft};color:${palette.text};border:1px solid ${palette.primary}33;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600;">${escapeHtml(config.availability)}</span></div>`
+      ? `<div style="margin-top:6px;"><span style="display:inline-block;background:${palette.primary}29;color:#ffffff;border:1px solid ${palette.primary}80;border-radius:999px;padding:2px 10px;font-size:10px;font-weight:600;">${escapeHtml(config.availability)}</span></div>`
       : "";
 
   const ctaHtml =
     config.signatureCtaLabel && config.signatureCtaUrl
-      ? `<a href="${escapeHtml(config.signatureCtaUrl)}" style="display:inline-block;margin-top:8px;background:${palette.primary};color:#ffffff;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;">${escapeHtml(config.signatureCtaLabel)} →</a>`
+      ? `<a href="${escapeHtml(config.signatureCtaUrl)}" style="display:inline-block;margin-top:10px;background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});color:#ffffff;text-decoration:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;">${escapeHtml(config.signatureCtaLabel)} →</a>`
       : "";
 
   const logoCell = config.signatureShowLogo
-    ? `<td style="vertical-align:top;padding-right:14px;">
-        <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(config.fullName)}" width="56" height="56" style="display:block;border-radius:12px;border:1px solid #e4e4e7;background:#ffffff;padding:6px;object-fit:contain;" />
+    ? `<td style="vertical-align:middle;padding-right:16px;">
+        <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(config.fullName)}" width="64" height="64" style="display:block;border-radius:14px;border:2px solid ${palette.primary}99;background:#18181b;object-fit:cover;" />
       </td>`
     : "";
 
   const greetingHtml = config.signatureGreeting
-    ? `<div style="font-size:13px;color:#52525b;margin-bottom:10px;">${escapeHtml(config.signatureGreeting)}</div>`
+    ? `<div style="font-size:13px;color:#52525b;margin-bottom:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">${escapeHtml(config.signatureGreeting)}</div>`
     : "";
 
-  return `${greetingHtml}<table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;border-collapse:collapse;border-left:4px solid ${palette.primary};padding-left:14px;">
+  return `${greetingHtml}<table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;border-collapse:collapse;background-color:#09090b;background-image:linear-gradient(to right,rgba(255,255,255,0.08) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,0.08) 1px,transparent 1px);background-size:24px 24px;border-radius:16px;border:1px solid #27272a;overflow:hidden;">
   <tr>
-    ${logoCell}
-    <td style="vertical-align:top;padding-left:${config.signatureShowLogo ? "0" : "12px"};">
-      <div style="font-size:16px;font-weight:700;color:#09090b;line-height:1.25;">${escapeHtml(config.fullName)}</div>
-      <div style="font-size:12px;font-weight:600;color:${palette.primary};margin-top:2px;">${escapeHtml(config.headline)}</div>
-      ${availabilityHtml}
-      ${contactParts.length > 0 ? `<div style="font-size:11px;color:#52525b;margin-top:8px;line-height:1.5;">${contactParts.join(" &nbsp;•&nbsp; ")}</div>` : ""}
-      ${socialLinks ? `<div style="font-size:11px;margin-top:6px;">${socialLinks}</div>` : ""}
-      ${ctaHtml}
+    <td style="padding:18px 22px;">
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        <tr>
+          ${logoCell}
+          <td style="vertical-align:middle;">
+            <div style="font-size:18px;font-weight:800;line-height:1.2;background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:${palette.primary};">${escapeHtml(config.fullName)}</div>
+            <div style="font-size:12px;font-weight:500;color:#f4f4f5;margin-top:2px;">${escapeHtml(config.headline)}</div>
+            ${availabilityHtml}
+            ${contactParts.length > 0 ? `<div style="font-size:11px;color:#a1a1aa;margin-top:8px;line-height:1.5;">${contactParts.join(" &nbsp;•&nbsp; ")}</div>` : ""}
+            ${socialLinks ? `<div style="font-size:11px;margin-top:6px;">${socialLinks}</div>` : ""}
+            ${ctaHtml}
+          </td>
+        </tr>
+      </table>
     </td>
   </tr>
 </table>`;
@@ -656,14 +668,15 @@ export async function downloadCvPng(data: CvResolvedData) {
 }
 
 /**
- * Exporte la signature / footer de mail en PNG haute résolution (2x).
+ * Exporte la signature / footer de mail en PNG haute résolution (2x)
+ * reprenant le style quadrillé sombre de l'en-tête du CV.
  */
-export function downloadSignaturePng(data: CvResolvedData) {
-  const { config, accentColor, socials } = data;
+export async function downloadSignaturePng(data: CvResolvedData) {
+  const { config, accentColor, heroImageUrl, socials } = data;
   const palette = CV_ACCENT_HEX[accentColor];
 
-  const width = 620;
-  const height = 176;
+  const width = 660;
+  const height = 186;
   const scale = 2;
 
   const canvas = document.createElement("canvas");
@@ -673,59 +686,99 @@ export function downloadSignaturePng(data: CvResolvedData) {
   if (!ctx) return;
 
   ctx.scale(scale, scale);
-  ctx.fillStyle = "#ffffff";
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(0, 0, width, height, 18);
+  ctx.clip();
+
+  // Fond sombre + quadrillage fin
+  ctx.fillStyle = "#09090b";
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = "#e4e4e7";
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
   ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.roundRect(1, 1, width - 2, height - 2, 16);
-  ctx.stroke();
-
-  // Barre d'accent verticale
-  ctx.fillStyle = palette.primary;
-  ctx.beginPath();
-  ctx.roundRect(16, 20, 5, height - 40, 3);
-  ctx.fill();
-
-  let x = 38;
-  if (config.signatureGreeting) {
-    ctx.fillStyle = "#71717a";
-    ctx.font = "400 12px Arial, sans-serif";
-    ctx.fillText(config.signatureGreeting, x, 34);
+  for (let gx = 0; gx < width; gx += 26) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, height);
+    ctx.stroke();
+  }
+  for (let gy = 0; gy < height; gy += 26) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(width, gy);
+    ctx.stroke();
   }
 
-  ctx.fillStyle = "#09090b";
-  ctx.font = "800 22px Arial, sans-serif";
-  ctx.fillText(config.fullName, x, 62);
+  let x = 28;
+  if (config.signatureShowLogo && config.showHeroImage && heroImageUrl) {
+    const heroImg = await loadImageElement(heroImageUrl);
+    if (heroImg) {
+      const size = 84;
+      const iy = (height - size) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, iy, size, size, 16);
+      ctx.clip();
+      const ratio = Math.max(size / heroImg.width, size / heroImg.height);
+      const dw = heroImg.width * ratio;
+      const dh = heroImg.height * ratio;
+      ctx.drawImage(heroImg, x + (size - dw) / 2, iy + (size - dh) / 2, dw, dh);
+      ctx.restore();
+      ctx.strokeStyle = palette.primary;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, iy, size, size, 16);
+      ctx.stroke();
+      x += size + 22;
+    }
+  }
 
-  ctx.fillStyle = palette.primary;
-  ctx.font = "600 13px Arial, sans-serif";
-  ctx.fillText(config.headline, x, 82);
+  if (config.signatureGreeting) {
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.font = "400 11.5px Arial, sans-serif";
+    ctx.fillText(config.signatureGreeting, x, 36);
+  }
 
-  let nextY = 104;
+  ctx.font = "800 24px Arial, sans-serif";
+  const nw = ctx.measureText(config.fullName).width || 220;
+  const grad = ctx.createLinearGradient(x, 0, x + nw, 0);
+  grad.addColorStop(0, palette.primary);
+  grad.addColorStop(1, palette.gradEnd);
+  ctx.fillStyle = grad;
+  ctx.fillText(config.fullName, x, 66);
+
+  ctx.fillStyle = "#f4f4f5";
+  ctx.font = "500 13px Arial, sans-serif";
+  ctx.fillText(config.headline, x, 88);
+
+  let nextY = 112;
   if (config.signatureShowAvailability && config.availability) {
-    ctx.font = "600 11px Arial, sans-serif";
+    ctx.font = "600 10.5px Arial, sans-serif";
     const bw = ctx.measureText(config.availability).width + 18;
-    ctx.fillStyle = palette.soft;
+    ctx.fillStyle = `${palette.primary}33`;
     ctx.beginPath();
     ctx.roundRect(x, nextY - 12, bw, 20, 10);
     ctx.fill();
-    ctx.fillStyle = palette.text;
+    ctx.strokeStyle = `${palette.primary}88`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
     ctx.fillText(config.availability, x + 9, nextY + 2);
     nextY += 22;
   }
 
   const contacts = [config.email, config.phone, config.location].filter(Boolean);
   if (contacts.length > 0) {
-    ctx.fillStyle = "#3f3f46";
-    ctx.font = "400 11.5px Arial, sans-serif";
+    ctx.fillStyle = "#a1a1aa";
+    ctx.font = "400 11px Arial, sans-serif";
     ctx.fillText(contacts.join("  •  "), x, nextY + 4);
     nextY += 18;
   }
 
   if (config.signatureShowSocials && socials.length > 0) {
-    ctx.fillStyle = palette.primary;
+    ctx.fillStyle = palette.gradEnd;
     ctx.font = "600 11px Arial, sans-serif";
     ctx.fillText(
       socials
@@ -738,9 +791,17 @@ export function downloadSignaturePng(data: CvResolvedData) {
   }
 
   if (config.signatureCtaLabel) {
-    ctx.font = "600 11px Arial, sans-serif";
+    ctx.font = "700 11px Arial, sans-serif";
     const cw = ctx.measureText(`${config.signatureCtaLabel} →`).width + 24;
-    ctx.fillStyle = palette.primary;
+    const btnGrad = ctx.createLinearGradient(
+      width - 24 - cw,
+      0,
+      width - 24,
+      0
+    );
+    btnGrad.addColorStop(0, palette.primary);
+    btnGrad.addColorStop(1, palette.gradEnd);
+    ctx.fillStyle = btnGrad;
     ctx.beginPath();
     ctx.roundRect(width - 24 - cw, height - 48, cw, 28, 8);
     ctx.fill();
@@ -748,7 +809,146 @@ export function downloadSignaturePng(data: CvResolvedData) {
     ctx.fillText(`${config.signatureCtaLabel} →`, width - 12 - cw, height - 30);
   }
 
-  x = 0;
-  void x;
+  ctx.restore();
   triggerCanvasDownload(canvas, "signature-mail.png");
+}
+
+/**
+ * Exporte une bannière LinkedIn (ratio officiel 4:1 — 1584×396px, rendu 2x)
+ * reprenant le style quadrillé sombre, le nom en dégradé et la stack technique.
+ * La zone bas-gauche reste dégagée pour la photo de profil LinkedIn.
+ */
+export async function downloadLinkedinBannerPng(
+  data: CvResolvedData,
+  options: { showTech?: boolean; showAvailability?: boolean; showSite?: boolean } = {}
+) {
+  const { config, accentColor, skills } = data;
+  const palette = CV_ACCENT_HEX[accentColor];
+  const showTech = options.showTech ?? true;
+  const showAvailability = options.showAvailability ?? true;
+  const showSite = options.showSite ?? true;
+
+  const width = 1584;
+  const height = 396;
+  const scale = 2;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.scale(scale, scale);
+
+  // Fond sombre + quadrillage
+  ctx.fillStyle = "#09090b";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.075)";
+  ctx.lineWidth = 1.5;
+  for (let gx = 0; gx < width; gx += 44) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, height);
+    ctx.stroke();
+  }
+  for (let gy = 0; gy < height; gy += 44) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(width, gy);
+    ctx.stroke();
+  }
+
+  // Halos lumineux accentués
+  const halo1 = ctx.createRadialGradient(
+    width * 0.82,
+    height * 0.25,
+    20,
+    width * 0.82,
+    height * 0.25,
+    380
+  );
+  halo1.addColorStop(0, `${palette.primary}55`);
+  halo1.addColorStop(1, "transparent");
+  ctx.fillStyle = halo1;
+  ctx.fillRect(0, 0, width, height);
+
+  const halo2 = ctx.createRadialGradient(
+    width * 0.45,
+    height * 0.9,
+    20,
+    width * 0.45,
+    height * 0.9,
+    340
+  );
+  halo2.addColorStop(0, `${palette.gradEnd}38`);
+  halo2.addColorStop(1, "transparent");
+  ctx.fillStyle = halo2;
+  ctx.fillRect(0, 0, width, height);
+
+  // Contenu décalé à droite (zone de sécurité photo de profil LinkedIn à gauche)
+  const contentX = 360;
+  let y = 128;
+
+  if (showAvailability && config.availability) {
+    ctx.font = "600 18px Arial, sans-serif";
+    const bw = ctx.measureText(config.availability).width + 36;
+    ctx.fillStyle = `${palette.primary}30`;
+    ctx.beginPath();
+    ctx.roundRect(contentX, y - 24, bw, 38, 19);
+    ctx.fill();
+    ctx.strokeStyle = `${palette.primary}99`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(config.availability, contentX + 18, y);
+    y += 66;
+  }
+
+  // Nom en dégradé
+  ctx.font = "800 58px Arial, sans-serif";
+  const nw = ctx.measureText(config.fullName).width || 400;
+  const grad = ctx.createLinearGradient(contentX, 0, contentX + nw, 0);
+  grad.addColorStop(0, palette.primary);
+  grad.addColorStop(1, palette.gradEnd);
+  ctx.fillStyle = grad;
+  ctx.fillText(config.fullName, contentX, y);
+  y += 46;
+
+  // Sous-titre
+  ctx.fillStyle = "#f4f4f5";
+  ctx.font = "500 26px Arial, sans-serif";
+  ctx.fillText(config.headline, contentX, y);
+  y += 48;
+
+  // Stack technique en badges
+  if (showTech && skills.length > 0) {
+    let chipX = contentX;
+    ctx.font = "600 16px Arial, sans-serif";
+    for (const skill of skills.slice(0, 7)) {
+      const tw = ctx.measureText(skill.name).width + 28;
+      if (chipX + tw > width - 80) break;
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath();
+      ctx.roundRect(chipX, y - 22, tw, 34, 10);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#e4e4e7";
+      ctx.fillText(skill.name, chipX + 14, y);
+      chipX += tw + 12;
+    }
+  }
+
+  // Site web discret en bas à droite
+  if (showSite && config.website) {
+    const cleanUrl = config.website.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    ctx.font = "600 19px Arial, sans-serif";
+    const uw = ctx.measureText(cleanUrl).width;
+    ctx.fillStyle = palette.gradEnd;
+    ctx.fillText(cleanUrl, width - 64 - uw, height - 42);
+  }
+
+  triggerCanvasDownload(canvas, "banniere-linkedin.png");
 }

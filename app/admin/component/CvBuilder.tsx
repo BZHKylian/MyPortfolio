@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import CvDocument from "@/app/components/Cv/CvDocument";
-import { CvConfig, CvResolvedData } from "@/lib/cv-config";
+import { CV_ACCENT_HEX, CvConfig, CvResolvedData } from "@/lib/cv-config";
 import {
   downloadCvPng,
+  downloadLinkedinBannerPng,
   downloadSignaturePng,
   generateCvHtml,
   generateSignatureHtml,
@@ -37,7 +38,12 @@ export default function CvBuilder({
         .map((p) => p.publicId),
     };
   });
-  const [activeTab, setActiveTab] = useState<"cv" | "signature">("cv");
+  const [activeTab, setActiveTab] = useState<"cv" | "signature" | "linkedin">(
+    "cv"
+  );
+  const [bannerShowTech, setBannerShowTech] = useState(true);
+  const [bannerShowAvailability, setBannerShowAvailability] = useState(true);
+  const [bannerShowSite, setBannerShowSite] = useState(true);
   const [saving, setSaving] = useState(false);
   const [exportingPng, setExportingPng] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -164,11 +170,12 @@ export default function CvBuilder({
       {/* Barre d'actions */}
       <div className="flex flex-col gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between print:hidden">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950/80 p-1">
+          <div className="inline-flex flex-wrap rounded-xl border border-zinc-800 bg-zinc-950/80 p-1">
             {(
               [
-                { id: "cv", label: "📄 Générateur de CV" },
-                { id: "signature", label: "✉️ Signature / Footer Mail" },
+                { id: "cv", label: "📄 CV" },
+                { id: "signature", label: "✉️ Signature Mail" },
+                { id: "linkedin", label: "💼 Bannière LinkedIn" },
               ] as const
             ).map((tab) => (
               <button
@@ -220,14 +227,22 @@ export default function CvBuilder({
                 {copiedKey === "cv-html" ? "HTML copié ✓" : "Copier HTML"}
               </button>
             </>
-          ) : (
+          ) : activeTab === "signature" ? (
             <>
               <button
                 type="button"
-                onClick={() => downloadSignaturePng(liveData)}
-                className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                onClick={async () => {
+                  setExportingPng(true);
+                  try {
+                    await downloadSignaturePng(liveData);
+                  } finally {
+                    setExportingPng(false);
+                  }
+                }}
+                disabled={exportingPng}
+                className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:opacity-50"
               >
-                Télécharger PNG
+                {exportingPng ? "Export PNG..." : "Télécharger PNG"}
               </button>
               <button
                 type="button"
@@ -246,6 +261,26 @@ export default function CvBuilder({
                 {copiedKey === "sig-html" ? "Code copié ✓" : "Copier code HTML"}
               </button>
             </>
+          ) : (
+            <button
+              type="button"
+              onClick={async () => {
+                setExportingPng(true);
+                try {
+                  await downloadLinkedinBannerPng(liveData, {
+                    showTech: bannerShowTech,
+                    showAvailability: bannerShowAvailability,
+                    showSite: bannerShowSite,
+                  });
+                } finally {
+                  setExportingPng(false);
+                }
+              }}
+              disabled={exportingPng}
+              className="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-500/25 disabled:opacity-50 dark:text-indigo-200"
+            >
+              {exportingPng ? "Export PNG..." : "Télécharger PNG (1584×396)"}
+            </button>
           )}
 
           <button
@@ -861,6 +896,48 @@ export default function CvBuilder({
                 bulletPrefix="dot"
               />
             </section>
+          ) : activeTab === "linkedin" ? (
+            <section className="space-y-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                Options bannière LinkedIn (1584 × 396 px)
+              </p>
+              <p className="text-[11px] leading-relaxed text-zinc-400">
+                Reprend le quadrillage sombre et le dégradé de ton portfolio. La
+                zone en bas à gauche reste volontairement dégagée pour ne pas
+                être masquée par ta photo de profil LinkedIn.
+              </p>
+              <div className="space-y-2 pt-1">
+                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-[11px] text-zinc-200">
+                  <span>Afficher le badge disponibilité</span>
+                  <input
+                    type="checkbox"
+                    checked={bannerShowAvailability}
+                    onChange={(e) =>
+                      setBannerShowAvailability(e.target.checked)
+                    }
+                    className="h-3.5 w-3.5 accent-indigo-600"
+                  />
+                </label>
+                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-[11px] text-zinc-200">
+                  <span>Afficher la stack technique</span>
+                  <input
+                    type="checkbox"
+                    checked={bannerShowTech}
+                    onChange={(e) => setBannerShowTech(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-indigo-600"
+                  />
+                </label>
+                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-[11px] text-zinc-200">
+                  <span>Afficher l&apos;adresse du site</span>
+                  <input
+                    type="checkbox"
+                    checked={bannerShowSite}
+                    onChange={(e) => setBannerShowSite(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-indigo-600"
+                  />
+                </label>
+              </div>
+            </section>
           ) : (
             <section className="space-y-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -943,6 +1020,88 @@ export default function CvBuilder({
           {activeTab === "cv" ? (
             <div className="max-h-[82vh] overflow-y-auto rounded-2xl border border-zinc-800/80 bg-neutral-200/60 p-4 sm:p-6 dark:bg-neutral-950/80 print:max-h-none print:overflow-visible print:border-0 print:bg-white print:p-0">
               <CvDocument data={liveData} />
+            </div>
+          ) : activeTab === "linkedin" ? (
+            <div className="space-y-3">
+              <div className="overflow-hidden rounded-2xl border border-zinc-800 shadow-2xl">
+                <div className="relative aspect-[4/1] w-full overflow-hidden bg-[#09090b] p-6 sm:p-8">
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-35"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)",
+                      backgroundSize: "26px 26px",
+                    }}
+                  />
+                  <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-40 blur-3xl"
+                    style={{
+                      backgroundColor: CV_ACCENT_HEX[initialData.accentColor].primary,
+                    }}
+                  />
+                  {/* Repère visuel de la photo de profil LinkedIn (non exporté dans le PNG) */}
+                  <div className="pointer-events-none absolute -bottom-6 left-8 flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-white/25 bg-white/5 text-[9px] font-medium text-white/40">
+                    Photo
+                  </div>
+
+                  <div className="relative z-10 flex h-full flex-col justify-center pl-[22%]">
+                    {bannerShowAvailability && config.availability && (
+                      <span
+                        className="mb-2 inline-flex w-fit rounded-full border px-2.5 py-0.5 text-[10px] font-semibold text-white"
+                        style={{
+                          borderColor: `${CV_ACCENT_HEX[initialData.accentColor].primary}88`,
+                          backgroundColor: `${CV_ACCENT_HEX[initialData.accentColor].primary}30`,
+                        }}
+                      >
+                        {config.availability}
+                      </span>
+                    )}
+                    <p
+                      className="text-xl font-extrabold tracking-tight sm:text-3xl"
+                      style={{
+                        backgroundImage: `linear-gradient(90deg, ${CV_ACCENT_HEX[initialData.accentColor].primary}, ${CV_ACCENT_HEX[initialData.accentColor].gradEnd})`,
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                      }}
+                    >
+                      {config.fullName}
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium text-white/90 sm:text-sm">
+                      {config.headline}
+                    </p>
+                    {bannerShowTech && initialData.skills.length > 0 && (
+                      <div className="mt-2.5 hidden flex-wrap gap-1.5 sm:flex">
+                        {initialData.skills.slice(0, 6).map((skill) => (
+                          <span
+                            key={skill._id}
+                            className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-zinc-200"
+                          >
+                            {skill.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {bannerShowSite && config.website && (
+                    <span
+                      className="absolute bottom-3 right-5 z-10 text-[11px] font-semibold"
+                      style={{
+                        color: CV_ACCENT_HEX[initialData.accentColor].gradEnd,
+                      }}
+                    >
+                      {config.website
+                        .replace(/^https?:\/\//, "")
+                        .replace(/\/+$/, "")}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <p className="text-[11px] text-zinc-500">
+                Le cercle en pointillés indique l&apos;emplacement de ta photo
+                de profil LinkedIn — il n&apos;apparaît pas dans le PNG
+                téléchargé.
+              </p>
             </div>
           ) : (
             <div className="space-y-4">

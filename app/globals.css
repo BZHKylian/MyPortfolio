@@ -46,14 +46,16 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 0;
+    margin: 0mm !important;
   }
 
   html,
   body {
-    width: 210mm;
+    width: 210mm !important;
+    height: 297mm !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: hidden !important;
     background: #ffffff !important;
     color: #09090b !important;
     -webkit-print-color-adjust: exact !important;
@@ -68,10 +70,14 @@
   }
 
   #cv-printable-document {
+    position: fixed !important;
+    inset: 0 !important;
     width: 210mm !important;
+    height: 297mm !important;
     min-height: 297mm !important;
     max-width: none !important;
     margin: 0 !important;
+    padding: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;

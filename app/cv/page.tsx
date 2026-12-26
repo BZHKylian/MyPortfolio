@@ -48,7 +48,7 @@ async function PublicCvContent() {
 
   return (
     <PublicSiteChrome theme={homeConfig.theme}>
-      <div className="space-y-6">
+      <div className="space-y-4 print:space-y-0">
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             href="/"
