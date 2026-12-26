@@ -660,6 +660,8 @@ export default function ProjectModal({
                         <img
                           src={activeCoverPreview}
                           alt="Aperçu"
+                          loading="lazy"
+                          decoding="async"
                           className="h-14 w-24 shrink-0 rounded-lg border border-zinc-800 bg-zinc-900 object-cover"
                         />
                         <div className="min-w-0 text-xs">

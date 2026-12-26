@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { PROJECT_BLOCK_REGISTRY } from "@/lib/project-blocks";
 import {
   PROJECT_CATEGORIES,
@@ -8,7 +9,11 @@ import {
   ProjectState,
   getBlockSearchText,
 } from "@/lib/projects";
-import ProjectModal from "./projects/ProjectModal";
+
+// Chargement paresseux de la modale d'édition (lourde : 4 onglets + 12 blocs)
+const ProjectModal = dynamic(() => import("./projects/ProjectModal"), {
+  ssr: false,
+});
 
 const STATE_BADGE_CLASSES: Record<ProjectState, string> = {
   Terminé:
@@ -305,6 +310,8 @@ export default function ProjectsManager({
                     <img
                       src={project.imageUrl}
                       alt={project.title}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (

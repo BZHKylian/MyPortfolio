@@ -492,6 +492,8 @@ export default function HomeRenderer({
                       <img
                         src={heroImg}
                         alt={section.highlightedWord || section.title}
+                        decoding="async"
+                        fetchPriority="high"
                         className={`h-44 w-44 object-cover @md:h-56 @md:w-56 @4xl:h-64 @4xl:w-64 ${
                           section.imageShape === "circle"
                             ? "rounded-full"
@@ -569,6 +571,8 @@ export default function HomeRenderer({
                     <img
                       src={aboutImg}
                       alt={section.title || "À propos"}
+                      loading="lazy"
+                      decoding="async"
                       className={`aspect-[4/3] w-full object-cover ${radii.img}`}
                     />
                   </div>
@@ -734,6 +738,8 @@ export default function HomeRenderer({
                             <img
                               src={project.imageUrl}
                               alt={project.title}
+                              loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                             />
                           ) : (
@@ -842,6 +848,8 @@ export default function HomeRenderer({
                       <img
                         src={skill.imageUrl}
                         alt={skill.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-4 w-4 object-contain"
                       />
                     )}
@@ -872,6 +880,8 @@ export default function HomeRenderer({
                         <img
                           src={skill.imageUrl}
                           alt={skill.name}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-contain"
                         />
                       ) : (
@@ -908,6 +918,8 @@ export default function HomeRenderer({
                       <img
                         src={skill.imageUrl}
                         alt={skill.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-contain"
                       />
                     ) : (

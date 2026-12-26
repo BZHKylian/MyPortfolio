@@ -243,6 +243,8 @@ function PreviewBlock({
           <img
             src={imageOverride || block.imageUrl}
             alt={block.alt || block.title}
+            loading="lazy"
+            decoding="async"
             className="max-h-80 w-full rounded-xl border border-zinc-800 object-contain"
           />
           {block.caption && (
@@ -367,6 +369,8 @@ export default function ProjectPreview({
           <img
             src={coverPreviewUrl}
             alt={title || "Couverture"}
+            loading="lazy"
+            decoding="async"
             className="max-h-64 w-full border-b border-zinc-800 object-cover"
           />
         )}

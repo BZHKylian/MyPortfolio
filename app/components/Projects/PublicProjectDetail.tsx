@@ -248,6 +248,8 @@ function BlockView({
           <img
             src={block.imageUrl}
             alt={block.alt || block.title}
+            loading="lazy"
+            decoding="async"
             className="max-h-[28rem] w-full rounded-xl border border-neutral-200 object-contain dark:border-neutral-800"
           />
           {block.caption && (
@@ -385,6 +387,8 @@ export default function PublicProjectDetail({
             <img
               src={project.imageUrl}
               alt={project.title}
+              decoding="async"
+              fetchPriority="high"
               className="max-h-[26rem] w-full border-b border-neutral-200 object-cover dark:border-neutral-800"
             />
           )}

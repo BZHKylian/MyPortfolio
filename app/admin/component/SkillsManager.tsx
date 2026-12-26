@@ -525,6 +525,8 @@ export default function SkillsManager({
                       <img
                         src={skill.imageUrl}
                         alt={skill.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-contain"
                       />
                     ) : (
@@ -711,6 +713,7 @@ export default function SkillsManager({
                   <img
                     src={activePreview}
                     alt="Aperçu"
+                    decoding="async"
                     className="h-12 w-12 rounded-xl border border-zinc-800 bg-zinc-900 p-1.5 object-contain"
                   />
                   <div className="min-w-0 text-xs">

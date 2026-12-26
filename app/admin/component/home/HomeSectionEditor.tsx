@@ -365,6 +365,8 @@ export default function HomeSectionEditor({
                   <img
                     src={imagePreviewUrl || section.imageUrl}
                     alt="Aperçu hero"
+                    loading="lazy"
+                    decoding="async"
                     className="h-14 w-14 rounded-xl border border-zinc-800 object-cover"
                   />
                   <button
@@ -440,6 +442,8 @@ export default function HomeSectionEditor({
                   <img
                     src={imagePreviewUrl || section.imageUrl}
                     alt="Aperçu à propos"
+                    loading="lazy"
+                    decoding="async"
                     className="h-14 w-20 rounded-xl border border-zinc-800 object-cover"
                   />
                   <button

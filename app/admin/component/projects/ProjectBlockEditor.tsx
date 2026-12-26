@@ -376,6 +376,8 @@ function BlockFields({
               <img
                 src={blockPreviewUrl || block.imageUrl}
                 alt={block.alt || block.title || "Aperçu"}
+                loading="lazy"
+                decoding="async"
                 className="h-20 w-36 rounded-lg border border-zinc-800 bg-zinc-900 object-cover"
               />
               <button

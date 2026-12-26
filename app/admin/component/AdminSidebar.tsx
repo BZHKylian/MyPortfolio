@@ -107,6 +107,8 @@ export default function AdminSidebar({
               src={userImage}
               alt={userName || "Avatar Discord"}
               referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
               className="h-8 w-8 shrink-0 rounded-full border border-indigo-500/30 object-cover"
             />
           ) : (
