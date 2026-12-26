@@ -8,6 +8,8 @@
   --site-grid-line: rgba(24, 24, 27, 0.065);
   --site-dot-color: rgba(24, 24, 27, 0.11);
   --site-pattern-rgb: 24, 24, 27;
+  --site-accent-start: #6366f1;
+  --site-accent-end: #38bdf8;
   --scrollbar-track: #f4f4f5;
   --scrollbar-thumb: #d4d4d8;
   --scrollbar-thumb-hover: #6366f1;
@@ -104,10 +106,24 @@ body {
   transition: background-color 200ms ease, color 200ms ease;
 }
 
-/* Barre de défilement accordée au thème clair/sombre du site */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) transparent;
+/* Palette d'accent synchronisée avec le thème choisi dans /admin/home */
+:root[data-accent="indigo"] { --site-accent-start: #6366f1; --site-accent-end: #38bdf8; }
+:root[data-accent="emerald"] { --site-accent-start: #10b981; --site-accent-end: #22d3ee; }
+:root[data-accent="violet"] { --site-accent-start: #8b5cf6; --site-accent-end: #f472b6; }
+:root[data-accent="sky"] { --site-accent-start: #0ea5e9; --site-accent-end: #6366f1; }
+:root[data-accent="cyan"] { --site-accent-start: #06b6d4; --site-accent-end: #818cf8; }
+:root[data-accent="rose"] { --site-accent-start: #f43f5e; --site-accent-end: #fb923c; }
+:root[data-accent="amber"] { --site-accent-start: #f59e0b; --site-accent-end: #fb7185; }
+:root[data-accent="orange"] { --site-accent-start: #f97316; --site-accent-end: #facc15; }
+
+/* Barre de défilement accordée au style et aux couleurs du site.
+   On garde scrollbar-width/color uniquement pour Firefox afin que Chrome/Edge
+   et Safari appliquent bien le dégradé ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--site-accent-start) var(--scrollbar-track);
+  }
 }
 
 ::-webkit-scrollbar {
@@ -120,18 +136,23 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb);
+  background-image: linear-gradient(
+    180deg,
+    var(--site-accent-start),
+    var(--site-accent-end)
+  );
   border-radius: 9999px;
   border: 2px solid var(--scrollbar-track);
-  transition: background-color 180ms ease;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scrollbar-thumb-hover);
+  border-width: 1px;
+  filter: brightness(1.1);
 }
 
 ::-webkit-scrollbar-corner {
-  background: transparent;
+  background: var(--scrollbar-track);
 }
 
 @media print {

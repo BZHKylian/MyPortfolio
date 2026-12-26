@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
@@ -116,6 +116,10 @@ export default function HomeRenderer({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const accent = getHomeAccent(config.theme.accentColor);
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = config.theme.accentColor;
+  }, [config.theme.accentColor]);
   const radii = getRadiusClasses(config.theme.radius);
   const cardCls = getCardClasses(config.theme.cardStyle);
   const hoverCls =

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
@@ -21,6 +21,10 @@ export function PublicSiteChrome({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const accent = getHomeAccent(theme.accentColor);
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = theme.accentColor;
+  }, [theme.accentColor]);
   const widthClass =
     theme.containerWidth === "normal"
       ? "max-w-4xl"
@@ -276,6 +280,10 @@ export default function PublicProjectsCatalog({
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
 
   const accent = getHomeAccent(theme.accentColor);
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = theme.accentColor;
+  }, [theme.accentColor]);
   const cardRadius =
     theme.radius === "sharp"
       ? "rounded-lg"
