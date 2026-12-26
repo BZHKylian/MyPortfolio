@@ -1,6 +1,7 @@
 import {
   CV_ACCENT_HEX,
   CvResolvedData,
+  resolveCvPhotoUrl,
 } from "./cv-config";
 
 function escapeHtml(input: string): string {
@@ -20,18 +21,18 @@ function getBaseSiteUrl(data: CvResolvedData): string {
 /**
  * Génère le HTML inline (compatible Gmail, Outlook, Thunderbird, Proton Mail)
  * de la signature / footer de mail reprenant le style de l'en-tête du CV
- * (fond sombre quadrillé, prénom/nom en dégradé, badge et photo/logo).
+ * (fond sombre quadrillé, prénom/nom en dégradé, badge et photo du CV).
  */
 export function generateSignatureHtml(data: CvResolvedData): string {
   const { config, accentColor, heroImageUrl, socials } = data;
   const palette = CV_ACCENT_HEX[accentColor];
   const baseUrl = getBaseSiteUrl(data);
-  const avatarSrc =
-    config.showHeroImage && heroImageUrl
-      ? heroImageUrl.startsWith("http")
-        ? heroImageUrl
-        : `${baseUrl}${heroImageUrl}`
-      : `${baseUrl}/assets/image/logo/logo_dark.png`;
+  const rawPhotoUrl = resolveCvPhotoUrl(config, heroImageUrl);
+  const avatarSrc = rawPhotoUrl
+    ? rawPhotoUrl.startsWith("http")
+      ? rawPhotoUrl
+      : `${baseUrl}${rawPhotoUrl}`
+    : "";
   const contactParts: string[] = [];
 
   if (config.email) {
@@ -70,11 +71,12 @@ export function generateSignatureHtml(data: CvResolvedData): string {
       ? `<a href="${escapeHtml(config.signatureCtaUrl)}" style="display:inline-block;margin-top:10px;background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});color:#ffffff;text-decoration:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;">${escapeHtml(config.signatureCtaLabel)} →</a>`
       : "";
 
-  const logoCell = config.signatureShowLogo
-    ? `<td style="vertical-align:middle;padding-right:16px;">
+  const photoCell =
+    config.showHeroImage && avatarSrc
+      ? `<td style="vertical-align:middle;padding-right:16px;">
         <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(config.fullName)}" width="64" height="64" style="display:block;border-radius:14px;border:2px solid ${palette.primary}99;background:#18181b;object-fit:cover;" />
       </td>`
-    : "";
+      : "";
 
   const greetingHtml = config.signatureGreeting
     ? `<div style="font-size:13px;color:#52525b;margin-bottom:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">${escapeHtml(config.signatureGreeting)}</div>`
@@ -85,7 +87,7 @@ export function generateSignatureHtml(data: CvResolvedData): string {
     <td style="padding:18px 22px;">
       <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
         <tr>
-          ${logoCell}
+          ${photoCell}
           <td style="vertical-align:middle;">
             <div style="font-size:18px;font-weight:800;line-height:1.2;background:linear-gradient(90deg,${palette.primary},${palette.gradEnd});-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:${palette.primary};">${escapeHtml(config.fullName)}</div>
             <div style="font-size:12px;font-weight:500;color:#f4f4f5;margin-top:2px;">${escapeHtml(config.headline)}</div>
@@ -318,8 +320,9 @@ export async function downloadCvPng(data: CvResolvedData) {
   }
 
   let textStartX = 40;
-  if (config.showHeroImage && heroImageUrl) {
-    const heroImg = await loadImageElement(heroImageUrl);
+  const photoUrl = resolveCvPhotoUrl(config, heroImageUrl);
+  if (config.showHeroImage && photoUrl) {
+    const heroImg = await loadImageElement(photoUrl);
     if (heroImg) {
       const size = 86;
       const ix = 40;
@@ -712,8 +715,9 @@ export async function downloadSignaturePng(data: CvResolvedData) {
   }
 
   let x = 28;
-  if (config.signatureShowLogo && config.showHeroImage && heroImageUrl) {
-    const heroImg = await loadImageElement(heroImageUrl);
+  const photoUrl = resolveCvPhotoUrl(config, heroImageUrl);
+  if (config.showHeroImage && photoUrl) {
+    const heroImg = await loadImageElement(photoUrl);
     if (heroImg) {
       const size = 84;
       const iy = (height - size) / 2;
@@ -822,11 +826,12 @@ export async function downloadLinkedinBannerPng(
   data: CvResolvedData,
   options: { showTech?: boolean; showAvailability?: boolean; showSite?: boolean } = {}
 ) {
-  const { config, accentColor, skills } = data;
+  const { config, accentColor, heroImageUrl, skills } = data;
   const palette = CV_ACCENT_HEX[accentColor];
   const showTech = options.showTech ?? true;
   const showAvailability = options.showAvailability ?? true;
   const showSite = options.showSite ?? true;
+  const photoUrl = resolveCvPhotoUrl(config, heroImageUrl);
 
   const width = 1584;
   const height = 396;
@@ -888,6 +893,34 @@ export async function downloadLinkedinBannerPng(
 
   // Contenu décalé à droite (zone de sécurité photo de profil LinkedIn à gauche)
   const contentX = 360;
+  if (config.showHeroImage && photoUrl) {
+    const photoImg = await loadImageElement(photoUrl);
+    if (photoImg) {
+      const size = 200;
+      const px = 98;
+      const py = (height - size) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(px, py, size, size, 32);
+      ctx.clip();
+      const ratio = Math.max(size / photoImg.width, size / photoImg.height);
+      const dw = photoImg.width * ratio;
+      const dh = photoImg.height * ratio;
+      ctx.drawImage(
+        photoImg,
+        px + (size - dw) / 2,
+        py + (size - dh) / 2,
+        dw,
+        dh
+      );
+      ctx.restore();
+      ctx.strokeStyle = `${palette.primary}cc`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(px, py, size, size, 32);
+      ctx.stroke();
+    }
+  }
   let y = 128;
 
   if (showAvailability && config.availability) {

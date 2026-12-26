@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import CvDocument from "@/app/components/Cv/CvDocument";
-import { CV_ACCENT_HEX, CvConfig, CvResolvedData } from "@/lib/cv-config";
+import {
+  CV_ACCENT_HEX,
+  CvConfig,
+  CvResolvedData,
+  resolveCvPhotoUrl,
+} from "@/lib/cv-config";
 import {
   downloadCvPng,
   downloadLinkedinBannerPng,
@@ -45,6 +50,7 @@ export default function CvBuilder({
   const [bannerShowAvailability, setBannerShowAvailability] = useState(true);
   const [bannerShowSite, setBannerShowSite] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [exportingPng, setExportingPng] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -52,6 +58,8 @@ export default function CvBuilder({
     type: "success" | "error";
     message: string;
   } | null>(null);
+
+  const resolvedPhotoUrl = resolveCvPhotoUrl(config, initialData.heroImageUrl);
 
   const selectedSet = new Set(config.selectedProjectIds);
   const selectedProjects = initialData.allProjects.filter((p) =>
@@ -129,6 +137,68 @@ export default function CvBuilder({
       await copyText("sig-rich", signatureHtml);
     } catch {
       await copyText("sig-rich", signatureHtml);
+    }
+  }
+
+  async function handlePhotoUpload(file: File | undefined) {
+    if (!file) return;
+    setUploadingPhoto(true);
+    setFeedback(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/cv/photo", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          type: "error",
+          message: data.error || "Erreur lors de l'upload de la photo.",
+        });
+        return;
+      }
+      setConfig((prev) => ({ ...prev, photoUrl: String(data.photoUrl ?? "") }));
+      setFeedback({
+        type: "success",
+        message: "Photo mise à jour pour le CV, la signature et la bannière !",
+      });
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Erreur réseau lors de l'upload de la photo.",
+      });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
+
+  async function handleResetPhoto() {
+    setUploadingPhoto(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/cv/photo", { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setFeedback({
+          type: "error",
+          message: data.error || "Erreur lors de la réinitialisation.",
+        });
+        return;
+      }
+      setConfig((prev) => ({ ...prev, photoUrl: "" }));
+      setFeedback({
+        type: "success",
+        message: "Photo réinitialisée sur celle de la page d'accueil.",
+      });
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Erreur réseau lors de la réinitialisation.",
+      });
+    } finally {
+      setUploadingPhoto(false);
     }
   }
 
@@ -343,11 +413,76 @@ export default function CvBuilder({
             </div>
           </section>
 
-          {/* Identité commune (CV & Signature) */}
+          {/* Identité commune (CV, Signature & Bannière) */}
           <section className="space-y-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Identité &amp; coordonnées
             </p>
+
+            {/* Photo partagée CV / Signature / Bannière LinkedIn */}
+            <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+              <div className="flex items-center gap-3">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900">
+                  {resolvedPhotoUrl ? (
+                    <img
+                      src={resolvedPhotoUrl}
+                      alt={config.fullName}
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-[10px] text-zinc-500">
+                      Aucune
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <p className="text-[11px] font-semibold text-zinc-200">
+                    Photo commune (CV, signature &amp; bannière)
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <label className="cursor-pointer rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-[10px] font-medium text-indigo-700 transition hover:bg-indigo-500/25 dark:text-indigo-200">
+                      {uploadingPhoto ? "Envoi..." : "Choisir une photo"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        disabled={uploadingPhoto}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          void handlePhotoUpload(file);
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                    {config.photoUrl && (
+                      <button
+                        type="button"
+                        disabled={uploadingPhoto}
+                        onClick={() => void handleResetPhoto()}
+                        className="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[10px] font-medium text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
+                      >
+                        Photo accueil
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <label className="flex cursor-pointer items-center justify-between pt-1 text-[11px] text-zinc-300">
+                <span>Afficher la photo</span>
+                <input
+                  type="checkbox"
+                  checked={config.showHeroImage}
+                  onChange={(e) =>
+                    updateConfig((p) => ({
+                      ...p,
+                      showHeroImage: e.target.checked,
+                    }))
+                  }
+                  className="h-3.5 w-3.5 accent-indigo-600"
+                />
+              </label>
+            </div>
 
             <input
               type="text"
@@ -448,7 +583,7 @@ export default function CvBuilder({
               </div>
 
               <label className="flex cursor-pointer items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-[11px] text-zinc-200">
-                <span>Afficher la photo de la page d&apos;accueil</span>
+                <span>Afficher la photo</span>
                 <input
                   type="checkbox"
                   checked={config.showHeroImage}
@@ -984,10 +1119,9 @@ export default function CvBuilder({
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {(
                   [
-                    { key: "signatureShowLogo", label: "Logo" },
                     { key: "signatureShowSocials", label: "Réseaux" },
                     { key: "signatureShowAvailability", label: "Badge dispo" },
                   ] as const
@@ -1039,10 +1173,26 @@ export default function CvBuilder({
                       backgroundColor: CV_ACCENT_HEX[initialData.accentColor].primary,
                     }}
                   />
-                  {/* Repère visuel de la photo de profil LinkedIn (non exporté dans le PNG) */}
-                  <div className="pointer-events-none absolute -bottom-6 left-8 flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-white/25 bg-white/5 text-[9px] font-medium text-white/40">
-                    Photo
-                  </div>
+                  {/* Photo partagée ou repère photo de profil LinkedIn */}
+                  {config.showHeroImage && resolvedPhotoUrl ? (
+                    <div
+                      className="absolute left-6 top-1/2 z-10 h-20 w-20 -translate-y-1/2 overflow-hidden rounded-2xl border-2 shadow-xl sm:left-8 sm:h-24 sm:w-24"
+                      style={{
+                        borderColor: `${CV_ACCENT_HEX[initialData.accentColor].primary}cc`,
+                      }}
+                    >
+                      <img
+                        src={resolvedPhotoUrl}
+                        alt={config.fullName}
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="pointer-events-none absolute -bottom-6 left-8 flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-white/25 bg-white/5 text-[9px] font-medium text-white/40">
+                      Photo
+                    </div>
+                  )}
 
                   <div className="relative z-10 flex h-full flex-col justify-center pl-[22%]">
                     {bannerShowAvailability && config.availability && (
@@ -1098,9 +1248,9 @@ export default function CvBuilder({
                 </div>
               </div>
               <p className="text-[11px] text-zinc-500">
-                Le cercle en pointillés indique l&apos;emplacement de ta photo
-                de profil LinkedIn — il n&apos;apparaît pas dans le PNG
-                téléchargé.
+                La photo choisie dans « Identité &amp; coordonnées » est
+                réutilisée automatiquement sur le CV, la signature mail et la
+                bannière LinkedIn.
               </p>
             </div>
           ) : (

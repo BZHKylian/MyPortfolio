@@ -29,6 +29,7 @@ export interface CvConfig {
   layout: "sidebar" | "classic";
   headerStyle: "dark-grid" | "accent";
   showHeroImage: boolean;
+  photoUrl: string;
   fullName: string;
   headline: string;
   summary: string;
@@ -149,6 +150,7 @@ export const DEFAULT_CV_CONFIG: CvConfig = {
   layout: "sidebar",
   headerStyle: "dark-grid",
   showHeroImage: true,
+  photoUrl: "",
   fullName: "Kylian Houedec",
   headline: "Développeur Fullstack & Architecture Web",
   summary:
@@ -176,8 +178,19 @@ export const DEFAULT_CV_CONFIG: CvConfig = {
   signatureCtaUrl: "https://kylianhouedec.fr",
   signatureShowSocials: true,
   signatureShowAvailability: true,
-  signatureShowLogo: true,
+  signatureShowLogo: false,
 };
+
+/**
+ * Retourne la photo sélectionnée pour le CV (partagée avec la signature
+ * mail et la bannière LinkedIn), ou la photo du Hero en secours.
+ */
+export function resolveCvPhotoUrl(
+  config: Pick<CvConfig, "photoUrl">,
+  heroImageUrl: string
+): string {
+  return config.photoUrl?.trim() || heroImageUrl || "";
+}
 
 function normalizeSearchText(input: string): string {
   return input
@@ -306,6 +319,7 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
     headerStyle: doc.headerStyle === "accent" ? "accent" : "dark-grid",
     showHeroImage:
       typeof doc.showHeroImage === "boolean" ? doc.showHeroImage : true,
+    photoUrl: String(doc.photoUrl ?? "").trim().slice(0, 300),
     fullName:
       String(doc.fullName ?? DEFAULT_CV_CONFIG.fullName)
         .trim()
@@ -365,7 +379,7 @@ export function normalizeCvConfig(raw: unknown): CvConfig {
         ? doc.signatureShowAvailability
         : true,
     signatureShowLogo:
-      typeof doc.signatureShowLogo === "boolean" ? doc.signatureShowLogo : true,
+      typeof doc.signatureShowLogo === "boolean" ? doc.signatureShowLogo : false,
     updatedAt:
       doc.updatedAt instanceof Date
         ? doc.updatedAt.toISOString()

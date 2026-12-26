@@ -1,4 +1,8 @@
-import { CV_ACCENT_HEX, CvResolvedData } from "@/lib/cv-config";
+import {
+  CV_ACCENT_HEX,
+  CvResolvedData,
+  resolveCvPhotoUrl,
+} from "@/lib/cv-config";
 
 /**
  * Rendu visuel A4 (794×1123px / 210×297mm) du CV.
@@ -18,7 +22,8 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
   const palette = CV_ACCENT_HEX[accentColor];
   const isSidebar = config.layout === "sidebar";
   const isDarkGrid = config.headerStyle !== "accent";
-  const showPhoto = config.showHeroImage && Boolean(heroImageUrl);
+  const photoUrl = resolveCvPhotoUrl(config, heroImageUrl);
+  const showPhoto = config.showHeroImage && Boolean(photoUrl);
 
   const visibleExp = config.autoIncludeExperience ? experiences : [];
   const visibleEdu = config.autoIncludeEducation ? educations : [];
@@ -81,7 +86,7 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                 }}
               >
                 <img
-                  src={heroImageUrl}
+                  src={photoUrl}
                   alt={config.fullName}
                   decoding="async"
                   className="h-full w-full object-cover"
