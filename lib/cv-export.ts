@@ -826,12 +826,11 @@ export async function downloadLinkedinBannerPng(
   data: CvResolvedData,
   options: { showTech?: boolean; showAvailability?: boolean; showSite?: boolean } = {}
 ) {
-  const { config, accentColor, heroImageUrl, skills } = data;
+  const { config, accentColor, skills } = data;
   const palette = CV_ACCENT_HEX[accentColor];
   const showTech = options.showTech ?? true;
   const showAvailability = options.showAvailability ?? true;
   const showSite = options.showSite ?? true;
-  const photoUrl = resolveCvPhotoUrl(config, heroImageUrl);
 
   const width = 1584;
   const height = 396;
@@ -891,36 +890,33 @@ export async function downloadLinkedinBannerPng(
   ctx.fillStyle = halo2;
   ctx.fillRect(0, 0, width, height);
 
+  // Rond rose décoratif à l'emplacement de la photo de profil LinkedIn (en bas à gauche)
+  const ringCx = 185;
+  const ringCy = height - 42;
+  const ringGlow = ctx.createRadialGradient(
+    ringCx,
+    ringCy,
+    60,
+    ringCx,
+    ringCy,
+    210
+  );
+  ringGlow.addColorStop(0, "rgba(244, 63, 94, 0.35)");
+  ringGlow.addColorStop(0.65, "rgba(244, 63, 94, 0.12)");
+  ringGlow.addColorStop(1, "transparent");
+  ctx.fillStyle = ringGlow;
+  ctx.beginPath();
+  ctx.arc(ringCx, ringCy, 210, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(251, 113, 133, 0.7)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(ringCx, ringCy, 118, 0, Math.PI * 2);
+  ctx.stroke();
+
   // Contenu décalé à droite (zone de sécurité photo de profil LinkedIn à gauche)
   const contentX = 360;
-  if (config.showHeroImage && photoUrl) {
-    const photoImg = await loadImageElement(photoUrl);
-    if (photoImg) {
-      const size = 200;
-      const px = 98;
-      const py = (height - size) / 2;
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(px, py, size, size, 32);
-      ctx.clip();
-      const ratio = Math.max(size / photoImg.width, size / photoImg.height);
-      const dw = photoImg.width * ratio;
-      const dh = photoImg.height * ratio;
-      ctx.drawImage(
-        photoImg,
-        px + (size - dw) / 2,
-        py + (size - dh) / 2,
-        dw,
-        dh
-      );
-      ctx.restore();
-      ctx.strokeStyle = `${palette.primary}cc`;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(px, py, size, size, 32);
-      ctx.stroke();
-    }
-  }
   let y = 128;
 
   if (showAvailability && config.availability) {

@@ -1173,26 +1173,11 @@ export default function CvBuilder({
                       backgroundColor: CV_ACCENT_HEX[initialData.accentColor].primary,
                     }}
                   />
-                  {/* Photo partagée ou repère photo de profil LinkedIn */}
-                  {config.showHeroImage && resolvedPhotoUrl ? (
-                    <div
-                      className="absolute left-6 top-1/2 z-10 h-20 w-20 -translate-y-1/2 overflow-hidden rounded-2xl border-2 shadow-xl sm:left-8 sm:h-24 sm:w-24"
-                      style={{
-                        borderColor: `${CV_ACCENT_HEX[initialData.accentColor].primary}cc`,
-                      }}
-                    >
-                      <img
-                        src={resolvedPhotoUrl}
-                        alt={config.fullName}
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div className="pointer-events-none absolute -bottom-6 left-8 flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-white/25 bg-white/5 text-[9px] font-medium text-white/40">
-                      Photo
-                    </div>
-                  )}
+                  {/* Rond rose décoratif à l'emplacement de la photo de profil LinkedIn */}
+                  <div className="pointer-events-none absolute -bottom-10 left-6 h-32 w-32 rounded-full bg-rose-500/20 ring-2 ring-rose-400/70 blur-[1px] sm:left-8 sm:h-36 sm:w-36" />
+                  <div className="pointer-events-none absolute -bottom-6 left-8 flex h-24 w-24 items-center justify-center rounded-full border-2 border-rose-400/80 bg-rose-500/15 text-[9px] font-medium text-rose-200/80">
+                    Photo
+                  </div>
 
                   <div className="relative z-10 flex h-full flex-col justify-center pl-[22%]">
                     {bannerShowAvailability && config.availability && (
@@ -1248,9 +1233,9 @@ export default function CvBuilder({
                 </div>
               </div>
               <p className="text-[11px] text-zinc-500">
-                La photo choisie dans « Identité &amp; coordonnées » est
-                réutilisée automatiquement sur le CV, la signature mail et la
-                bannière LinkedIn.
+                Le rond rose est exporté sur la bannière PNG pour encadrer ta
+                photo de profil LinkedIn. La photo choisie reste utilisée pour
+                le CV et la signature mail.
               </p>
             </div>
           ) : (
