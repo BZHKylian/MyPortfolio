@@ -220,14 +220,10 @@ export function buildParcoursEntries(
     });
   }
 
-  // Tri : formations longues en premier, puis ordre chronologique début
+  // Tri chronologique inversé : le plus récent en premier
   return entries.sort((a, b) => {
-    const durA = a.end - a.start;
-    const durB = b.end - b.start;
-    if (a.kind !== b.kind && Math.abs(durA - durB) > 1.2) {
-      return durB - durA;
-    }
-    return a.start - b.start;
+    if (b.end !== a.end) return b.end - a.end;
+    return b.start - a.start;
   });
 }
 

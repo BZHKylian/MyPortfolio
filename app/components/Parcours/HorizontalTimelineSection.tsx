@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   getHomeAccent,
   type HomeAccentId,
   type HomeTimelineItem,
 } from "@/lib/home-config";
+import { parsePeriodSpan } from "@/lib/timeline-parser";
 import { prefersReducedMotion } from "@/lib/motion";
 import Reveal from "@/app/components/Motion/Reveal";
 
@@ -15,6 +16,7 @@ interface HorizontalTimelineSectionProps {
   anchor?: string;
   title: string;
   subtitle: string;
+  layout?: "horizontal" | "vertical";
   items: HomeTimelineItem[];
   accentColor: HomeAccentId;
   padCls: string;
@@ -28,15 +30,17 @@ interface HorizontalTimelineSectionProps {
 
 /**
  * Section Parcours avec scroll horizontal piloté par le scroll vertical
- * sur desktop (conteneur sticky + translation GPU + ligne de progression).
- * Bascule automatiquement sur une frise verticale classique sur mobile,
- * si `prefers-reduced-motion` est actif, ou s'il y a moins de 2 étapes.
+ * sur desktop (conteneur sticky + translation GPU + ligne de progression +
+ * bords floutés). Bascule en liste verticale si choisi dans l'admin, sur
+ * mobile, si `prefers-reduced-motion` est actif ou s'il y a moins de 2 étapes.
+ * Les éléments sont triés en ordre chronologique inversé (plus récent en premier).
  */
 export default function HorizontalTimelineSection({
   id,
   anchor,
   title,
   subtitle,
+  layout = "horizontal",
   items,
   accentColor,
   padCls,
@@ -52,24 +56,37 @@ export default function HorizontalTimelineSection({
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
+  // Tri chronologique inversé : le plus récent en premier
+  const sortedItems = useMemo(() => {
+    return [...items].sort((a, b) => {
+      const spanA = parsePeriodSpan(a.period);
+      const spanB = parsePeriodSpan(b.period);
+      if (spanB.end !== spanA.end) return spanB.end - spanA.end;
+      return spanB.start - spanA.start;
+    });
+  }, [items]);
+
   const [isHorizontal, setIsHorizontal] = useState(false);
   const [maxScroll, setMaxScroll] = useState(0);
   const [viewportH, setViewportH] = useState(760);
   const [progress, setProgress] = useState(0);
 
-  // Active le scroll horizontal uniquement sur desktop sans prefers-reduced-motion
+  // Active le scroll horizontal uniquement si layout === "horizontal", desktop & sans reduced-motion
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (items.length < 2) return;
-
     const mq = window.matchMedia("(min-width: 1024px)");
     function evaluate() {
-      setIsHorizontal(mq.matches && !prefersReducedMotion());
+      setIsHorizontal(
+        layout === "horizontal" &&
+          sortedItems.length >= 2 &&
+          mq.matches &&
+          !prefersReducedMotion()
+      );
     }
     evaluate();
     mq.addEventListener("change", evaluate);
     return () => mq.removeEventListener("change", evaluate);
-  }, [items.length]);
+  }, [layout, sortedItems.length]);
 
   // Calcule la distance horizontale réelle et la hauteur du conteneur parent
   useEffect(() => {
@@ -136,8 +153,11 @@ export default function HorizontalTimelineSection({
   }, [isHorizontal, maxScroll]);
 
   const activeIndex =
-    items.length > 0
-      ? Math.min(items.length - 1, Math.round(progress * (items.length - 1)))
+    sortedItems.length > 0
+      ? Math.min(
+          sortedItems.length - 1,
+          Math.round(progress * (sortedItems.length - 1))
+        )
       : 0;
 
   // Fallback vertical propre (mobile, réduit-motion, ou < 2 éléments)
@@ -161,7 +181,7 @@ export default function HorizontalTimelineSection({
           )}
 
           <div className="space-y-4 border-l-2 border-neutral-200 pl-5 @3xl:pl-6 dark:border-neutral-800">
-            {items.map((item, idx) => (
+            {sortedItems.map((item, idx) => (
               <Reveal key={item.id} delayMs={Math.min(idx * 65, 300)}>
                 <div className="group relative">
                   <span
@@ -267,73 +287,93 @@ export default function HorizontalTimelineSection({
             />
           </div>
 
-          {/* Rail horizontal piloté par le scroll vertical */}
-          <div ref={viewportRef} className="w-full overflow-visible">
+          {/* Rail horizontal avec léger flou/fondu sur les deux bords */}
+          <div className="relative">
             <div
-              ref={trackRef}
-              className="flex w-max items-stretch gap-6 will-change-transform"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 z-20 w-12 bg-gradient-to-r from-white/95 via-white/50 to-transparent backdrop-blur-[1.5px] dark:from-neutral-950/95 dark:via-neutral-950/50"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 z-20 w-12 bg-gradient-to-l from-white/95 via-white/50 to-transparent backdrop-blur-[1.5px] dark:from-neutral-950/95 dark:via-neutral-950/50"
+            />
+
+            <div
+              ref={viewportRef}
+              className="w-full overflow-hidden px-4 py-2"
+              style={{
+                maskImage:
+                  "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
+              }}
             >
-              {items.map((item, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <article
-                    key={item.id}
-                    className={`flex w-[370px] shrink-0 flex-col justify-between p-6 transition-all duration-300 ${cardRadius} ${cardCls} ${
-                      isActive
-                        ? "scale-[1.02] border-indigo-500/40 shadow-xl"
-                        : "opacity-80 hover:opacity-100"
-                    }`}
-                  >
-                    <div>
-                      <div className="mb-4 flex items-center justify-between gap-3">
-                        <span
-                          className={`font-mono text-2xl font-extrabold tracking-tight ${
-                            isActive
-                              ? accent.text
-                              : "text-neutral-400 dark:text-neutral-600"
-                          }`}
-                        >
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        {item.period && (
+              <div
+                ref={trackRef}
+                className="flex w-max items-stretch gap-6 will-change-transform"
+              >
+                {sortedItems.map((item, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <article
+                      key={item.id}
+                      className={`flex w-[370px] shrink-0 flex-col justify-between p-6 transition-all duration-300 ${cardRadius} ${cardCls} ${
+                        isActive
+                          ? "scale-[1.02] border-indigo-500/40 shadow-xl"
+                          : "opacity-80 hover:opacity-100"
+                      }`}
+                    >
+                      <div>
+                        <div className="mb-4 flex items-center justify-between gap-3">
                           <span
-                            className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${accent.badge}`}
+                            className={`font-mono text-2xl font-extrabold tracking-tight ${
+                              isActive
+                                ? accent.text
+                                : "text-neutral-400 dark:text-neutral-600"
+                            }`}
                           >
-                            {item.period}
+                            {String(idx + 1).padStart(2, "0")}
                           </span>
+                          {item.period && (
+                            <span
+                              className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${accent.badge}`}
+                            >
+                              {item.period}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="text-lg font-bold leading-snug text-neutral-900 dark:text-neutral-50">
+                          {item.title}
+                        </h3>
+
+                        {item.organization && (
+                          <p className={`mt-1.5 text-xs font-semibold ${accent.text}`}>
+                            {item.organization}
+                          </p>
+                        )}
+
+                        {item.description && (
+                          <p className="mt-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                            {item.description}
+                          </p>
                         )}
                       </div>
 
-                      <h3 className="text-lg font-bold leading-snug text-neutral-900 dark:text-neutral-50">
-                        {item.title}
-                      </h3>
-
-                      {item.organization && (
-                        <p className={`mt-1.5 text-xs font-semibold ${accent.text}`}>
-                          {item.organization}
-                        </p>
-                      )}
-
-                      {item.description && (
-                        <p className="mt-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="mt-5 flex items-center gap-2 border-t border-neutral-200/80 pt-3 dark:border-neutral-800/80">
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          isActive ? accent.swatch : "bg-neutral-300 dark:bg-neutral-700"
-                        }`}
-                      />
-                      <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">
-                        Étape {idx + 1} sur {items.length}
-                      </span>
-                    </div>
-                  </article>
-                );
-              })}
+                      <div className="mt-5 flex items-center gap-2 border-t border-neutral-200/80 pt-3 dark:border-neutral-800/80">
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            isActive ? accent.swatch : "bg-neutral-300 dark:bg-neutral-700"
+                          }`}
+                        />
+                        <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">
+                          Étape {idx + 1} sur {sortedItems.length}
+                        </span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

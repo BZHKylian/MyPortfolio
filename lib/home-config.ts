@@ -427,6 +427,7 @@ export interface TimelineSection extends BaseHomeSection {
   type: "timeline";
   title: string;
   subtitle: string;
+  layout?: "horizontal" | "vertical";
   items: HomeTimelineItem[];
 }
 
@@ -686,6 +687,7 @@ export function createEmptyHomeSection(type: HomeSectionType): HomeSection {
         style: { ...baseStyle, anchorId: "parcours" },
         title: "Parcours",
         subtitle: "Formations et expériences marquantes",
+        layout: "horizontal",
         items: [
           {
             id: generateHomeId(),
@@ -1505,6 +1507,7 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
           style,
           title: String(rec.title ?? "").slice(0, 160),
           subtitle: String(rec.subtitle ?? "").slice(0, 240),
+          layout: rec.layout === "vertical" ? "vertical" : "horizontal",
           items: Array.isArray(rec.items)
             ? rec.items
                 .map((it, idx) => {

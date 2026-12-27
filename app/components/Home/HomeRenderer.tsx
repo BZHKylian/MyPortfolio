@@ -1044,6 +1044,7 @@ export default function HomeRenderer({
             anchor={anchor}
             title={section.title}
             subtitle={section.subtitle}
+            layout={section.layout}
             items={section.items}
             accentColor={config.theme.accentColor}
             padCls={padCls}

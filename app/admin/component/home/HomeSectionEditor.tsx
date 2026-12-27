@@ -972,6 +972,32 @@ export default function HomeSectionEditor({
                 />
               </Field>
             </div>
+            <Field label="Orientation de la frise (bureau)">
+              <div className="flex gap-1.5">
+                {(
+                  [
+                    { id: "horizontal", label: "Horizontale (scroll)" },
+                    { id: "vertical", label: "Verticale (liste)" },
+                  ] as const
+                ).map((mode) => {
+                  const active = (section.layout ?? "horizontal") === mode.id;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => onChange({ ...section, layout: mode.id })}
+                      className={`flex-1 rounded-xl border py-2 text-[11px] font-medium transition ${
+                        active
+                          ? "border-indigo-500/60 bg-indigo-600/20 text-indigo-950 dark:text-indigo-200"
+                          : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
+                      }`}
+                    >
+                      {mode.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
             <div className="space-y-2.5">
               {section.items.map((item, idx) => (
                 <div
