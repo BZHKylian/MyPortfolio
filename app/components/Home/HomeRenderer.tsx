@@ -6,6 +6,7 @@ import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 import ThemeImage from "@/app/components/Theme/ThemeImage";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
+import Reveal from "@/app/components/Motion/Reveal";
 import {
   HomeCardStyle,
   HomeConfig,
@@ -1019,37 +1020,51 @@ export default function HomeRenderer({
               )}
 
               <div className="space-y-4 border-l-2 border-neutral-200 pl-5 @3xl:pl-6 dark:border-neutral-800">
-                {section.items.map((item) => (
-                  <div key={item.id} className="relative">
-                    <span
-                      className={`absolute -left-[27px] top-2 h-3 w-3 rounded-full border-2 border-white @3xl:-left-[31px] dark:border-neutral-950 ${accent.swatch}`}
-                    />
-                    <div className={`p-4 @3xl:p-5 ${radii.card} ${cardCls}`}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-                          {item.title}
-                        </h3>
-                        {item.period && (
-                          <span
-                            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${accent.badge}`}
-                          >
-                            {item.period}
-                          </span>
+                {section.items.map((item, idx) => (
+                  <Reveal key={item.id} delayMs={Math.min(idx * 65, 300)}>
+                    <div className="group relative">
+                      <span
+                        className={`absolute -left-[27px] top-2 h-3 w-3 rounded-full border-2 border-white transition-transform duration-300 group-hover:scale-125 @3xl:-left-[31px] dark:border-neutral-950 ${accent.swatch}`}
+                      />
+                      <div
+                        className={`p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md @3xl:p-5 ${radii.card} ${cardCls}`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                            {item.title}
+                          </h3>
+                          {item.period && (
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${accent.badge}`}
+                            >
+                              {item.period}
+                            </span>
+                          )}
+                        </div>
+                        {item.organization && (
+                          <p className={`mt-1 text-xs font-medium ${accent.text}`}>
+                            {item.organization}
+                          </p>
+                        )}
+                        {item.description && (
+                          <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                            {item.description}
+                          </p>
                         )}
                       </div>
-                      {item.organization && (
-                        <p className={`mt-1 text-xs font-medium ${accent.text}`}>
-                          {item.organization}
-                        </p>
-                      )}
-                      {item.description && (
-                        <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                          {item.description}
-                        </p>
-                      )}
                     </div>
-                  </div>
+                  </Reveal>
                 ))}
+              </div>
+
+              <div className={`mt-6 ${alignCentered ? "text-center" : ""}`}>
+                <Link
+                  href="/parcours"
+                  className={`inline-flex items-center gap-2 border px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5 ${radii.btn} ${accent.outlineButton}`}
+                >
+                  <span>Voir la frise interactive</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </div>
           </section>
@@ -1256,7 +1271,15 @@ export default function HomeRenderer({
         {renderNavbar()}
 
         <div className="flex-1">
-          {config.sections.map((section) => renderSection(section))}
+          {config.sections.map((section, idx) => (
+            <Reveal
+              key={section.id}
+              variant={section.type === "hero" ? "fade" : "up"}
+              delayMs={idx === 0 ? 0 : 40}
+            >
+              {renderSection(section)}
+            </Reveal>
+          ))}
         </div>
 
         {config.theme.showFooter && (
