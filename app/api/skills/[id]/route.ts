@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
+import { invalidateHomeCache } from "@/lib/home-server";
 import {
   deleteUploadFileIfLocal,
   ensureUploadDir,
@@ -136,6 +137,8 @@ export async function PATCH(
       );
     }
 
+    invalidateHomeCache();
+
     return NextResponse.json({
       skill: {
         ...existing,
@@ -195,6 +198,8 @@ export async function DELETE(
         typeof existing.name === "string" ? existing.name : undefined
       ),
     ]);
+
+    invalidateHomeCache();
 
     return NextResponse.json({ deleted: true, _id: id });
   } catch (error) {

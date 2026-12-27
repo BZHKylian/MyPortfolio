@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
+import { invalidateHomeCache } from "@/lib/home-server";
 import {
   deleteUploadFileIfLocal,
   ensureUploadDir,
@@ -142,6 +143,8 @@ export async function POST(req: NextRequest) {
     };
 
     const result = await db.collection("skills").insertOne(doc);
+
+    invalidateHomeCache();
 
     return NextResponse.json(
       {

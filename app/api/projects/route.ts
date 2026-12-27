@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
+import { invalidateHomeCache } from "@/lib/home-server";
 import {
   computeProjectPublicId,
   ensureProjectPublicId,
@@ -115,6 +116,8 @@ export async function POST(req: NextRequest) {
     await db
       .collection("projects")
       .updateOne({ _id: result.insertedId }, { $set: { publicId } });
+
+    invalidateHomeCache();
 
     return NextResponse.json(
       {

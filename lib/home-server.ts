@@ -1,6 +1,6 @@
 import path from "node:path";
 import crypto from "node:crypto";
-import clientPromise from "@/lib/mongodb";
+import { getDb } from "@/lib/mongodb";
 import {
   deleteUploadFileIfLocal,
   ensureUploadDir,
@@ -21,6 +21,43 @@ import {
 
 const DB_NAME = process.env.MONGODB_DB || "portfolio";
 const HOME_DOC_ID = "home";
+
+const CACHE_TTL_MS = 60_000;
+const ERROR_BACKOFF_MS = 15_000;
+
+interface TtlCacheEntry<T> {
+  value: T;
+  expiresAt: number;
+  inFlight: Promise<T> | null;
+}
+
+interface HomeCacheStore {
+  config: TtlCacheEntry<HomeConfig> | null;
+  dynamicData: TtlCacheEntry<{
+    projects: HomeProjectSummary[];
+    skills: HomeSkillSummary[];
+  }> | null;
+}
+
+const globalForHomeCache = globalThis as typeof globalThis & {
+  __portfolioHomeCache?: HomeCacheStore;
+};
+
+const homeCache: HomeCacheStore =
+  globalForHomeCache.__portfolioHomeCache ??
+  (globalForHomeCache.__portfolioHomeCache = {
+    config: null,
+    dynamicData: null,
+  });
+
+/**
+ * Invalide le cache mémoire de la page d'accueil (TTL 60s) après une
+ * modification admin afin que les changements soient visibles immédiatement.
+ */
+export function invalidateHomeCache() {
+  homeCache.config = null;
+  homeCache.dynamicData = null;
+}
 
 const ALLOWED_MIME_TYPES: Record<string, string> = {
   "image/png": ".png",
@@ -59,96 +96,163 @@ export async function deleteHomeImageIfLocal(imageUrl: string) {
 }
 
 export async function getHomeConfig(): Promise<HomeConfig> {
-  try {
-    const client = await clientPromise;
-    const db = client.db(DB_NAME);
-    const doc = await db
-      .collection<{ _id: string }>("site_config")
-      .findOne({ _id: HOME_DOC_ID });
+  const now = Date.now();
+  const cached = homeCache.config;
 
-    if (!doc) return structuredClone(DEFAULT_HOME_CONFIG);
-    return normalizeHomeConfig(doc);
-  } catch (error) {
-    console.error("getHomeConfig error:", error);
-    return structuredClone(DEFAULT_HOME_CONFIG);
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
   }
+  if (cached?.inFlight) {
+    return cached.inFlight;
+  }
+
+  const fetchPromise = (async () => {
+    try {
+      const db = await getDb(DB_NAME);
+      const doc = await db
+        .collection<{ _id: string }>("site_config")
+        .findOne({ _id: HOME_DOC_ID });
+
+      const value = doc
+        ? normalizeHomeConfig(doc)
+        : structuredClone(DEFAULT_HOME_CONFIG);
+
+      homeCache.config = {
+        value,
+        expiresAt: Date.now() + CACHE_TTL_MS,
+        inFlight: null,
+      };
+      return value;
+    } catch (error) {
+      console.error("getHomeConfig error:", error);
+      // En cas d'erreur MongoDB, réutilise la dernière valeur en cache pendant
+      // un court backoff pour éviter de marteler le serveur.
+      const fallback = cached?.value ?? structuredClone(DEFAULT_HOME_CONFIG);
+      homeCache.config = {
+        value: fallback,
+        expiresAt: Date.now() + ERROR_BACKOFF_MS,
+        inFlight: null,
+      };
+      return fallback;
+    }
+  })();
+
+  homeCache.config = {
+    value: cached?.value ?? structuredClone(DEFAULT_HOME_CONFIG),
+    expiresAt: cached?.expiresAt ?? 0,
+    inFlight: fetchPromise,
+  };
+
+  return fetchPromise;
 }
 
 export async function getHomeDynamicData(): Promise<{
   projects: HomeProjectSummary[];
   skills: HomeSkillSummary[];
 }> {
-  try {
-    const client = await clientPromise;
-    const db = client.db(DB_NAME);
+  const now = Date.now();
+  const cached = homeCache.dynamicData;
 
-    const [rawProjects, rawSkills] = await Promise.all([
-      db
-        .collection("projects")
-        .find({ published: true })
-        .sort({ featured: -1, createdAt: -1 })
-        .limit(12)
-        .toArray(),
-      db
-        .collection("skills")
-        .find({})
-        .sort({ createdAt: -1 })
-        .limit(40)
-        .toArray(),
-    ]);
-
-    const projectRecords = rawProjects.map(
-      (raw) => raw as unknown as Record<string, unknown>
-    );
-    const resolvedTechMap = await resolveProjectsTechnologyNames(
-      db,
-      projectRecords
-    );
-
-    const projects: HomeProjectSummary[] = await Promise.all(
-      projectRecords.map(async (record) => {
-        const publicId = await ensureProjectPublicId(db, record);
-        const p = serializeProject({
-          ...record,
-          publicId,
-          technologies: resolvedTechMap.get(String(record._id)) ?? [],
-        });
-        return {
-          _id: publicId,
-          publicId,
-          title: p.title,
-          slug: p.slug,
-          summary: p.summary || p.description,
-          categories: p.categories,
-          technologies: p.technologies,
-          imageUrl: p.imageUrl,
-          repoUrl: p.repoUrl,
-          liveUrl: p.liveUrl,
-          featured: p.featured,
-          state: p.state,
-          period: p.period,
-          blocksCount: p.blocks.length,
-        };
-      })
-    );
-
-    const skills: HomeSkillSummary[] = rawSkills.map((s) => ({
-      _id: String(s._id),
-      name: String(s.name ?? ""),
-      categories: Array.isArray(s.categories)
-        ? s.categories.map(String)
-        : s.category
-          ? [String(s.category)]
-          : [],
-      level: String(s.level ?? ""),
-      imageUrl: String(s.imageUrl ?? ""),
-    }));
-
-    return { projects, skills };
-  } catch (error) {
-    console.error("getHomeDynamicData error:", error);
-    return { projects: [], skills: [] };
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
   }
+  if (cached?.inFlight) {
+    return cached.inFlight;
+  }
+
+  const fetchPromise = (async () => {
+    try {
+      const db = await getDb(DB_NAME);
+
+      const [rawProjects, rawSkills] = await Promise.all([
+        db
+          .collection("projects")
+          .find({ published: true })
+          .sort({ featured: -1, createdAt: -1 })
+          .limit(12)
+          .toArray(),
+        db
+          .collection("skills")
+          .find({})
+          .sort({ createdAt: -1 })
+          .limit(40)
+          .toArray(),
+      ]);
+
+      const projectRecords = rawProjects.map(
+        (raw) => raw as unknown as Record<string, unknown>
+      );
+      const resolvedTechMap = await resolveProjectsTechnologyNames(
+        db,
+        projectRecords
+      );
+
+      const projects: HomeProjectSummary[] = await Promise.all(
+        projectRecords.map(async (record) => {
+          const publicId = await ensureProjectPublicId(db, record);
+          const p = serializeProject({
+            ...record,
+            publicId,
+            technologies: resolvedTechMap.get(String(record._id)) ?? [],
+          });
+          return {
+            _id: publicId,
+            publicId,
+            title: p.title,
+            slug: p.slug,
+            summary: p.summary || p.description,
+            categories: p.categories,
+            technologies: p.technologies,
+            imageUrl: p.imageUrl,
+            repoUrl: p.repoUrl,
+            liveUrl: p.liveUrl,
+            featured: p.featured,
+            state: p.state,
+            period: p.period,
+            blocksCount: p.blocks.length,
+          };
+        })
+      );
+
+      const skills: HomeSkillSummary[] = rawSkills.map((s) => ({
+        _id: String(s._id),
+        name: String(s.name ?? ""),
+        categories: Array.isArray(s.categories)
+          ? s.categories.map(String)
+          : s.category
+            ? [String(s.category)]
+            : [],
+        level: String(s.level ?? ""),
+        imageUrl: String(s.imageUrl ?? ""),
+      }));
+
+      const value = { projects, skills };
+      homeCache.dynamicData = {
+        value,
+        expiresAt: Date.now() + CACHE_TTL_MS,
+        inFlight: null,
+      };
+      return value;
+    } catch (error) {
+      console.error("getHomeDynamicData error:", error);
+      // Conserve la dernière donnée valide en cache pendant le backoff.
+      const fallback = cached?.value ?? { projects: [], skills: [] };
+      homeCache.dynamicData = {
+        value: fallback,
+        expiresAt: Date.now() + ERROR_BACKOFF_MS,
+        inFlight: null,
+      };
+      return fallback;
+    }
+  })();
+
+  homeCache.dynamicData = {
+    value: cached?.value ?? { projects: [], skills: [] },
+    expiresAt: cached?.expiresAt ?? 0,
+    inFlight: fetchPromise,
+  };
+
+  return fetchPromise;
 }
 
 export async function parseHomeFormData(formData: FormData): Promise<{

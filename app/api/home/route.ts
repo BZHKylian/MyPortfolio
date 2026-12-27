@@ -5,6 +5,7 @@ import { collectHomeLocalImageUrls } from "@/lib/home-config";
 import {
   deleteHomeImageIfLocal,
   getHomeConfig,
+  invalidateHomeCache,
   parseHomeFormData,
 } from "@/lib/home-server";
 
@@ -68,6 +69,8 @@ export async function PUT(req: NextRequest) {
     const orphaned = [...previousUrls].filter((url) => !nextUrls.has(url));
     await Promise.all(orphaned.map((url) => deleteHomeImageIfLocal(url)));
 
+    invalidateHomeCache();
+
     return NextResponse.json({
       config: {
         ...parsed.config,
@@ -103,6 +106,8 @@ export async function DELETE() {
     await Promise.all(
       [...urlsToDelete].map((url) => deleteHomeImageIfLocal(url))
     );
+
+    invalidateHomeCache();
 
     const config = await getHomeConfig();
     return NextResponse.json({ reset: true, config });

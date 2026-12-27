@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
+import { invalidateHomeCache } from "@/lib/home-server";
 import { computeProjectPublicId } from "@/lib/project-hash";
 import {
   deleteProjectImageIfLocal,
@@ -95,6 +96,8 @@ export async function PATCH(
     );
     await Promise.all(orphaned.map((url) => deleteProjectImageIfLocal(url)));
 
+    invalidateHomeCache();
+
     return NextResponse.json({
       project: serializeProject({
         ...existing,
@@ -148,6 +151,8 @@ export async function DELETE(
     await Promise.all(
       [...urlsToRemove].map((url) => deleteProjectImageIfLocal(url))
     );
+
+    invalidateHomeCache();
 
     return NextResponse.json({ deleted: true, _id: id });
   } catch (error) {
