@@ -1141,7 +1141,11 @@ export default function HomeRenderer({
           </section>
         );
 
-      case "faq":
+      case "faq": {
+        const featuredFaq = section.items.filter((i) => i.featured);
+        const homeFaqItems =
+          featuredFaq.length > 0 ? featuredFaq : section.items;
+
         return (
           <section
             key={section.id}
@@ -1156,24 +1160,43 @@ export default function HomeRenderer({
               )}
 
               <div className="space-y-2.5">
-                {section.items.map((item) => {
+                {homeFaqItems.map((item) => {
                   const isOpen = openFaqIds.includes(item.id);
                   return (
                     <div
                       key={item.id}
-                      className={`overflow-hidden ${radii.card} ${cardCls}`}
+                      className={`overflow-hidden border transition ${radii.card} ${cardCls} ${
+                        isOpen ? accent.ring : ""
+                      }`}
                     >
                       <button
                         type="button"
                         onClick={() => toggleFaq(item.id)}
                         className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition hover:bg-neutral-100/70 @3xl:px-5 @3xl:py-4 dark:hover:bg-neutral-900"
                       >
-                        <span className="text-xs font-semibold text-neutral-900 @md:text-sm dark:text-neutral-100">
-                          {item.question || "Question"}
-                        </span>
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          {item.category && (
+                            <span
+                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${accent.badge}`}
+                            >
+                              {item.category}
+                            </span>
+                          )}
+                          <span
+                            className={`text-xs font-semibold @md:text-sm ${
+                              isOpen
+                                ? accent.text
+                                : "text-neutral-900 dark:text-neutral-100"
+                            }`}
+                          >
+                            {item.question || "Question"}
+                          </span>
+                        </div>
                         <span
-                          className={`shrink-0 text-xs text-neutral-500 transition-transform ${
-                            isOpen ? `rotate-180 ${accent.text}` : ""
+                          className={`shrink-0 text-xs transition-transform ${
+                            isOpen
+                              ? `rotate-180 ${accent.text}`
+                              : "text-neutral-500"
                           }`}
                         >
                           ▾
@@ -1210,6 +1233,7 @@ export default function HomeRenderer({
             </div>
           </section>
         );
+      }
 
       case "cta":
         return (

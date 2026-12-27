@@ -327,6 +327,7 @@ export interface HomeCardItem {
 export interface HomeFaqItem {
   id: string;
   category?: string;
+  featured?: boolean;
   question: string;
   answer: string;
   ctaLabel?: string;
@@ -1587,6 +1588,7 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
                   return {
                     id: String(r.id ?? `faq-${idx}`),
                     category: String(r.category ?? "").trim().slice(0, 60),
+                    featured: Boolean(r.featured),
                     question: String(r.question ?? "").slice(0, 200),
                     answer: String(r.answer ?? "").slice(0, 3000),
                     ctaLabel: String(r.ctaLabel ?? "").trim().slice(0, 60),

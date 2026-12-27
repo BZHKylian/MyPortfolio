@@ -1375,6 +1375,19 @@ export default function HomeSectionEditor({
                       className={INPUT_CLS}
                     />
                   </div>
+                  <label className="flex cursor-pointer items-center gap-2 pt-0.5 text-[11px] font-medium text-zinc-300">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(item.featured)}
+                      onChange={(e) => {
+                        const next = [...section.items];
+                        next[idx] = { ...item, featured: e.target.checked };
+                        onChange({ ...section, items: next });
+                      }}
+                      className="h-3.5 w-3.5 accent-indigo-600"
+                    />
+                    <span>Mettre en avant sur la page d&apos;accueil</span>
+                  </label>
                 </div>
               ))}
               <button
