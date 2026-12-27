@@ -1197,6 +1197,16 @@ export default function HomeRenderer({
                   );
                 })}
               </div>
+
+              <div className={`mt-6 ${alignCentered ? "text-center" : ""}`}>
+                <Link
+                  href="/faq"
+                  className={`inline-flex items-center gap-2 border px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5 ${radii.btn} ${accent.outlineButton}`}
+                >
+                  <span>Voir toute la FAQ</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
           </section>
         );

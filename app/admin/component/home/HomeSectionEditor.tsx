@@ -1286,13 +1286,36 @@ export default function HomeSectionEditor({
                 />
               </Field>
             </div>
+            <datalist id={`faq-cats-${section.id}`}>
+              {[
+                ...new Set(
+                  section.items
+                    .map((f) => f.category?.trim() || "")
+                    .filter(Boolean)
+                ),
+              ].map((cat) => (
+                <option key={cat} value={cat} />
+              ))}
+            </datalist>
             <div className="space-y-2.5">
               {section.items.map((item, idx) => (
                 <div
                   key={item.id}
                   className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3"
                 >
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[10rem_1fr_auto]">
+                    <input
+                      type="text"
+                      list={`faq-cats-${section.id}`}
+                      value={item.category ?? ""}
+                      onChange={(e) => {
+                        const next = [...section.items];
+                        next[idx] = { ...item, category: e.target.value };
+                        onChange({ ...section, items: next });
+                      }}
+                      placeholder="Catégorie (ex. Général)"
+                      className={INPUT_CLS}
+                    />
                     <input
                       type="text"
                       value={item.question}
