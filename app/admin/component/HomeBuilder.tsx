@@ -346,7 +346,7 @@ export default function HomeBuilder({
                   onClick={() => setPreviewDevice(dev.id)}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                     previewDevice === dev.id
-                      ? "bg-zinc-800 text-white"
+                      ? "bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:text-white"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -1514,7 +1514,7 @@ export default function HomeBuilder({
             {sidebarTab === "theme" && (
               <div className="space-y-5 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 sm:p-5">
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-white">
+                  <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                     Couleur principale
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -1532,7 +1532,7 @@ export default function HomeBuilder({
                           }
                           className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition ${
                             active
-                              ? "border-indigo-500/60 bg-indigo-600/20 text-white"
+                              ? "border-indigo-500/60 bg-indigo-600/20 text-indigo-950 dark:text-white"
                               : "border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700"
                           }`}
                         >
@@ -1547,7 +1547,7 @@ export default function HomeBuilder({
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-white">
+                  <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                     Ambiance de fond
                   </p>
                   <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
@@ -1678,7 +1678,7 @@ export default function HomeBuilder({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-white">
+                    <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                       Style des cartes
                     </p>
                     <div className="grid grid-cols-3 gap-1">
@@ -1704,7 +1704,7 @@ export default function HomeBuilder({
                     </div>
                   </div>
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-white">
+                    <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                       Arrondis
                     </p>
                     <div className="grid grid-cols-3 gap-1">
@@ -1733,7 +1733,7 @@ export default function HomeBuilder({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-white">
+                    <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                       Typographie
                     </p>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1759,7 +1759,7 @@ export default function HomeBuilder({
                     </div>
                   </div>
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-white">
+                    <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                       Espacement
                     </p>
                     <div className="grid grid-cols-3 gap-1">
@@ -1788,7 +1788,7 @@ export default function HomeBuilder({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-white">
+                    <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                       Effet au survol
                     </p>
                     <div className="grid grid-cols-3 gap-1">
@@ -1814,7 +1814,7 @@ export default function HomeBuilder({
                     </div>
                   </div>
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-white">
+                    <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                       Style des titres
                     </p>
                     <div className="grid grid-cols-3 gap-1">
@@ -1843,7 +1843,7 @@ export default function HomeBuilder({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-white">
+                    <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                       Alignement Hero
                     </p>
                     <div className="flex gap-1.5">
@@ -1874,7 +1874,7 @@ export default function HomeBuilder({
                     </div>
                   </div>
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-white">
+                    <p className="mb-2 text-xs font-semibold text-zinc-900 dark:text-white">
                       Largeur de page
                     </p>
                     <div className="grid grid-cols-3 gap-1">
@@ -1910,7 +1910,7 @@ export default function HomeBuilder({
                 {/* Réseaux sociaux */}
                 <div className="space-y-2 border-t border-zinc-800/80 pt-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-white">
+                    <span className="text-xs font-semibold text-zinc-900 dark:text-white">
                       Réseaux sociaux
                     </span>
                     <button
@@ -2215,7 +2215,7 @@ export default function HomeBuilder({
                             className="flex min-w-0 flex-1 items-center gap-2 text-left"
                           >
                             <span className="text-sm">{meta.icon}</span>
-                            <span className="truncate text-xs font-semibold text-white">
+                            <span className="truncate text-xs font-semibold text-zinc-900 dark:text-white">
                               {meta.label}
                             </span>
                             {!section.enabled && (
@@ -2352,7 +2352,7 @@ export default function HomeBuilder({
             className="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#0d0d12] p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-base font-semibold text-white">
+            <h3 className="text-base font-semibold text-zinc-900 dark:text-white">
               Charger le modèle par défaut ?
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-zinc-400">
