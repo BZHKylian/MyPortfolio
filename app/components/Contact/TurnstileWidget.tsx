@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 declare global {
   interface Window {
@@ -9,10 +9,10 @@ declare global {
         container: HTMLElement,
         options: {
           sitekey: string;
-          theme: "light" | "dark";
+          theme: "light" | "dark" | "auto";
           callback: (token: string) => void;
           "expired-callback": () => void;
-          "error-callback": () => void;
+          "error-callback": (errorCode?: string) => void;
         }
       ) => string;
       reset: (widgetId: string) => void;
@@ -24,8 +24,11 @@ declare global {
 const SCRIPT_ID = "cf-turnstile-script";
 
 /**
- * Widget Cloudflare Turnstile SSR-safe, synchronisé avec le thème clair/sombre
- * et réinitialisable après chaque envoi ou erreur via `resetKey`.
+ * Widget Cloudflare Turnstile robuste :
+ * - Chargement unique du script officiel avec détection fiable (onload + polling court).
+ * - Compatible React Strict Mode (remonte proprement le widget sans double rendu).
+ * - Affiche un message clair en cas de blocage (bloqueur de pub, domaine non autorisé, etc.)
+ *   et un bouton de rechargement.
  */
 export default function TurnstileWidget({
   siteKey,
@@ -38,9 +41,20 @@ export default function TurnstileWidget({
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
+  const onTokenChangeRef = useRef(onTokenChange);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    onTokenChangeRef.current = onTokenChange;
+  }, [onTokenChange]);
 
   useEffect(() => {
     if (!siteKey) return;
+
+    let cancelled = false;
+    let pollId: number | null = null;
+    let timeoutId: number | null = null;
 
     function getTheme(): "light" | "dark" {
       return document.documentElement.classList.contains("dark")
@@ -48,10 +62,8 @@ export default function TurnstileWidget({
         : "light";
     }
 
-    function renderWidget() {
-      const container = containerRef.current;
-      if (!container || !window.turnstile) return;
-      if (widgetIdRef.current) {
+    function cleanupWidget() {
+      if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);
         } catch {
@@ -59,18 +71,48 @@ export default function TurnstileWidget({
         }
         widgetIdRef.current = null;
       }
-      widgetIdRef.current = window.turnstile.render(container, {
-        sitekey: siteKey,
-        theme: getTheme(),
-        callback: (token) => onTokenChange(token),
-        "expired-callback": () => onTokenChange(""),
-        "error-callback": () => onTokenChange(""),
-      });
     }
 
-    if (window.turnstile) {
-      renderWidget();
-    } else {
+    function mountWidget() {
+      if (cancelled) return false;
+      const container = containerRef.current;
+      if (!container || !window.turnstile?.render) return false;
+
+      cleanupWidget();
+      container.innerHTML = "";
+
+      try {
+        widgetIdRef.current = window.turnstile.render(container, {
+          sitekey: siteKey,
+          theme: getTheme(),
+          callback: (token) => {
+            setStatus("ready");
+            onTokenChangeRef.current(token);
+          },
+          "expired-callback": () => {
+            onTokenChangeRef.current("");
+          },
+          "error-callback": () => {
+            onTokenChangeRef.current("");
+            setStatus("error");
+          },
+        });
+        queueMicrotask(() => {
+          if (!cancelled) setStatus("ready");
+        });
+        return true;
+      } catch (err) {
+        console.error("Turnstile render error:", err);
+        queueMicrotask(() => {
+          if (!cancelled) setStatus("error");
+        });
+        return false;
+      }
+    }
+
+    // 1. Si déjà chargé, montage immédiat
+    if (!mountWidget()) {
+      // 2. Injection unique du script officiel (sans paramètre render=explicit bloquant)
       let script = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
       if (!script) {
         script = document.createElement("script");
@@ -81,31 +123,51 @@ export default function TurnstileWidget({
         script.defer = true;
         document.head.appendChild(script);
       }
-      script.addEventListener("load", renderWidget);
-      return () => {
-        script?.removeEventListener("load", renderWidget);
-        if (widgetIdRef.current && window.turnstile) {
-          try {
-            window.turnstile.remove(widgetIdRef.current);
-          } catch {
-            // ignore
-          }
-          widgetIdRef.current = null;
+
+      const handleLoad = () => {
+        mountWidget();
+      };
+      const handleError = () => {
+        if (!cancelled) setStatus("error");
+      };
+
+      script.addEventListener("load", handleLoad);
+      script.addEventListener("error", handleError);
+
+      // 3. Polling de secours (150ms) au cas où le script était déjà en cache
+      pollId = window.setInterval(() => {
+        if (mountWidget() && pollId !== null) {
+          window.clearInterval(pollId);
+          pollId = null;
         }
+      }, 150);
+
+      // 4. Timeout de sécurité après 8s
+      timeoutId = window.setTimeout(() => {
+        if (pollId !== null) {
+          window.clearInterval(pollId);
+          pollId = null;
+        }
+        if (!cancelled && !widgetIdRef.current) {
+          setStatus("error");
+        }
+      }, 8000);
+
+      return () => {
+        cancelled = true;
+        script?.removeEventListener("load", handleLoad);
+        script?.removeEventListener("error", handleError);
+        if (pollId !== null) window.clearInterval(pollId);
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
+        cleanupWidget();
       };
     }
 
     return () => {
-      if (widgetIdRef.current && window.turnstile) {
-        try {
-          window.turnstile.remove(widgetIdRef.current);
-        } catch {
-          // ignore
-        }
-        widgetIdRef.current = null;
-      }
+      cancelled = true;
+      cleanupWidget();
     };
-  }, [siteKey, onTokenChange]);
+  }, [siteKey, attempt]);
 
   useEffect(() => {
     if (resetKey > 0 && widgetIdRef.current && window.turnstile) {
@@ -121,5 +183,32 @@ export default function TurnstileWidget({
     return null;
   }
 
-  return <div ref={containerRef} className="min-h-[65px]" />;
+  return (
+    <div className="space-y-2">
+      <div ref={containerRef} className="min-h-[65px]" />
+      {status === "loading" && (
+        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+          Chargement de la vérification anti-robot Cloudflare...
+        </p>
+      )}
+      {status === "error" && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
+          <span>
+            Le widget anti-robot n&apos;a pas pu se charger (bloqueur de pub ou
+            domaine non autorisé dans Cloudflare).
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("loading");
+              setAttempt((a) => a + 1);
+            }}
+            className="shrink-0 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 font-semibold transition hover:bg-amber-500/25"
+          >
+            Réessayer
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
