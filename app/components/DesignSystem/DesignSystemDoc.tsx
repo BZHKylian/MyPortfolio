@@ -244,7 +244,7 @@ export default function DesignSystemDoc({
         </div>
 
         {/* Couverture éditoriale accordée à l'en-tête du CV / Hero / Bannière LinkedIn */}
-        <header className="print-avoid-break relative overflow-hidden rounded-3xl border border-zinc-800 bg-[#09090b] p-8 text-white shadow-2xl sm:p-12 print:rounded-2xl">
+        <header className="print-avoid-break relative mb-6 overflow-hidden rounded-3xl border border-zinc-800 bg-[#09090b] p-8 text-white shadow-2xl sm:p-12 print:mb-8 print:rounded-2xl print:p-9 print:shadow-none">
           <div
             className="pointer-events-none absolute inset-0 opacity-35"
             style={{
@@ -355,7 +355,7 @@ export default function DesignSystemDoc({
                   logo_light.png
                 </span>
               </div>
-              <div className="flex flex-col items-center justify-center gap-2 bg-[#09090b] p-6">
+              <div className="print-dark-card flex flex-col items-center justify-center gap-2 bg-[#09090b] p-6">
                 <img
                   src="/assets/image/logo/logo_dark.png"
                   alt="Logo version sombre"
