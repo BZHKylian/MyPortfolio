@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import ThemeToggle from "./components/Theme/ThemeToggle";
 import ScrollProgressBar from "./components/Motion/ScrollProgressBar";
+import CustomCursor from "./components/Motion/CustomCursor";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           })();`}
         </Script>
         <ScrollProgressBar />
+        <CustomCursor />
         {children}
         <ThemeToggle />
       </body>

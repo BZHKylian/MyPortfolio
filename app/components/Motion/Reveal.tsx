@@ -51,17 +51,19 @@ export default function Reveal({
 
   const hiddenClass =
     variant === "scale"
-      ? "opacity-0 scale-[0.97]"
+      ? "opacity-0 scale-[0.96] blur-[3px]"
       : variant === "fade"
         ? "opacity-0"
-        : "opacity-0 translate-y-6";
+        : "opacity-0 translate-y-6 blur-[2px]";
 
   return (
     <div
       ref={ref}
       style={{ transitionDelay: visible ? `${delayMs}ms` : "0ms" }}
-      className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
-        visible ? "opacity-100 translate-y-0 scale-100" : hiddenClass
+      className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,opacity] ${
+        visible
+          ? "opacity-100 translate-y-0 scale-100 blur-0"
+          : hiddenClass
       } ${className}`}
     >
       {children}

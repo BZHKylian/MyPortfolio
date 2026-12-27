@@ -8,6 +8,8 @@ import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
 import Reveal from "@/app/components/Motion/Reveal";
 import CountUp from "@/app/components/Motion/CountUp";
+import SpotlightCard from "@/app/components/Motion/SpotlightCard";
+import MagneticButton from "@/app/components/Motion/MagneticButton";
 import {
   HomeCardStyle,
   HomeConfig,
@@ -470,11 +472,13 @@ export default function HomeRenderer({
                       heroCentered || !hasVisual ? "@sm:justify-center" : ""
                     }`}
                   >
-                    <CtaButton
-                      label={section.primaryCta.label}
-                      url={section.primaryCta.url}
-                      className={`${radii.btn} ${accent.button}`}
-                    />
+                    <MagneticButton>
+                      <CtaButton
+                        label={section.primaryCta.label}
+                        url={section.primaryCta.url}
+                        className={`${radii.btn} ${accent.button}`}
+                      />
+                    </MagneticButton>
                     <CtaButton
                       label={section.secondaryCta.label}
                       url={section.secondaryCta.url}
@@ -746,9 +750,10 @@ export default function HomeRenderer({
                   {displayed.map((project) => {
                     const detailHref = `/projets?id=${encodeURIComponent(project.publicId || project._id)}`;
                     return (
-                    <article
+                    <SpotlightCard
                       key={project.publicId || project._id}
-                      className={`card-interactive group flex min-w-0 flex-col overflow-hidden ${hoverCls} ${radii.card} ${cardCls}`}
+                      cursor="project"
+                      className={`group flex min-w-0 flex-col overflow-hidden ${hoverCls} ${radii.card} ${cardCls}`}
                     >
                       {section.showImage && (
                         <a
@@ -834,7 +839,7 @@ export default function HomeRenderer({
                           </div>
                         </div>
                       </div>
-                    </article>
+                    </SpotlightCard>
                     );
                   })}
                 </div>
@@ -1237,11 +1242,13 @@ export default function HomeRenderer({
                     </p>
                   )}
                   <div className="flex flex-col gap-2.5 pt-2 @sm:flex-row @sm:flex-wrap @sm:justify-center">
-                    <CtaButton
-                      label={section.primaryCta.label}
-                      url={section.primaryCta.url}
-                      className={`${radii.btn} ${accent.button}`}
-                    />
+                    <MagneticButton>
+                      <CtaButton
+                        label={section.primaryCta.label}
+                        url={section.primaryCta.url}
+                        className={`${radii.btn} ${accent.button}`}
+                      />
+                    </MagneticButton>
                     <CtaButton
                       label={section.secondaryCta.label}
                       url={section.secondaryCta.url}

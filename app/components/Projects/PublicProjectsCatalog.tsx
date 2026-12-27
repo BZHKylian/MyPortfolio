@@ -5,6 +5,7 @@ import Link from "next/link";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 import ThemeImage from "@/app/components/Theme/ThemeImage";
 import Reveal from "@/app/components/Motion/Reveal";
+import SpotlightCard from "@/app/components/Motion/SpotlightCard";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
 import {
@@ -412,10 +413,14 @@ export default function PublicProjectsCatalog({
                 delayMs={Math.min(idx * 55, 320)}
                 className="flex"
               >
-                <Link
-                  href={`/projets?id=${encodeURIComponent(project.publicId)}`}
-                  className={`card-interactive group flex w-full min-w-0 flex-col overflow-hidden ${cardRadius} ${cardStyle} ${hoverCls}`}
+                <SpotlightCard
+                  cursor="project"
+                  className={`flex w-full ${cardRadius} ${cardStyle} ${hoverCls}`}
                 >
+                  <Link
+                    href={`/projets?id=${encodeURIComponent(project.publicId)}`}
+                    className="group flex w-full min-w-0 flex-col overflow-hidden"
+                  >
                 <div className="aspect-[16/9] w-full overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950">
                   <ThemeImage
                     src={project.imageUrl}
@@ -473,7 +478,8 @@ export default function PublicProjectsCatalog({
                     </span>
                   </div>
                 </div>
-              </Link>
+                </Link>
+                </SpotlightCard>
               </Reveal>
             ))}
           </div>

@@ -284,6 +284,54 @@ body {
   transform: translateX(120%);
 }
 
+/* Effet de lueur spotlight suivant le curseur sur les cartes interactives */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--site-accent-start, #6366f1) 18%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Curseur natif masqué UNIQUEMENT quand CustomCursor est actif côté client,
+   et conservé sur tous les champs texte pour ne jamais gêner la saisie. */
+html.custom-cursor-active,
+html.custom-cursor-active body,
+html.custom-cursor-active a,
+html.custom-cursor-active button,
+html.custom-cursor-active [role="button"],
+html.custom-cursor-active summary,
+html.custom-cursor-active label[for] {
+  cursor: none !important;
+}
+
+html.custom-cursor-active input,
+html.custom-cursor-active textarea,
+html.custom-cursor-active select,
+html.custom-cursor-active [contenteditable="true"] {
+  cursor: text !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in,
   .animate-bar-grow,
@@ -295,7 +343,9 @@ body {
   }
 
   .card-interactive,
-  .card-interactive::after {
+  .card-interactive::after,
+  .spotlight-card,
+  .spotlight-card::before {
     transition: none !important;
   }
 }
