@@ -159,7 +159,7 @@ function SectionHeading({
   accentTextClass: string;
 }) {
   return (
-    <div className="print-avoid-break flex items-baseline gap-3 border-b border-neutral-200 pb-3 dark:border-neutral-800">
+    <div className="print-keep-with-next print-avoid-break flex items-baseline gap-3 border-b border-neutral-200 pb-3 dark:border-neutral-800">
       <span className={`font-mono text-xs font-bold ${accentTextClass}`}>
         {num}
       </span>
@@ -404,7 +404,7 @@ export default function DesignSystemDoc({
         </section>
 
         {/* 02. Palette de couleurs */}
-        <section id="couleurs" className="scroll-mt-24 space-y-5">
+        <section id="couleurs" className="print-break-before scroll-mt-24 space-y-5">
           <SectionHeading
             num="02"
             lead="Palette de"
@@ -634,7 +634,7 @@ export default function DesignSystemDoc({
         </section>
 
         {/* 05. Composants UI */}
-        <section id="composants" className="scroll-mt-24 space-y-5">
+        <section id="composants" className="print-break-before scroll-mt-24 space-y-5">
           <SectionHeading
             num="05"
             lead="Composants"
@@ -766,7 +766,7 @@ export default function DesignSystemDoc({
         </section>
 
         {/* 06. Motifs & médias */}
-        <section id="iconographie" className="print-break-before scroll-mt-24 space-y-4">
+        <section id="iconographie" className="scroll-mt-24 space-y-4">
           <SectionHeading
             num="06"
             lead="Motifs &"
@@ -797,7 +797,7 @@ export default function DesignSystemDoc({
         </section>
 
         {/* 07. Animations & curseur */}
-        <section id="animations" className="scroll-mt-24 space-y-4">
+        <section id="animations" className="print-break-before scroll-mt-24 space-y-4">
           <SectionHeading
             num="07"
             lead="Animations &"
@@ -879,7 +879,7 @@ export default function DesignSystemDoc({
         </section>
 
         {/* 09. Applications */}
-        <section id="applications" className="scroll-mt-24 space-y-4">
+        <section id="applications" className="print-break-before scroll-mt-24 space-y-4">
           <SectionHeading
             num="09"
             lead="Déclinaisons"

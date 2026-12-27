@@ -97,11 +97,26 @@
     margin: 12mm;
   }
 
+  html:has(#brand-book-printable),
   body:has(#brand-book-printable) {
     width: auto !important;
     height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
     overflow: visible !important;
     background: #ffffff !important;
+    color: #18181b !important;
+  }
+
+  body:has(#brand-book-printable) .site-pattern-overlay {
+    display: none !important;
+  }
+
+  body:has(#brand-book-printable) .animate-page-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   #brand-book-printable {
@@ -115,6 +130,20 @@
   #brand-book-printable * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  #brand-book-printable h1,
+  #brand-book-printable h2,
+  #brand-book-printable h3,
+  #brand-book-printable h4,
+  #brand-book-printable .print-keep-with-next {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  #brand-book-printable > section {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   #brand-book-printable .print-break-before {
