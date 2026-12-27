@@ -68,13 +68,15 @@ function detectMonth(text: string): number | null {
  */
 export function parsePeriodSpan(
   rawPeriod: string,
-  fallbackYear = 2025
+  fallbackYear = 2025,
+  options: { isFormation?: boolean } = {}
 ): { start: number; end: number; hasParsedSpan: boolean } {
   const text = rawPeriod.trim();
   if (!text) {
     return { start: fallbackYear, end: fallbackYear + 0.5, hasParsedSpan: false };
   }
 
+  const isFormation = options.isFormation === true;
   const norm = normalizeText(text);
   const parts = text.split(/\s*[–—-]\s*|\s+a\s+|\s+au\s+/i).filter(Boolean);
   const allYears = [...text.matchAll(/\b(20\d{2}|19\d{2})\b/g)].map((m) =>
@@ -106,18 +108,23 @@ export function parsePeriodSpan(
       ? Math.max(startYear + 1, 2027)
       : rightYears[0] ?? leftYears[0] ?? startYear;
 
+    // Par défaut, une formation sans mois précisé s'étend de septembre à septembre.
     const start =
       startMonth !== null
         ? startYear + startMonth / 12
-        : startYear + (leftYears.length && rightYears.length && endMonth === null ? 0 : 0);
+        : isFormation
+          ? startYear + 8 / 12
+          : startYear;
 
     const end = isOngoing
       ? Math.max(start + 0.5, 2026.95)
       : endMonth !== null
         ? endYear + (endMonth + 1) / 12
-        : endYear > startYear
-          ? endYear + 1
-          : endYear + 0.85;
+        : isFormation
+          ? endYear + 8 / 12
+          : endYear > startYear
+            ? endYear + 1
+            : endYear + 0.85;
 
     return {
       start,
@@ -180,7 +187,9 @@ export function buildParcoursEntries(
     const sectionKind = classifySection(section.title, section.subtitle);
 
     for (const item of section.items) {
-      const span = parsePeriodSpan(item.period);
+      const span = parsePeriodSpan(item.period, 2025, {
+        isFormation: sectionKind === "formation",
+      });
       entries.push({
         id: item.id,
         kind: sectionKind,
@@ -222,15 +231,18 @@ export function buildParcoursEntries(
   });
 }
 
+/**
+ * Formate la durée affichée : uniquement en années lorsque > 1 an
+ * (ex. "3 ans"), sinon en mois (ex. "4 mois").
+ */
 export function formatDurationLabel(start: number, end: number): string {
   const months = Math.max(1, Math.round((end - start) * 12));
-  if (months < 12) {
-    return `${months} mois`;
-  }
-  const years = Math.floor(months / 12);
-  const rem = months % 12;
-  if (rem === 0) {
+  if (months > 12) {
+    const years = Math.round(months / 12);
     return `${years} an${years > 1 ? "s" : ""}`;
   }
-  return `${years} an${years > 1 ? "s" : ""} ${rem} mois`;
+  if (months === 12) {
+    return "1 an";
+  }
+  return `${months} mois`;
 }
