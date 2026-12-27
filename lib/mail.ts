@@ -221,3 +221,27 @@ export function isValidEmailTemplateSlug(
 export function getAdminRecipientEmail(): string {
   return process.env.MAIL_ADMIN_TO?.trim() || "khouedec@proton.me";
 }
+
+/**
+ * Retourne l'état non-sensible de la configuration SMTP et Turnstile
+ * pour l'afficher dans le panel admin (aucun mot de passe ni clé secrète).
+ */
+export function getMailConfigStatus() {
+  const host = process.env.SMTP_HOST?.trim() || "";
+  const port = Number(process.env.SMTP_PORT || "587");
+  const hasUser = Boolean(process.env.SMTP_USER?.trim());
+  const hasPass = Boolean(process.env.SMTP_PASS?.trim());
+
+  return {
+    smtpConfigured: Boolean(host && hasUser && hasPass),
+    host,
+    port,
+    secure: port === 465,
+    from: process.env.MAIL_FROM?.trim() || "",
+    adminTo: getAdminRecipientEmail(),
+    turnstileConfigured: Boolean(
+      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() &&
+        process.env.TURNSTILE_SECRET_KEY?.trim()
+    ),
+  };
+}
