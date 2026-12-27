@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/mongodb";
 import {
   getAdminRecipientEmail,
   sendTemplatedEmail,
   verifyTurnstileToken,
 } from "@/lib/mail";
+
+const DB_NAME = process.env.MONGODB_DB || "portfolio";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -120,16 +123,37 @@ export async function POST(req: NextRequest) {
       siteUrl,
     };
 
-    // 1. Notification admin (replyTo sur l'adresse du visiteur)
-    await sendTemplatedEmail({
-      slug: "contact_admin_notification",
-      to: getAdminRecipientEmail(),
-      replyTo: email,
-      variables,
-      ignoreInactive: false,
+    // 1. Stocke systématiquement le message en base (visible dans /admin/messages)
+    const db = await getDb(DB_NAME);
+    const insertResult = await db.collection("messages").insertOne({
+      name,
+      email,
+      subject,
+      message,
+      status: "unread",
+      emailSent: false,
+      createdAt: now,
     });
 
-    // 2. Confirmation visiteur (uniquement si le template est actif)
+    // 2. Notification admin (replyTo sur l'adresse du visiteur)
+    let emailSent = false;
+    try {
+      await sendTemplatedEmail({
+        slug: "contact_admin_notification",
+        to: getAdminRecipientEmail(),
+        replyTo: email,
+        variables,
+        ignoreInactive: false,
+      });
+      emailSent = true;
+      await db
+        .collection("messages")
+        .updateOne({ _id: insertResult.insertedId }, { $set: { emailSent: true } });
+    } catch (mailError) {
+      console.error("contact admin email error:", mailError);
+    }
+
+    // 3. Confirmation visiteur (uniquement si le template est actif)
     try {
       await sendTemplatedEmail({
         slug: "contact_user_confirmation",
@@ -142,7 +166,11 @@ export async function POST(req: NextRequest) {
       console.error("contact confirmation email error:", confirmError);
     }
 
-    return NextResponse.json({ sent: true });
+    return NextResponse.json({
+      sent: true,
+      emailSent,
+      id: String(insertResult.insertedId),
+    });
   } catch (error) {
     console.error("POST /api/contact error:", error);
     return NextResponse.json(

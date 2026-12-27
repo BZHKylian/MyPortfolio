@@ -27,7 +27,7 @@ async function ConfidentialiteContent() {
             Politique de confidentialité
           </h1>
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Dernière mise à jour : 26 décembre 2026
+            Dernière mise à jour : 27 décembre 2026
           </p>
         </header>
 
@@ -37,14 +37,53 @@ async function ConfidentialiteContent() {
           </h2>
           <p>
             La navigation sur les pages publiques du portfolio (accueil,
-            projets, CV) ne nécessite aucune inscription et ne dépose aucun
-            cookie publicitaire ou de suivi tiers.
+            projets, compétences, parcours, CV) ne nécessite aucune inscription
+            et ne dépose aucun cookie publicitaire ou de suivi tiers.
+          </p>
+        </section>
+
+        <section className="space-y-3 rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-5 text-sm leading-relaxed text-neutral-800 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-neutral-200">
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
+            2. Formulaire de contact &amp; stockage des messages
+          </h2>
+          <p>
+            Lorsque vous envoyez un message depuis la page{" "}
+            <Link
+              href="/contact"
+              className="font-medium text-indigo-600 underline underline-offset-2 hover:text-indigo-500 dark:text-indigo-400"
+            >
+              Contact
+            </Link>
+            , les informations suivantes sont enregistrées de manière sécurisée
+            dans ma base de données (<strong>MongoDB</strong>) et transmises par
+            e-mail afin de pouvoir vous répondre :
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <strong>Nom complet</strong> et <strong>adresse e-mail</strong> ;
+            </li>
+            <li>
+              <strong>Sujet</strong> et <strong>contenu du message</strong> ;
+            </li>
+            <li>
+              <strong>Date d&apos;envoi</strong> et statut de lecture /
+              notification.
+            </li>
+          </ul>
+          <p>
+            Le formulaire est protégé contre les robots par{" "}
+            <strong>Cloudflare Turnstile</strong>. L&apos;acheminement des
+            e-mails de notification et de confirmation passe par un prestataire
+            SMTP externe (ex. Brevo / Resend). Ces données ne sont jamais
+            vendues ni utilisées à des fins commerciales, et sont conservées au
+            maximum <strong>24 mois</strong> (ou supprimées immédiatement sur
+            simple demande).
           </p>
         </section>
 
         <section className="space-y-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-5 text-sm leading-relaxed text-neutral-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-neutral-200">
           <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-            2. Tentatives de connexion à l&apos;interface d&apos;administration
+            3. Tentatives de connexion à l&apos;interface d&apos;administration
           </h2>
           <p>
             L&apos;espace d&apos;administration est strictement réservé à
@@ -80,7 +119,7 @@ async function ConfidentialiteContent() {
 
         <section className="space-y-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
           <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-            3. Finalité et durée de conservation
+            4. Finalité et durée de conservation
           </h2>
           <p>
             Les informations liées aux tentatives d&apos;accès admin sont
@@ -94,7 +133,7 @@ async function ConfidentialiteContent() {
 
         <section className="space-y-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
           <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-            4. Cookies et stockage local
+            5. Cookies et stockage local
           </h2>
           <p>
             Ce site utilise uniquement des éléments techniques nécessaires à son
@@ -114,7 +153,7 @@ async function ConfidentialiteContent() {
 
         <section className="space-y-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
           <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-            5. Vos droits (RGPD)
+            6. Vos droits (RGPD)
           </h2>
           <p>
             Conformément au Règlement Général sur la Protection des Données
