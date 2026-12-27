@@ -3,7 +3,7 @@ FROM node:20-alpine
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm install --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=10000 --fetch-retry-maxtimeout=60000
 
 COPY . .
 RUN mkdir -p public/assets/image/skills public/assets/image/projects public/assets/image/home && chmod -R 755 public/assets
