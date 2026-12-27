@@ -83,7 +83,7 @@ export async function getCvResolvedData(): Promise<CvResolvedData> {
           _id: publicId,
           publicId,
           title: p.title,
-          summary: p.summary || p.description,
+          summary: p.cvDescription || p.summary || p.description,
           period: p.period,
           role: p.context.role,
           technologies: p.technologies,

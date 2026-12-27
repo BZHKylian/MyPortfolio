@@ -66,6 +66,9 @@ export default function ProjectModal({
   const [published, setPublished] = useState(editingProject?.published ?? true);
   const [featured, setFeatured] = useState(editingProject?.featured ?? false);
   const [showOnCv, setShowOnCv] = useState(editingProject?.showOnCv ?? false);
+  const [cvDescription, setCvDescription] = useState(
+    editingProject?.cvDescription ?? ""
+  );
 
   // Contexte, objectifs, chiffres clés, liens & roadmap
   const [context, setContext] = useState<ProjectContext>(
@@ -392,6 +395,7 @@ export default function ProjectModal({
       formData.append("published", String(published));
       formData.append("featured", String(featured));
       formData.append("showOnCv", String(showOnCv));
+      formData.append("cvDescription", cvDescription.trim());
 
       if (removeCover && !coverFile) {
         formData.append("removeImage", "true");
@@ -832,6 +836,27 @@ export default function ProjectModal({
                     />
                   </label>
                 </div>
+
+                {showOnCv && (
+                  <div className="space-y-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-semibold text-emerald-300">
+                        Texte affiché sur le CV
+                      </label>
+                      <span className="font-mono text-[10px] text-zinc-500">
+                        {cvDescription.length}/600
+                      </span>
+                    </div>
+                    <textarea
+                      rows={2}
+                      maxLength={600}
+                      value={cvDescription}
+                      onChange={(e) => setCvDescription(e.target.value)}
+                      placeholder="Résumé court adapté au format A4 (si vide, le résumé du projet est utilisé)."
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+                )}
               </div>
             )}
 

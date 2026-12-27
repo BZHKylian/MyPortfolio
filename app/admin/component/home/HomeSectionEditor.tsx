@@ -1062,6 +1062,28 @@ export default function HomeSectionEditor({
                     placeholder="Description..."
                     className={INPUT_CLS}
                   />
+                  <div className="space-y-1 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-[10px] font-semibold text-emerald-300">
+                        Texte affiché sur le CV (optionnel)
+                      </label>
+                      <span className="font-mono text-[10px] text-zinc-500">
+                        {(item.cvDescription ?? "").length}/600
+                      </span>
+                    </div>
+                    <textarea
+                      rows={2}
+                      maxLength={600}
+                      value={item.cvDescription ?? ""}
+                      onChange={(e) => {
+                        const next = [...section.items];
+                        next[idx] = { ...item, cvDescription: e.target.value };
+                        onChange({ ...section, items: next });
+                      }}
+                      placeholder="Texte court pour /cv (si vide, la description ci-dessus est utilisée)."
+                      className={INPUT_CLS}
+                    />
+                  </div>
                 </div>
               ))}
               <button
@@ -1077,6 +1099,7 @@ export default function HomeSectionEditor({
                         title: "",
                         organization: "",
                         description: "",
+                        cvDescription: "",
                       },
                     ],
                   })

@@ -404,9 +404,9 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                         {item.organization}
                       </p>
                     )}
-                    {item.description && (
+                    {(item.cvDescription?.trim() || item.description) && (
                       <p className="mt-1 text-[11px] leading-relaxed text-neutral-600">
-                        {item.description}
+                        {item.cvDescription?.trim() || item.description}
                       </p>
                     )}
                   </div>
@@ -454,9 +454,9 @@ export default function CvDocument({ data }: { data: CvResolvedData }) {
                         {item.organization}
                       </p>
                     )}
-                    {item.description && (
+                    {(item.cvDescription?.trim() || item.description) && (
                       <p className="mt-1 text-[11px] leading-relaxed text-neutral-600">
-                        {item.description}
+                        {item.cvDescription?.trim() || item.description}
                       </p>
                     )}
                   </div>

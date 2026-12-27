@@ -315,6 +315,7 @@ export interface HomeTimelineItem {
   title: string;
   organization: string;
   description: string;
+  cvDescription?: string;
 }
 
 export interface HomeCardItem {
@@ -1525,6 +1526,7 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
                     title: String(r.title ?? "").slice(0, 140),
                     organization: String(r.organization ?? "").slice(0, 120),
                     description: String(r.description ?? "").slice(0, 800),
+                    cvDescription: String(r.cvDescription ?? "").slice(0, 600),
                   };
                 })
                 .slice(0, 20)
