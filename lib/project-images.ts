@@ -1,9 +1,6 @@
-import path from "node:path";
-import crypto from "node:crypto";
 import {
   deleteUploadFileIfLocal,
-  ensureUploadDir,
-  writeUploadFile,
+  optimizeAndSaveImage,
 } from "@/lib/upload-fs";
 import {
   PROJECT_IMAGE_PREFIX,
@@ -55,16 +52,13 @@ export async function saveProjectImage(
     throw new Error("Format d'image non supporté.");
   }
 
-  const uploadDir = await ensureUploadDir("projects");
-
-  const baseName = slugifyProject(baseNameInput) || "projet";
-  const uniqueSuffix = crypto.randomBytes(4).toString("hex");
-  const fileName = `${baseName}-${uniqueSuffix}${ext}`;
-  const filePath = path.join(uploadDir, fileName);
-
-  await writeUploadFile(filePath, Buffer.from(await file.arrayBuffer()));
-
-  return `${PROJECT_IMAGE_PREFIX}${fileName}`;
+  return optimizeAndSaveImage({
+    file,
+    baseName: slugifyProject(baseNameInput) || "projet",
+    fallbackExt: ext,
+    prefix: PROJECT_IMAGE_PREFIX,
+    segments: ["projects"],
+  });
 }
 
 export async function deleteProjectImageIfLocal(imageUrl: string) {

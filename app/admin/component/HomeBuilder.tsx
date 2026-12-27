@@ -186,11 +186,15 @@ export default function HomeBuilder({
 
   function handleClearImage(sectionId: string) {
     handleSelectImage(sectionId, null);
+    const isDark = sectionId.endsWith("_dark");
+    const baseId = isDark ? sectionId.slice(0, -5) : sectionId;
     updateConfig((prev) => ({
       ...prev,
       sections: prev.sections.map((s) =>
-        s.id === sectionId && (s.type === "hero" || s.type === "about")
-          ? { ...s, imageUrl: "" }
+        s.id === baseId && (s.type === "hero" || s.type === "about")
+          ? isDark
+            ? { ...s, imageUrlDark: "" }
+            : { ...s, imageUrl: "" }
           : s
       ),
     }));
@@ -204,9 +208,14 @@ export default function HomeBuilder({
       formData.append("config", JSON.stringify(config));
 
       const activeIds = new Set(config.sections.map((s) => s.id));
-      for (const [secId, file] of Object.entries(pendingFiles)) {
-        if (activeIds.has(secId)) {
-          formData.append(`sectionImage_${secId}`, file);
+      for (const [secKey, file] of Object.entries(pendingFiles)) {
+        const isDark = secKey.endsWith("_dark");
+        const baseId = isDark ? secKey.slice(0, -5) : secKey;
+        if (activeIds.has(baseId)) {
+          formData.append(
+            isDark ? `sectionImageDark_${baseId}` : `sectionImage_${baseId}`,
+            file
+          );
         }
       }
 
@@ -2160,6 +2169,7 @@ export default function HomeBuilder({
                             section={section}
                             onChange={updateSection}
                             imagePreviewUrl={previewUrls[section.id]}
+                            imagePreviewDarkUrl={previewUrls[`${section.id}_dark`]}
                             onSelectImage={handleSelectImage}
                             onClearImage={handleClearImage}
                           />

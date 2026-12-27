@@ -5,12 +5,9 @@ import clientPromise from "@/lib/mongodb";
 import { invalidateHomeCache } from "@/lib/home-server";
 import {
   deleteUploadFileIfLocal,
-  ensureUploadDir,
-  writeUploadFile,
+  optimizeAndSaveImage,
 } from "@/lib/upload-fs";
 import { unlinkDeletedSkillFromProjects } from "@/lib/skills-sync";
-import path from "node:path";
-import crypto from "node:crypto";
 
 const DB_NAME = process.env.MONGODB_DB || "portfolio";
 const SKILL_IMAGE_PREFIX = "/assets/image/skills/";
@@ -105,14 +102,33 @@ export async function PATCH(
         );
       }
 
-      const uploadDir = await ensureUploadDir("skills");
-      const baseName = slugify(name) || "skill";
-      const fileName = `${baseName}-${crypto.randomBytes(4).toString("hex")}${ext}`;
-      const filePath = path.join(uploadDir, fileName);
-
-      await writeUploadFile(filePath, Buffer.from(await file.arrayBuffer()));
-      newUploadedUrl = `${SKILL_IMAGE_PREFIX}${fileName}`;
+      newUploadedUrl = await optimizeAndSaveImage({
+        file,
+        baseName: slugify(name) || "skill",
+        fallbackExt: ext,
+        prefix: SKILL_IMAGE_PREFIX,
+        segments: ["skills"],
+      });
       imageUrl = newUploadedUrl;
+    }
+
+    // Variante sombre optionnelle
+    const previousImageUrlDark = String(existing.imageUrlDark ?? "");
+    let imageUrlDark =
+      formData.get("removeImageDark") === "true" ? "" : previousImageUrlDark;
+    let newUploadedDarkUrl = "";
+    const darkFile = formData.get("imageDark");
+    if (darkFile instanceof File && darkFile.size > 0) {
+      if (darkFile.size <= MAX_FILE_SIZE && ALLOWED_MIME_TYPES[darkFile.type]) {
+        newUploadedDarkUrl = await optimizeAndSaveImage({
+          file: darkFile,
+          baseName: `${slugify(name) || "skill"}-dark`,
+          fallbackExt: ALLOWED_MIME_TYPES[darkFile.type],
+          prefix: SKILL_IMAGE_PREFIX,
+          segments: ["skills"],
+        });
+        imageUrlDark = newUploadedDarkUrl;
+      }
     }
 
     const updateFields = {
@@ -121,6 +137,7 @@ export async function PATCH(
       level,
       description,
       imageUrl,
+      imageUrlDark,
       updatedAt: new Date(),
     };
 
@@ -128,10 +145,20 @@ export async function PATCH(
       .collection("skills")
       .updateOne({ _id: objectId }, { $set: updateFields });
 
-    // Supprime l'ancienne image du disque si elle a été remplacée
+    // Supprime les anciennes images du disque si remplacées ou retirées
     if (newUploadedUrl && previousImageUrl && previousImageUrl !== newUploadedUrl) {
       await deleteUploadFileIfLocal(
         previousImageUrl,
+        SKILL_IMAGE_PREFIX,
+        "skills"
+      );
+    }
+    if (
+      previousImageUrlDark &&
+      previousImageUrlDark !== imageUrlDark
+    ) {
+      await deleteUploadFileIfLocal(
+        previousImageUrlDark,
         SKILL_IMAGE_PREFIX,
         "skills"
       );
@@ -189,6 +216,11 @@ export async function DELETE(
     await Promise.all([
       deleteUploadFileIfLocal(
         String(existing.imageUrl ?? ""),
+        SKILL_IMAGE_PREFIX,
+        "skills"
+      ),
+      deleteUploadFileIfLocal(
+        String(existing.imageUrlDark ?? ""),
         SKILL_IMAGE_PREFIX,
         "skills"
       ),

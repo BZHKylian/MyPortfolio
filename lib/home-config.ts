@@ -366,6 +366,7 @@ export interface HeroSection extends BaseHomeSection {
   subtitle: string;
   description: string;
   imageUrl: string;
+  imageUrlDark?: string;
   imageShape: "rounded" | "circle";
   showLogo: boolean;
   showSocials: boolean;
@@ -379,6 +380,7 @@ export interface AboutSection extends BaseHomeSection {
   subtitle: string;
   content: string;
   imageUrl: string;
+  imageUrlDark?: string;
   highlights: string[];
 }
 
@@ -1379,6 +1381,8 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
           subtitle: String(rec.subtitle ?? "").slice(0, 200),
           description: String(rec.description ?? "").slice(0, 800),
           imageUrl: validateHomeImageUrl(String(rec.imageUrl ?? "")) ?? "",
+          imageUrlDark:
+            validateHomeImageUrl(String(rec.imageUrlDark ?? "")) ?? "",
           imageShape: rec.imageShape === "circle" ? "circle" : "rounded",
           showLogo: Boolean(rec.showLogo),
           showSocials:
@@ -1397,6 +1401,8 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
           subtitle: String(rec.subtitle ?? "").slice(0, 200),
           content: String(rec.content ?? "").slice(0, 4000),
           imageUrl: validateHomeImageUrl(String(rec.imageUrl ?? "")) ?? "",
+          imageUrlDark:
+            validateHomeImageUrl(String(rec.imageUrlDark ?? "")) ?? "",
           highlights: cleanStringArr(rec.highlights, 12, 200),
         });
         break;
@@ -1613,11 +1619,13 @@ export function collectHomeLocalImageUrls(
 ): Set<string> {
   const urls = new Set<string>();
   for (const sec of sections) {
-    if (
-      (sec.type === "hero" || sec.type === "about") &&
-      sec.imageUrl.startsWith(HOME_IMAGE_PREFIX)
-    ) {
-      urls.add(sec.imageUrl);
+    if (sec.type === "hero" || sec.type === "about") {
+      if (sec.imageUrl.startsWith(HOME_IMAGE_PREFIX)) {
+        urls.add(sec.imageUrl);
+      }
+      if (sec.imageUrlDark?.startsWith(HOME_IMAGE_PREFIX)) {
+        urls.add(sec.imageUrlDark);
+      }
     }
   }
   return urls;
@@ -1646,4 +1654,5 @@ export interface HomeSkillSummary {
   categories: string[];
   level: string;
   imageUrl: string;
+  imageUrlDark?: string;
 }

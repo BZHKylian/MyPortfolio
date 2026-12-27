@@ -1,10 +1,7 @@
-import path from "node:path";
-import crypto from "node:crypto";
 import { getDb } from "@/lib/mongodb";
 import {
   deleteUploadFileIfLocal,
-  ensureUploadDir,
-  writeUploadFile,
+  optimizeAndSaveImage,
 } from "@/lib/upload-fs";
 import { ensureProjectPublicId } from "@/lib/project-hash";
 import { resolveProjectsTechnologyNames } from "@/lib/skills-sync";
@@ -69,6 +66,7 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const SECTION_IMAGE_PREFIX = "sectionImage_";
+const SECTION_IMAGE_DARK_PREFIX = "sectionImageDark_";
 
 export async function saveHomeImage(
   file: File,
@@ -79,16 +77,13 @@ export async function saveHomeImage(
     throw new Error("Format non supporté (PNG, JPG, WebP, AVIF, SVG).");
   }
 
-  const uploadDir = await ensureUploadDir("home");
-
-  const baseName = slugifyProject(baseNameInput) || "home";
-  const uniqueSuffix = crypto.randomBytes(4).toString("hex");
-  const fileName = `${baseName}-${uniqueSuffix}${ext}`;
-  const filePath = path.join(uploadDir, fileName);
-
-  await writeUploadFile(filePath, Buffer.from(await file.arrayBuffer()));
-
-  return `${HOME_IMAGE_PREFIX}${fileName}`;
+  return optimizeAndSaveImage({
+    file,
+    baseName: slugifyProject(baseNameInput) || "home",
+    fallbackExt: ext,
+    prefix: HOME_IMAGE_PREFIX,
+    segments: ["home"],
+  });
 }
 
 export async function deleteHomeImageIfLocal(imageUrl: string) {
@@ -224,6 +219,7 @@ export async function getHomeDynamicData(): Promise<{
             : [],
         level: String(s.level ?? ""),
         imageUrl: String(s.imageUrl ?? ""),
+        imageUrlDark: String(s.imageUrlDark ?? ""),
       }));
 
       const value = { projects, skills };
@@ -274,10 +270,13 @@ export async function parseHomeFormData(formData: FormData): Promise<{
 
   const normalized = normalizeHomeConfig(parsedJson);
 
-  // Validation préalable des images
+  // Validation préalable des images (clair + variante sombre optionnelle)
   const pendingFiles = new Map<string, File>();
+  const pendingDarkFiles = new Map<string, File>();
   for (const [key, value] of formData.entries()) {
-    if (!key.startsWith(SECTION_IMAGE_PREFIX)) continue;
+    const isLight = key.startsWith(SECTION_IMAGE_PREFIX);
+    const isDark = key.startsWith(SECTION_IMAGE_DARK_PREFIX);
+    if (!isLight && !isDark) continue;
     if (!(value instanceof File) || value.size === 0) continue;
     if (value.size > MAX_FILE_SIZE) {
       return {
@@ -291,7 +290,11 @@ export async function parseHomeFormData(formData: FormData): Promise<{
         error: "Format d'image non supporté (PNG, JPG, WebP, AVIF, SVG).",
       };
     }
-    pendingFiles.set(key.slice(SECTION_IMAGE_PREFIX.length), value);
+    if (isDark) {
+      pendingDarkFiles.set(key.slice(SECTION_IMAGE_DARK_PREFIX.length), value);
+    } else {
+      pendingFiles.set(key.slice(SECTION_IMAGE_PREFIX.length), value);
+    }
   }
 
   const newlySavedUrls: string[] = [];
@@ -299,13 +302,24 @@ export async function parseHomeFormData(formData: FormData): Promise<{
     const finalSections: HomeSection[] = [];
     for (const sec of normalized.sections) {
       if (sec.type === "hero" || sec.type === "about") {
+        let nextSec = sec;
         const pending = pendingFiles.get(sec.id);
         if (pending) {
           const uploadedUrl = await saveHomeImage(pending, sec.type);
           newlySavedUrls.push(uploadedUrl);
-          finalSections.push({ ...sec, imageUrl: uploadedUrl });
-          continue;
+          nextSec = { ...nextSec, imageUrl: uploadedUrl };
         }
+        const pendingDark = pendingDarkFiles.get(sec.id);
+        if (pendingDark) {
+          const uploadedDarkUrl = await saveHomeImage(
+            pendingDark,
+            `${sec.type}-dark`
+          );
+          newlySavedUrls.push(uploadedDarkUrl);
+          nextSec = { ...nextSec, imageUrlDark: uploadedDarkUrl };
+        }
+        finalSections.push(nextSec);
+        continue;
       }
       finalSections.push(sec);
     }

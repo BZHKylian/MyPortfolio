@@ -1,13 +1,10 @@
-import crypto from "node:crypto";
-import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/app/api/auth/[...nextauth]/route";
 import clientPromise from "@/lib/mongodb";
 import { getCvConfig } from "@/lib/cv-server";
 import {
   deleteUploadFileIfLocal,
-  ensureUploadDir,
-  writeUploadFile,
+  optimizeAndSaveImage,
 } from "@/lib/upload-fs";
 
 const DB_NAME = process.env.MONGODB_DB || "portfolio";
@@ -60,13 +57,13 @@ export async function POST(req: NextRequest) {
     }
 
     const previous = await getCvConfig();
-    const uploadDir = await ensureUploadDir("cv");
-    const fileName = `cv-${crypto.randomBytes(6).toString("hex")}${ext}`;
-    const targetPath = path.join(uploadDir, fileName);
-    const buffer = Buffer.from(await file.arrayBuffer());
-
-    await writeUploadFile(targetPath, buffer);
-    savedUrl = `${CV_IMAGE_PREFIX}${fileName}`;
+    savedUrl = await optimizeAndSaveImage({
+      file,
+      baseName: "cv",
+      fallbackExt: ext,
+      prefix: CV_IMAGE_PREFIX,
+      segments: ["cv"],
+    });
 
     const client = await clientPromise;
     const db = client.db(DB_NAME);

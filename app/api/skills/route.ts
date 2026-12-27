@@ -4,11 +4,8 @@ import clientPromise from "@/lib/mongodb";
 import { invalidateHomeCache } from "@/lib/home-server";
 import {
   deleteUploadFileIfLocal,
-  ensureUploadDir,
-  writeUploadFile,
+  optimizeAndSaveImage,
 } from "@/lib/upload-fs";
-import path from "node:path";
-import crypto from "node:crypto";
 
 const DB_NAME = process.env.MONGODB_DB || "portfolio";
 
@@ -117,18 +114,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadDir = await ensureUploadDir("skills");
-
     const baseName = slugify(name) || "skill";
-    const uniqueSuffix = crypto.randomBytes(4).toString("hex");
-    const fileName = `${baseName}-${uniqueSuffix}${ext}`;
-    const filePath = path.join(uploadDir, fileName);
-
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await writeUploadFile(filePath, buffer);
-
-    const imageUrl = `/assets/image/skills/${fileName}`;
+    const imageUrl = await optimizeAndSaveImage({
+      file,
+      baseName,
+      fallbackExt: ext,
+      prefix: "/assets/image/skills/",
+      segments: ["skills"],
+    });
     savedImageUrl = imageUrl;
+
+    // Variante sombre optionnelle (si absente, l'image claire sert aux deux thèmes)
+    let imageUrlDark = "";
+    const darkFile = formData.get("imageDark");
+    if (darkFile instanceof File && darkFile.size > 0) {
+      if (darkFile.size <= MAX_FILE_SIZE && ALLOWED_MIME_TYPES[darkFile.type]) {
+        imageUrlDark = await optimizeAndSaveImage({
+          file: darkFile,
+          baseName: `${baseName}-dark`,
+          fallbackExt: ALLOWED_MIME_TYPES[darkFile.type],
+          prefix: "/assets/image/skills/",
+          segments: ["skills"],
+        });
+      }
+    }
 
     const client = await clientPromise;
     const db = client.db(DB_NAME);
@@ -139,6 +148,7 @@ export async function POST(req: NextRequest) {
       level,
       description,
       imageUrl,
+      imageUrlDark,
       createdAt: new Date(),
     };
 

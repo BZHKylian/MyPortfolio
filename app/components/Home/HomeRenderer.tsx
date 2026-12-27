@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
+import ThemeImage from "@/app/components/Theme/ThemeImage";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
 import {
@@ -397,7 +398,11 @@ export default function HomeRenderer({
     switch (section.type) {
       case "hero": {
         const heroImg = sectionImageOverrides[section.id] || section.imageUrl;
-        const hasVisual = Boolean(heroImg || section.showLogo);
+        const heroImgDark =
+          sectionImageOverrides[`${section.id}_dark`] ||
+          section.imageUrlDark ||
+          "";
+        const hasVisual = Boolean(heroImg || heroImgDark || section.showLogo);
         const heroCentered =
           secStyle?.alignment === "center"
             ? true
@@ -489,13 +494,15 @@ export default function HomeRenderer({
                     heroCentered ? "mb-6" : "@4xl:order-2 @4xl:justify-end"
                   }`}
                 >
-                  {heroImg ? (
+                  {heroImg || heroImgDark ? (
                     <div
                       className={`overflow-hidden border bg-neutral-100 p-2 shadow-xl dark:bg-neutral-900 ${shapeCls} ${accent.ring}`}
                     >
-                      <img
+                      <ThemeImage
                         src={heroImg}
+                        darkSrc={heroImgDark}
                         alt={section.highlightedWord || section.title}
+                        loading="eager"
                         decoding="async"
                         fetchPriority="high"
                         className={`h-44 w-44 object-cover @md:h-56 @md:w-56 @4xl:h-64 @4xl:w-64 ${
@@ -556,6 +563,11 @@ export default function HomeRenderer({
 
       case "about": {
         const aboutImg = sectionImageOverrides[section.id] || section.imageUrl;
+        const aboutImgDark =
+          sectionImageOverrides[`${section.id}_dark`] ||
+          section.imageUrlDark ||
+          "";
+        const hasAboutVisual = Boolean(aboutImg || aboutImgDark);
         return (
           <section
             key={section.id}
@@ -565,15 +577,16 @@ export default function HomeRenderer({
             <div className={`mx-auto ${widthClass} px-4 @sm:px-6`}>
               <div
                 className={`grid grid-cols-1 items-center gap-6 @3xl:gap-10 ${
-                  aboutImg ? "@4xl:grid-cols-[0.8fr_1.2fr]" : ""
+                  hasAboutVisual ? "@4xl:grid-cols-[0.8fr_1.2fr]" : ""
                 }`}
               >
-                {aboutImg && (
+                {hasAboutVisual && (
                   <div
                     className={`overflow-hidden border border-neutral-200 bg-neutral-100 p-2 dark:border-neutral-800 dark:bg-neutral-900 ${radii.card}`}
                   >
-                    <img
+                    <ThemeImage
                       src={aboutImg}
+                      darkSrc={aboutImgDark}
                       alt={section.title || "À propos"}
                       loading="lazy"
                       decoding="async"
@@ -850,9 +863,10 @@ export default function HomeRenderer({
                     key={skill._id}
                     className={`inline-flex items-center gap-2 border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-100 ${radii.btn}`}
                   >
-                    {skill.imageUrl && (
-                      <img
+                    {(skill.imageUrl || skill.imageUrlDark) && (
+                      <ThemeImage
                         src={skill.imageUrl}
+                        darkSrc={skill.imageUrlDark}
                         alt={skill.name}
                         loading="lazy"
                         decoding="async"
@@ -882,9 +896,10 @@ export default function HomeRenderer({
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center border border-neutral-200 bg-white p-1.5 dark:border-neutral-800 dark:bg-neutral-950 ${radii.img}`}
                     >
-                      {skill.imageUrl ? (
-                        <img
+                      {skill.imageUrl || skill.imageUrlDark ? (
+                        <ThemeImage
                           src={skill.imageUrl}
+                          darkSrc={skill.imageUrlDark}
                           alt={skill.name}
                           loading="lazy"
                           decoding="async"
@@ -922,9 +937,10 @@ export default function HomeRenderer({
                   <div
                     className={`flex h-10 w-10 items-center justify-center border border-neutral-200 bg-white p-2 @3xl:h-11 @3xl:w-11 dark:border-neutral-800 dark:bg-neutral-950 ${radii.img}`}
                   >
-                    {skill.imageUrl ? (
-                      <img
+                    {skill.imageUrl || skill.imageUrlDark ? (
+                      <ThemeImage
                         src={skill.imageUrl}
+                        darkSrc={skill.imageUrlDark}
                         alt={skill.name}
                         loading="lazy"
                         decoding="async"

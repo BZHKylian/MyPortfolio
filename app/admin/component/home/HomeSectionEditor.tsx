@@ -150,17 +150,23 @@ export default function HomeSectionEditor({
   section,
   onChange,
   imagePreviewUrl,
+  imagePreviewDarkUrl,
   onSelectImage,
   onClearImage,
 }: {
   section: HomeSection;
   onChange: (next: HomeSection) => void;
   imagePreviewUrl?: string;
+  imagePreviewDarkUrl?: string;
   onSelectImage: (sectionId: string, file: File | null) => void;
   onClearImage: (sectionId: string) => void;
 }) {
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     onSelectImage(section.id, e.target.files?.[0] ?? null);
+  }
+
+  function handleDarkFileChange(e: ChangeEvent<HTMLInputElement>) {
+    onSelectImage(`${section.id}_dark`, e.target.files?.[0] ?? null);
   }
 
   const currentStyle: HomeSectionStyle = section.style ?? {
@@ -364,7 +370,7 @@ export default function HomeSectionEditor({
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <img
                     src={imagePreviewUrl || section.imageUrl}
-                    alt="Aperçu hero"
+                    alt="Aperçu hero clair"
                     loading="lazy"
                     decoding="async"
                     className="h-14 w-14 rounded-xl border border-zinc-800 object-cover"
@@ -378,6 +384,37 @@ export default function HomeSectionEditor({
                   </button>
                 </div>
               )}
+
+              <div className="space-y-1.5 border-t border-zinc-800/70 pt-2">
+                <label className="block text-[11px] font-medium text-zinc-400">
+                  Variante thème sombre (optionnel — si vide, l&apos;image
+                  ci-dessus est utilisée)
+                </label>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                  onChange={handleDarkFileChange}
+                  className="block w-full cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-[11px] text-zinc-400 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-indigo-300"
+                />
+                {(imagePreviewDarkUrl || section.imageUrlDark) && (
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <img
+                      src={imagePreviewDarkUrl || section.imageUrlDark}
+                      alt="Aperçu hero sombre"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-14 w-14 rounded-xl border border-zinc-800 object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onClearImage(`${section.id}_dark`)}
+                      className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-400 hover:bg-rose-500/20"
+                    >
+                      Retirer
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </>
         );
@@ -441,7 +478,7 @@ export default function HomeSectionEditor({
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <img
                     src={imagePreviewUrl || section.imageUrl}
-                    alt="Aperçu à propos"
+                    alt="Aperçu à propos clair"
                     loading="lazy"
                     decoding="async"
                     className="h-14 w-20 rounded-xl border border-zinc-800 object-cover"
@@ -455,6 +492,36 @@ export default function HomeSectionEditor({
                   </button>
                 </div>
               )}
+
+              <div className="space-y-1.5 border-t border-zinc-800/70 pt-2">
+                <label className="block text-[11px] font-medium text-zinc-400">
+                  Variante thème sombre (optionnel)
+                </label>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                  onChange={handleDarkFileChange}
+                  className="block w-full cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-[11px] text-zinc-400 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-indigo-300"
+                />
+                {(imagePreviewDarkUrl || section.imageUrlDark) && (
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <img
+                      src={imagePreviewDarkUrl || section.imageUrlDark}
+                      alt="Aperçu à propos sombre"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-14 w-20 rounded-xl border border-zinc-800 object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onClearImage(`${section.id}_dark`)}
+                      className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-400 hover:bg-rose-500/20"
+                    >
+                      Retirer
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </>
         );
