@@ -50,7 +50,7 @@ export async function ensureUploadDir(...segments: string[]): Promise<string> {
   let current = process.cwd();
 
   for (const part of parts) {
-    current = path.join(current, part);
+    current = path.join(/*turbopackIgnore: true*/ current, part);
     await fs.mkdir(current, { recursive: true });
     await applyPermissions(current, DIR_MODE);
   }

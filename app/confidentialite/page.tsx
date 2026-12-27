@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { getHomeConfig } from "@/lib/home-server";
 import { PublicSiteChrome } from "@/app/components/Projects/PublicProjectsCatalog";
 import LoadingScreen from "@/app/components/Loading/LoadingScreen";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 async function ConfidentialiteContent() {
+  await connection();
   const homeConfig = await getHomeConfig();
 
   return (

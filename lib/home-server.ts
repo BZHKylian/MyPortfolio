@@ -96,7 +96,7 @@ export async function deleteHomeImageIfLocal(imageUrl: string) {
 }
 
 export async function getHomeConfig(): Promise<HomeConfig> {
-  const now = Date.now();
+  const now = performance.now();
   const cached = homeCache.config;
 
   if (cached && cached.expiresAt > now) {
@@ -119,7 +119,7 @@ export async function getHomeConfig(): Promise<HomeConfig> {
 
       homeCache.config = {
         value,
-        expiresAt: Date.now() + CACHE_TTL_MS,
+        expiresAt: performance.now() + CACHE_TTL_MS,
         inFlight: null,
       };
       return value;
@@ -130,7 +130,7 @@ export async function getHomeConfig(): Promise<HomeConfig> {
       const fallback = cached?.value ?? structuredClone(DEFAULT_HOME_CONFIG);
       homeCache.config = {
         value: fallback,
-        expiresAt: Date.now() + ERROR_BACKOFF_MS,
+        expiresAt: performance.now() + ERROR_BACKOFF_MS,
         inFlight: null,
       };
       return fallback;
@@ -150,7 +150,7 @@ export async function getHomeDynamicData(): Promise<{
   projects: HomeProjectSummary[];
   skills: HomeSkillSummary[];
 }> {
-  const now = Date.now();
+  const now = performance.now();
   const cached = homeCache.dynamicData;
 
   if (cached && cached.expiresAt > now) {
@@ -229,7 +229,7 @@ export async function getHomeDynamicData(): Promise<{
       const value = { projects, skills };
       homeCache.dynamicData = {
         value,
-        expiresAt: Date.now() + CACHE_TTL_MS,
+        expiresAt: performance.now() + CACHE_TTL_MS,
         inFlight: null,
       };
       return value;
@@ -239,7 +239,7 @@ export async function getHomeDynamicData(): Promise<{
       const fallback = cached?.value ?? { projects: [], skills: [] };
       homeCache.dynamicData = {
         value: fallback,
-        expiresAt: Date.now() + ERROR_BACKOFF_MS,
+        expiresAt: performance.now() + ERROR_BACKOFF_MS,
         inFlight: null,
       };
       return fallback;
