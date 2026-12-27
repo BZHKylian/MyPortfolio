@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import {
   getAdminRecipientEmail,
-  sendTemplatedEmail,
+  getCvEmailSignatureHtml,
+  getEmailDesign,
+  pickRandomActiveEmailPair,
+  sendMailRaw,
   verifyTurnstileToken,
 } from "@/lib/mail";
+import { renderEmailTemplate } from "@/lib/email-templates";
 
 const DB_NAME = process.env.MONGODB_DB || "portfolio";
 
@@ -123,7 +127,18 @@ export async function POST(req: NextRequest) {
       siteUrl,
     };
 
-    // 1. Stocke systématiquement le message en base (visible dans /admin/messages)
+    // 1. Choisit aléatoirement une paire active (notification admin + confirmation visiteur)
+    const [pair, design, cvSigHtml] = await Promise.all([
+      pickRandomActiveEmailPair(),
+      getEmailDesign(),
+      getCvEmailSignatureHtml(),
+    ]);
+    const renderOptions = {
+      accentOverride: pair.accentColor,
+      cvSignatureHtml: pair.includeCvSignature ? cvSigHtml : undefined,
+    };
+
+    // 2. Stocke systématiquement le message en base (visible dans /admin/messages)
     const db = await getDb(DB_NAME);
     const insertResult = await db.collection("messages").insertOne({
       name,
@@ -132,18 +147,26 @@ export async function POST(req: NextRequest) {
       message,
       status: "unread",
       emailSent: false,
+      templatePairName: pair.name,
       createdAt: now,
     });
 
-    // 2. Notification admin (replyTo sur l'adresse du visiteur)
+    // 3. Notification admin (replyTo sur l'adresse du visiteur)
     let emailSent = false;
     try {
-      await sendTemplatedEmail({
-        slug: "contact_admin_notification",
+      const adminMail = renderEmailTemplate(
+        pair.admin,
+        design,
+        variables,
+        renderOptions
+      );
+      await sendMailRaw({
         to: getAdminRecipientEmail(),
         replyTo: email,
-        variables,
-        ignoreInactive: false,
+        subject: adminMail.subject,
+        html: adminMail.html,
+        text: adminMail.text,
+        senderName: design.senderName,
       });
       emailSent = true;
       await db
@@ -153,16 +176,22 @@ export async function POST(req: NextRequest) {
       console.error("contact admin email error:", mailError);
     }
 
-    // 3. Confirmation visiteur (uniquement si le template est actif)
+    // 4. Confirmation visiteur (même paire pour un style 100% cohérent)
     try {
-      await sendTemplatedEmail({
-        slug: "contact_user_confirmation",
-        to: email,
+      const userMail = renderEmailTemplate(
+        pair.user,
+        design,
         variables,
-        ignoreInactive: false,
+        renderOptions
+      );
+      await sendMailRaw({
+        to: email,
+        subject: userMail.subject,
+        html: userMail.html,
+        text: userMail.text,
+        senderName: design.senderName,
       });
     } catch (confirmError) {
-      // Ne bloque pas la confirmation principale si seul l'accusé visiteur échoue
       console.error("contact confirmation email error:", confirmError);
     }
 

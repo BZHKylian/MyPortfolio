@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { auth, signOut } from "@/app/api/auth/[...nextauth]/route";
 import {
   getAdminRecipientEmail,
+  getCvEmailSignatureHtml,
   getEmailDesign,
-  getEmailTemplates,
+  getEmailPairs,
   getMailConfigStatus,
 } from "@/lib/mail";
 import AdminSidebar from "../component/AdminSidebar";
@@ -17,9 +18,10 @@ async function AdminEmailsContent() {
     redirect("/");
   }
 
-  const [templates, design] = await Promise.all([
-    getEmailTemplates(),
+  const [pairs, design, cvSignatureHtml] = await Promise.all([
+    getEmailPairs(),
     getEmailDesign(),
+    getCvEmailSignatureHtml(),
   ]);
   const mailStatus = getMailConfigStatus();
 
@@ -110,8 +112,9 @@ async function AdminEmailsContent() {
           </div>
 
           <EmailsManager
-            initialTemplates={templates}
+            initialPairs={pairs}
             initialDesign={design}
+            cvSignatureHtml={cvSignatureHtml}
             adminEmail={getAdminRecipientEmail()}
           />
         </main>

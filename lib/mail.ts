@@ -1,12 +1,18 @@
+import crypto from "node:crypto";
 import nodemailer from "nodemailer";
 import { getDb } from "@/lib/mongodb";
+import { getCvResolvedData } from "@/lib/cv-server";
+import { generateSignatureHtml } from "@/lib/cv-export";
 import {
   DEFAULT_EMAIL_DESIGN,
+  DEFAULT_EMAIL_PAIRS,
   DEFAULT_EMAIL_TEMPLATES,
   type EmailGlobalDesign,
   type EmailTemplate,
+  type EmailTemplatePair,
   type EmailTemplateSlug,
   normalizeEmailDesign,
+  normalizeEmailPair,
   normalizeEmailTemplate,
   renderEmailTemplate,
 } from "@/lib/email-templates";
@@ -14,6 +20,7 @@ import {
 const DB_NAME = process.env.MONGODB_DB || "portfolio";
 const EMAIL_DESIGN_DOC_ID = "email_design";
 const TEMPLATES_COLLECTION = "email_templates";
+const PAIRS_COLLECTION = "email_template_pairs";
 
 const ALL_SLUGS: EmailTemplateSlug[] = [
   "contact_admin_notification",
@@ -239,6 +246,46 @@ export function getAdminRecipientEmail(): string {
  * Retourne l'état non-sensible de la configuration SMTP et Turnstile
  * pour l'afficher dans le panel admin (aucun mot de passe ni clé secrète).
  */
+export async function getEmailPairs(): Promise<EmailTemplatePair[]> {
+  try {
+    const db = await getDb(DB_NAME);
+    const docs = await db
+      .collection(PAIRS_COLLECTION)
+      .find({})
+      .sort({ updatedAt: -1 })
+      .toArray();
+    if (docs.length === 0) {
+      return DEFAULT_EMAIL_PAIRS.map((p) => structuredClone(p));
+    }
+    return docs.map((d) => normalizeEmailPair(d));
+  } catch (error) {
+    console.error("getEmailPairs error:", error);
+    return DEFAULT_EMAIL_PAIRS.map((p) => structuredClone(p));
+  }
+}
+
+/**
+ * Sélectionne aléatoirement une paire active de modèles (notification admin +
+ * confirmation visiteur) pour garantir un style cohérent sur les deux mails.
+ */
+export async function pickRandomActiveEmailPair(): Promise<EmailTemplatePair> {
+  const pairs = await getEmailPairs();
+  const active = pairs.filter((p) => p.isActive);
+  const pool = active.length > 0 ? active : pairs;
+  const idx = crypto.randomInt(0, pool.length);
+  return pool[idx];
+}
+
+export async function getCvEmailSignatureHtml(): Promise<string> {
+  try {
+    const cvData = await getCvResolvedData();
+    return generateSignatureHtml(cvData);
+  } catch (error) {
+    console.error("getCvEmailSignatureHtml error:", error);
+    return "";
+  }
+}
+
 export function getMailConfigStatus() {
   const host = process.env.SMTP_HOST?.trim() || "";
   const port = Number(process.env.SMTP_PORT || "587");

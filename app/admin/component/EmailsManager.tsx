@@ -2,10 +2,12 @@
 
 import { useMemo, useRef, useState } from "react";
 import {
+  DEFAULT_EMAIL_PAIRS,
   EMAIL_SAMPLE_VARIABLES,
   EMAIL_TEMPLATE_VARIABLES,
   type EmailGlobalDesign,
-  type EmailTemplate,
+  type EmailPairSide,
+  type EmailTemplatePair,
   renderEmailTemplate,
 } from "@/lib/email-templates";
 
@@ -13,28 +15,29 @@ const INPUT_CLS =
   "w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 transition focus:border-indigo-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:placeholder-zinc-500";
 
 export default function EmailsManager({
-  initialTemplates,
+  initialPairs,
   initialDesign,
+  cvSignatureHtml,
   adminEmail,
 }: {
-  initialTemplates: EmailTemplate[];
+  initialPairs: EmailTemplatePair[];
   initialDesign: EmailGlobalDesign;
+  cvSignatureHtml: string;
   adminEmail: string;
 }) {
-  const [templates, setTemplates] = useState<EmailTemplate[]>(initialTemplates);
+  const [pairs, setPairs] = useState<EmailTemplatePair[]>(initialPairs);
   const [design, setDesign] = useState<EmailGlobalDesign>(initialDesign);
-  const [activeTab, setActiveTab] = useState<"templates" | "design">(
-    "templates"
+  const [activeTab, setActiveTab] = useState<"pairs" | "design">("pairs");
+  const [selectedId, setSelectedId] = useState<string>(
+    initialPairs[0]?.id ?? DEFAULT_EMAIL_PAIRS[0].id
   );
-  const [selectedSlug, setSelectedSlug] = useState<EmailTemplate["slug"]>(
-    initialTemplates[0]?.slug ?? "contact_admin_notification"
-  );
+  const [activeSide, setActiveSide] = useState<"admin" | "user">("admin");
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(
     "desktop"
   );
   const [saving, setSaving] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
-  const [resetting, setResetting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
@@ -42,59 +45,92 @@ export default function EmailsManager({
 
   const htmlRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const currentTemplate = useMemo(
-    () =>
-      templates.find((t) => t.slug === selectedSlug) ??
-      templates[0] ??
-      initialTemplates[0],
-    [templates, selectedSlug, initialTemplates]
+  const currentPair = useMemo(
+    () => pairs.find((p) => p.id === selectedId) ?? pairs[0],
+    [pairs, selectedId]
   );
+
+  const currentSideData: EmailPairSide =
+    activeSide === "user" ? currentPair.user : currentPair.admin;
 
   const previewRendered = useMemo(
-    () => renderEmailTemplate(currentTemplate, design, EMAIL_SAMPLE_VARIABLES),
-    [currentTemplate, design]
+    () =>
+      renderEmailTemplate(currentSideData, design, EMAIL_SAMPLE_VARIABLES, {
+        accentOverride: currentPair.accentColor,
+        cvSignatureHtml: currentPair.includeCvSignature
+          ? cvSignatureHtml
+          : undefined,
+      }),
+    [currentSideData, design, currentPair, cvSignatureHtml]
   );
 
-  function updateCurrentTemplate(patch: Partial<EmailTemplate>) {
+  const activePairsCount = pairs.filter((p) => p.isActive).length;
+
+  function updateCurrentPair(patch: Partial<EmailTemplatePair>) {
     setFeedback(null);
-    setTemplates((prev) =>
-      prev.map((t) => (t.slug === currentTemplate.slug ? { ...t, ...patch } : t))
+    setPairs((prev) =>
+      prev.map((p) => (p.id === currentPair.id ? { ...p, ...patch } : p))
     );
+  }
+
+  function updateCurrentSide(patch: Partial<EmailPairSide>) {
+    setFeedback(null);
+    setPairs((prev) =>
+      prev.map((p) =>
+        p.id === currentPair.id
+          ? {
+              ...p,
+              [activeSide]: { ...p[activeSide], ...patch },
+            }
+          : p
+      )
+    );
+  }
+
+  function handleCreatePair() {
+    const newId = `pair-${Date.now()}`;
+    const base = structuredClone(DEFAULT_EMAIL_PAIRS[0]);
+    const newPair: EmailTemplatePair = {
+      ...base,
+      id: newId,
+      name: `Nouveau duo #${pairs.length + 1}`,
+      description: "Style personnalisé (notification admin + confirmation).",
+      isActive: true,
+    };
+    setPairs((prev) => [newPair, ...prev]);
+    setSelectedId(newId);
+    setActiveTab("pairs");
+    setActiveSide("admin");
+    setFeedback(null);
   }
 
   function insertVariable(token: string) {
     const el = htmlRef.current;
     if (!el) {
-      updateCurrentTemplate({
-        bodyHtml: `${currentTemplate.bodyHtml}${token}`,
-      });
+      updateCurrentSide({ bodyHtml: `${currentSideData.bodyHtml}${token}` });
       return;
     }
-    const start = el.selectionStart ?? currentTemplate.bodyHtml.length;
+    const start = el.selectionStart ?? currentSideData.bodyHtml.length;
     const end = el.selectionEnd ?? start;
     const nextValue =
-      currentTemplate.bodyHtml.slice(0, start) +
+      currentSideData.bodyHtml.slice(0, start) +
       token +
-      currentTemplate.bodyHtml.slice(end);
-    updateCurrentTemplate({ bodyHtml: nextValue });
+      currentSideData.bodyHtml.slice(end);
+    updateCurrentSide({ bodyHtml: nextValue });
     requestAnimationFrame(() => {
       el.focus();
       el.setSelectionRange(start + token.length, start + token.length);
     });
   }
 
-  async function saveTemplate() {
+  async function saveCurrentPair() {
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await fetch("/api/admin/emails", {
+      const res = await fetch("/api/admin/emails/pairs", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "template",
-          slug: currentTemplate.slug,
-          template: currentTemplate,
-        }),
+        body: JSON.stringify({ pair: currentPair }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -104,14 +140,14 @@ export default function EmailsManager({
         });
         return;
       }
-      setTemplates((prev) =>
-        prev.map((t) =>
-          t.slug === currentTemplate.slug ? (data.template as EmailTemplate) : t
+      setPairs((prev) =>
+        prev.map((p) =>
+          p.id === currentPair.id ? (data.pair as EmailTemplatePair) : p
         )
       );
       setFeedback({
         type: "success",
-        message: "Modèle d'e-mail enregistré.",
+        message: `Duo « ${currentPair.name} » enregistré.`,
       });
     } catch {
       setFeedback({
@@ -120,6 +156,38 @@ export default function EmailsManager({
       });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function deleteCurrentPair() {
+    if (pairs.length <= 1) {
+      setFeedback({
+        type: "error",
+        message: "Il faut conserver au moins un duo de modèles.",
+      });
+      return;
+    }
+    setDeleting(true);
+    setFeedback(null);
+    try {
+      await fetch(
+        `/api/admin/emails/pairs?id=${encodeURIComponent(currentPair.id)}`,
+        { method: "DELETE" }
+      );
+      const remaining = pairs.filter((p) => p.id !== currentPair.id);
+      setPairs(remaining);
+      setSelectedId(remaining[0].id);
+      setFeedback({
+        type: "success",
+        message: "Duo supprimé.",
+      });
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Erreur réseau lors de la suppression.",
+      });
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -159,12 +227,12 @@ export default function EmailsManager({
     setSendingTest(true);
     setFeedback(null);
     try {
-      const res = await fetch("/api/admin/emails/test", {
+      const res = await fetch("/api/admin/emails/pairs/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: currentTemplate.slug,
-          template: currentTemplate,
+          pair: currentPair,
+          side: activeSide,
           design,
         }),
       });
@@ -178,7 +246,7 @@ export default function EmailsManager({
       }
       setFeedback({
         type: "success",
-        message: `E-mail de test envoyé vers ${data.to || adminEmail}.`,
+        message: `E-mail de test (${activeSide === "user" ? "visiteur" : "admin"}) envoyé vers ${data.to || adminEmail}.`,
       });
     } catch {
       setFeedback({
@@ -190,63 +258,24 @@ export default function EmailsManager({
     }
   }
 
-  async function handleReset(type: "template" | "design") {
-    setResetting(true);
-    setFeedback(null);
-    try {
-      const res = await fetch("/api/admin/emails/reset", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          type === "design" ? { type: "design" } : { slug: currentTemplate.slug }
-        ),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setFeedback({
-          type: "error",
-          message: data.error || "Impossible de réinitialiser.",
-        });
-        return;
-      }
-      if (type === "design") {
-        setDesign(data.design as EmailGlobalDesign);
-        setFeedback({
-          type: "success",
-          message: "Design global réinitialisé par défaut.",
-        });
-      } else {
-        setTemplates((prev) =>
-          prev.map((t) =>
-            t.slug === currentTemplate.slug
-              ? (data.template as EmailTemplate)
-              : t
-          )
-        );
-        setFeedback({
-          type: "success",
-          message: "Modèle réinitialisé par défaut.",
-        });
-      }
-    } catch {
-      setFeedback({
-        type: "error",
-        message: "Erreur réseau lors de la réinitialisation.",
-      });
-    } finally {
-      setResetting(false);
-    }
-  }
-
   return (
     <div className="space-y-5">
+      {/* Info tirage aléatoire */}
+      <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 px-4 py-3 text-xs text-zinc-700 dark:text-zinc-300">
+        <strong>Rotation aléatoire active :</strong> à chaque soumission du
+        formulaire <code>/contact</code>, le site choisit au hasard un des{" "}
+        <strong>{activePairsCount} duo(s) actif(s)</strong> et utilise le même
+        duo pour ta notification admin et la confirmation visiteur afin de
+        garantir un style parfaitement cohérent.
+      </div>
+
       {/* Barre d'actions */}
       <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm lg:flex-row lg:items-center lg:justify-between dark:border-zinc-800/80 dark:bg-zinc-900/50">
         <div className="inline-flex rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-zinc-950/80">
           {(
             [
-              { id: "templates", label: "Modèles d'e-mails" },
-              { id: "design", label: "Design global & Signature" },
+              { id: "pairs", label: `Duos de modèles (${pairs.length})` },
+              { id: "design", label: "Design global" },
             ] as const
           ).map((tab) => (
             <button
@@ -267,25 +296,24 @@ export default function EmailsManager({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={handleCreatePair}
+            className="rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            + Nouveau duo
+          </button>
+          <button
+            type="button"
             onClick={handleSendTest}
             disabled={sendingTest}
             className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-500/20 disabled:opacity-50 dark:text-indigo-200"
           >
-            {sendingTest ? "Envoi test..." : "Envoyer un e-mail de test"}
+            {sendingTest
+              ? "Envoi test..."
+              : `Tester (${activeSide === "user" ? "visiteur" : "admin"})`}
           </button>
           <button
             type="button"
-            onClick={() =>
-              handleReset(activeTab === "design" ? "design" : "template")
-            }
-            disabled={resetting}
-            className="rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          >
-            Réinitialiser par défaut
-          </button>
-          <button
-            type="button"
-            onClick={activeTab === "design" ? saveDesign : saveTemplate}
+            onClick={activeTab === "design" ? saveDesign : saveCurrentPair}
             disabled={saving}
             className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
           >
@@ -309,61 +337,151 @@ export default function EmailsManager({
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[440px_1fr]">
         {/* Colonne édition */}
         <div className="space-y-4">
-          {activeTab === "templates" ? (
+          {activeTab === "pairs" ? (
             <>
-              {/* Liste des templates */}
+              {/* Liste des duos */}
               <div className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800/80 dark:bg-zinc-900/40">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Modèles disponibles
+                  Duos disponibles
                 </p>
-                {templates.map((tpl) => {
-                  const selected = tpl.slug === currentTemplate.slug;
+                {pairs.map((pair) => {
+                  const selected = pair.id === currentPair.id;
                   return (
                     <button
-                      key={tpl.slug}
+                      key={pair.id}
                       type="button"
-                      onClick={() => setSelectedSlug(tpl.slug)}
+                      onClick={() => setSelectedId(pair.id)}
                       className={`flex w-full items-start justify-between gap-2 rounded-xl border p-3 text-left transition ${
                         selected
-                          ? "border-indigo-500/50 bg-indigo-500/10"
+                          ? "border-indigo-500/60 bg-indigo-500/10"
                           : "border-zinc-200 bg-zinc-50 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950/60 dark:hover:border-zinc-700"
                       }`}
                     >
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-zinc-900 dark:text-white">
-                          {tpl.name}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                          {tpl.description}
-                        </p>
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <span
+                          className="mt-1 h-3 w-3 shrink-0 rounded-full border border-white/40"
+                          style={{ backgroundColor: pair.accentColor }}
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-zinc-900 dark:text-white">
+                            {pair.name}
+                          </p>
+                          <p className="mt-0.5 line-clamp-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            {pair.description || "Notification admin + confirmation"}
+                          </p>
+                        </div>
                       </div>
                       <span
                         className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                          tpl.isActive
+                          pair.isActive
                             ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                             : "border-zinc-300 bg-zinc-200/70 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
                         }`}
                       >
-                        {tpl.isActive ? "Actif" : "Inactif"}
+                        {pair.isActive ? "Actif" : "Inactif"}
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Éditeur du template sélectionné */}
+              {/* Paramètres du duo sélectionné */}
               <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800/80 dark:bg-zinc-900/40">
-                <label className="flex cursor-pointer items-center justify-between text-xs font-semibold text-zinc-900 dark:text-white">
-                  <span>Activer cet e-mail</span>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-white">
+                    <input
+                      type="checkbox"
+                      checked={currentPair.isActive}
+                      onChange={(e) =>
+                        updateCurrentPair({ isActive: e.target.checked })
+                      }
+                      className="h-4 w-4 accent-indigo-600"
+                    />
+                    <span>Duo actif dans le tirage aléatoire</span>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={deleting || pairs.length <= 1}
+                    onClick={deleteCurrentPair}
+                    className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-600 transition hover:bg-rose-500/20 disabled:opacity-40 dark:text-rose-400"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
+                  <input
+                    type="text"
+                    value={currentPair.name}
+                    onChange={(e) =>
+                      updateCurrentPair({ name: e.target.value })
+                    }
+                    placeholder="Nom du duo"
+                    className={INPUT_CLS}
+                  />
+                  <input
+                    type="color"
+                    value={currentPair.accentColor}
+                    onChange={(e) =>
+                      updateCurrentPair({ accentColor: e.target.value })
+                    }
+                    title="Couleur d'accent du duo"
+                    className="h-9 w-12 cursor-pointer rounded-lg border border-zinc-300 bg-transparent dark:border-zinc-700"
+                  />
+                </div>
+
+                <input
+                  type="text"
+                  value={currentPair.description}
+                  onChange={(e) =>
+                    updateCurrentPair({ description: e.target.value })
+                  }
+                  placeholder="Description courte..."
+                  className={INPUT_CLS}
+                />
+
+                {/* Case signature CV */}
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-indigo-500/25 bg-indigo-500/5 px-3 py-2.5 text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                  <span>
+                    Intégrer ma signature mail du générateur CV
+                  </span>
                   <input
                     type="checkbox"
-                    checked={currentTemplate.isActive}
+                    checked={currentPair.includeCvSignature}
                     onChange={(e) =>
-                      updateCurrentTemplate({ isActive: e.target.checked })
+                      updateCurrentPair({
+                        includeCvSignature: e.target.checked,
+                      })
                     }
-                    className="h-4 w-4 accent-indigo-600"
+                    className="h-4 w-4 shrink-0 accent-indigo-600"
                   />
                 </label>
+
+                {/* Onglet Admin / Visiteur */}
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-zinc-950">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSide("admin")}
+                    className={`rounded-lg py-1.5 text-xs font-medium transition ${
+                      activeSide === "admin"
+                        ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white"
+                        : "text-zinc-500 dark:text-zinc-400"
+                    }`}
+                  >
+                    Notification admin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSide("user")}
+                    className={`rounded-lg py-1.5 text-xs font-medium transition ${
+                      activeSide === "user"
+                        ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white"
+                        : "text-zinc-500 dark:text-zinc-400"
+                    }`}
+                  >
+                    Confirmation visiteur
+                  </button>
+                </div>
 
                 <div>
                   <label className="mb-1 block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
@@ -371,9 +489,9 @@ export default function EmailsManager({
                   </label>
                   <input
                     type="text"
-                    value={currentTemplate.subject}
+                    value={currentSideData.subject}
                     onChange={(e) =>
-                      updateCurrentTemplate({ subject: e.target.value })
+                      updateCurrentSide({ subject: e.target.value })
                     }
                     className={INPUT_CLS}
                   />
@@ -381,7 +499,7 @@ export default function EmailsManager({
 
                 <div>
                   <p className="mb-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-                    Variables disponibles (cliquer pour insérer dans le HTML)
+                    Variables disponibles (cliquer pour insérer)
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {EMAIL_TEMPLATE_VARIABLES.map((v) => (
@@ -400,14 +518,14 @@ export default function EmailsManager({
 
                 <div>
                   <label className="mb-1 block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-                    Contenu HTML
+                    Contenu HTML ({activeSide === "user" ? "visiteur" : "admin"})
                   </label>
                   <textarea
                     ref={htmlRef}
-                    rows={10}
-                    value={currentTemplate.bodyHtml}
+                    rows={9}
+                    value={currentSideData.bodyHtml}
                     onChange={(e) =>
-                      updateCurrentTemplate({ bodyHtml: e.target.value })
+                      updateCurrentSide({ bodyHtml: e.target.value })
                     }
                     className={`${INPUT_CLS} font-mono leading-relaxed`}
                   />
@@ -418,10 +536,10 @@ export default function EmailsManager({
                     Version texte brut (fallback)
                   </label>
                   <textarea
-                    rows={5}
-                    value={currentTemplate.bodyText}
+                    rows={4}
+                    value={currentSideData.bodyText}
                     onChange={(e) =>
-                      updateCurrentTemplate({ bodyText: e.target.value })
+                      updateCurrentSide({ bodyText: e.target.value })
                     }
                     className={`${INPUT_CLS} font-mono leading-relaxed`}
                   />
@@ -431,7 +549,7 @@ export default function EmailsManager({
           ) : (
             <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800/80 dark:bg-zinc-900/40">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Design global appliqué à tous les e-mails
+                Design global appliqué à tous les duos
               </p>
 
               <div>
@@ -446,30 +564,6 @@ export default function EmailsManager({
                   }
                   className={INPUT_CLS}
                 />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-                  Couleur d&apos;accent (hex)
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={design.accentColor}
-                    onChange={(e) =>
-                      setDesign((p) => ({ ...p, accentColor: e.target.value }))
-                    }
-                    className="h-9 w-12 cursor-pointer rounded-lg border border-zinc-300 bg-transparent dark:border-zinc-700"
-                  />
-                  <input
-                    type="text"
-                    value={design.accentColor}
-                    onChange={(e) =>
-                      setDesign((p) => ({ ...p, accentColor: e.target.value }))
-                    }
-                    className={INPUT_CLS}
-                  />
-                </div>
               </div>
 
               <div>
@@ -489,7 +583,7 @@ export default function EmailsManager({
 
               <div>
                 <label className="mb-1 block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-                  Signature
+                  Signature texte (si la signature CV n&apos;est pas cochée)
                 </label>
                 <input
                   type="text"
@@ -523,7 +617,8 @@ export default function EmailsManager({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 dark:border-zinc-800/80 dark:bg-zinc-900/40">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                Prévisualisation (données fictives)
+                Aperçu ({currentPair.name} ·{" "}
+                {activeSide === "user" ? "visiteur" : "admin"})
               </p>
               <p className="truncate text-xs font-semibold text-zinc-900 dark:text-white">
                 Objet : {previewRendered.subject}
@@ -557,7 +652,7 @@ export default function EmailsManager({
               title="Aperçu de l'e-mail"
               sandbox=""
               srcDoc={previewRendered.html}
-              className={`h-[640px] rounded-xl border border-zinc-300 bg-white shadow-lg transition-all duration-300 dark:border-zinc-800 ${
+              className={`h-[680px] rounded-xl border border-zinc-300 bg-white shadow-lg transition-all duration-300 dark:border-zinc-800 ${
                 previewDevice === "mobile" ? "w-[375px]" : "w-full"
               }`}
             />

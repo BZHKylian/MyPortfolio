@@ -234,22 +234,151 @@ export function normalizeEmailTemplate(
   };
 }
 
+export interface EmailPairSide {
+  subject: string;
+  bodyHtml: string;
+  bodyText: string;
+}
+
+export interface EmailTemplatePair {
+  id: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  accentColor: string;
+  includeCvSignature: boolean;
+  admin: EmailPairSide;
+  user: EmailPairSide;
+  updatedAt?: string;
+}
+
+export const DEFAULT_EMAIL_PAIRS: EmailTemplatePair[] = [
+  {
+    id: "pair-modern",
+    name: "Duo Moderne (Portfolio)",
+    description: "Style épuré avec encadré d'accent assorti au portfolio.",
+    isActive: true,
+    accentColor: "#6366f1",
+    includeCvSignature: true,
+    admin: {
+      subject: "[Portfolio] {{subject}} — {{name}}",
+      bodyHtml: DEFAULT_EMAIL_TEMPLATES.contact_admin_notification.bodyHtml,
+      bodyText: DEFAULT_EMAIL_TEMPLATES.contact_admin_notification.bodyText,
+    },
+    user: {
+      subject: "Bien reçu : {{subject}}",
+      bodyHtml: DEFAULT_EMAIL_TEMPLATES.contact_user_confirmation.bodyHtml,
+      bodyText: DEFAULT_EMAIL_TEMPLATES.contact_user_confirmation.bodyText,
+    },
+  },
+  {
+    id: "pair-minimal",
+    name: "Duo Minimaliste",
+    description: "Style très sobre et chaleureux, façon message direct.",
+    isActive: true,
+    accentColor: "#10b981",
+    includeCvSignature: true,
+    admin: {
+      subject: "Nouveau contact de {{name}} : {{subject}}",
+      bodyHtml: `<p style="margin:0 0 14px;font-size:14px;color:#18181b;line-height:1.6;">Salut Kylian,</p>
+<p style="margin:0 0 14px;font-size:14px;color:#3f3f46;line-height:1.6;"><strong>{{name}}</strong> (<a href="mailto:{{email}}" style="color:#10b981;text-decoration:none;">{{email}}</a>) vient de t'écrire le {{date}} à propos de <strong>{{subject}}</strong> :</p>
+<blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #10b981;color:#27272a;font-size:14px;line-height:1.6;white-space:pre-line;">{{message}}</blockquote>
+<p style="margin:0;font-size:12px;color:#71717a;">Réponds directement à cet e-mail pour échanger avec {{name}}.</p>`,
+      bodyText: `Nouveau message de {{name}} ({{email}}) le {{date}}\nSujet : {{subject}}\n\n{{message}}`,
+    },
+    user: {
+      subject: "Merci pour ton message, {{name}} !",
+      bodyHtml: `<p style="margin:0 0 14px;font-size:14px;color:#18181b;line-height:1.6;">Bonjour {{name}},</p>
+<p style="margin:0 0 14px;font-size:14px;color:#3f3f46;line-height:1.6;">Merci beaucoup de m'avoir contacté concernant <strong>{{subject}}</strong>. Ton message est bien enregistré (le {{date}}) et je reviendrai vers toi très vite.</p>
+<p style="margin:0 0 16px;font-size:13px;color:#52525b;line-height:1.6;">Pour rappel, voici ce que tu m'as envoyé :</p>
+<blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #10b981;color:#27272a;font-size:13px;line-height:1.6;white-space:pre-line;">{{message}}</blockquote>
+<p style="margin:0;font-size:13px;color:#3f3f46;">À très bientôt,<br/><a href="{{siteUrl}}" style="color:#10b981;text-decoration:none;font-weight:600;">{{siteUrl}}</a></p>`,
+      bodyText: `Bonjour {{name}},\n\nMerci pour ton message concernant « {{subject}} » ({{date}}). Je te répondrai très vite !\n\nRappel :\n{{message}}\n\n{{siteUrl}}`,
+    },
+  },
+];
+
+export function normalizeEmailPair(raw: unknown): EmailTemplatePair {
+  const fallback = DEFAULT_EMAIL_PAIRS[0];
+  if (!raw || typeof raw !== "object") {
+    return structuredClone(fallback);
+  }
+  const r = raw as Record<string, unknown>;
+  const rawAdmin =
+    r.admin && typeof r.admin === "object"
+      ? (r.admin as Record<string, unknown>)
+      : {};
+  const rawUser =
+    r.user && typeof r.user === "object"
+      ? (r.user as Record<string, unknown>)
+      : {};
+
+  return {
+    id: String(r.id ?? r._id ?? `pair-${Date.now()}`).trim().slice(0, 64),
+    name: String(r.name ?? "Nouveau duo").trim().slice(0, 100) || "Nouveau duo",
+    description: String(r.description ?? "").trim().slice(0, 240),
+    isActive: typeof r.isActive === "boolean" ? r.isActive : true,
+    accentColor: sanitizeHexColor(String(r.accentColor ?? fallback.accentColor)),
+    includeCvSignature:
+      typeof r.includeCvSignature === "boolean" ? r.includeCvSignature : false,
+    admin: {
+      subject:
+        String(rawAdmin.subject ?? fallback.admin.subject)
+          .trim()
+          .slice(0, 200) || fallback.admin.subject,
+      bodyHtml:
+        String(rawAdmin.bodyHtml ?? fallback.admin.bodyHtml)
+          .trim()
+          .slice(0, 12000) || fallback.admin.bodyHtml,
+      bodyText: String(rawAdmin.bodyText ?? fallback.admin.bodyText)
+        .trim()
+        .slice(0, 8000),
+    },
+    user: {
+      subject:
+        String(rawUser.subject ?? fallback.user.subject)
+          .trim()
+          .slice(0, 200) || fallback.user.subject,
+      bodyHtml:
+        String(rawUser.bodyHtml ?? fallback.user.bodyHtml)
+          .trim()
+          .slice(0, 12000) || fallback.user.bodyHtml,
+      bodyText: String(rawUser.bodyText ?? fallback.user.bodyText)
+        .trim()
+        .slice(0, 8000),
+    },
+    updatedAt:
+      r.updatedAt instanceof Date
+        ? r.updatedAt.toISOString()
+        : typeof r.updatedAt === "string"
+          ? r.updatedAt
+          : undefined,
+  };
+}
+
 /**
- * Compile un template d'e-mail avec le design global et les variables
- * utilisateur **strictement échappées** contre toute injection HTML.
+ * Compile un modèle d'e-mail (issu d'un duo ou d'un template simple) avec
+ * le design global, les variables **échappées** et la signature CV optionnelle.
  */
 export function renderEmailTemplate(
-  template: EmailTemplate,
+  template: EmailTemplate | EmailPairSide,
   design: EmailGlobalDesign,
-  variables: Record<string, string>
+  variables: Record<string, string>,
+  options: { accentOverride?: string; cvSignatureHtml?: string } = {}
 ): { subject: string; html: string; text: string } {
-  const accent = sanitizeHexColor(design.accentColor);
+  const accent = sanitizeHexColor(options.accentOverride || design.accentColor);
   const subject = interpolateVariables(template.subject, variables, false);
   const innerHtml = interpolateVariables(template.bodyHtml, variables, true);
 
   const logoHtml = design.logoUrl
     ? `<img src="${escapeHtml(design.logoUrl)}" alt="${escapeHtml(design.senderName)}" width="36" height="36" style="display:block;border-radius:8px;object-fit:contain;margin-right:12px;" />`
     : "";
+
+  const signatureBlock = options.cvSignatureHtml
+    ? `<div style="margin-top:24px;padding-top:18px;border-top:1px solid #e4e4e7;">${options.cvSignatureHtml}</div>`
+    : design.signature
+      ? `<div style="margin-top:24px;padding-top:16px;border-top:1px solid #e4e4e7;font-size:13px;font-weight:600;color:#27272a;">${escapeHtml(design.signature)}</div>`
+      : "";
 
   const html = `<!DOCTYPE html>
 <html lang="fr">
@@ -259,7 +388,7 @@ export function renderEmailTemplate(
   <title>${escapeHtml(subject)}</title>
 </head>
 <body style="margin:0;padding:24px 12px;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;">
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e4e4e7;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;margin:0 auto;border-collapse:collapse;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e4e4e7;">
     <tr>
       <td style="background-color:#09090b;background-image:linear-gradient(to right,rgba(255,255,255,0.06) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,0.06) 1px,transparent 1px);background-size:22px 22px;padding:18px 24px;border-bottom:3px solid ${accent};">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
@@ -275,7 +404,7 @@ export function renderEmailTemplate(
     <tr>
       <td style="padding:26px 24px;">
         ${innerHtml}
-        ${design.signature ? `<div style="margin-top:24px;padding-top:16px;border-top:1px solid #e4e4e7;font-size:13px;font-weight:600;color:#27272a;">${escapeHtml(design.signature)}</div>` : ""}
+        ${signatureBlock}
       </td>
     </tr>
     ${
