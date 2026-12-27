@@ -90,6 +90,42 @@
     border-radius: 0 !important;
     box-shadow: none !important;
   }
+
+  /* Export PDF A4 multi-pages de la charte graphique (sans affecter le CV) */
+  @page brandbook {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body:has(#brand-book-printable) {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  #brand-book-printable {
+    page: brandbook;
+    width: 100% !important;
+    max-width: none !important;
+    color: #18181b !important;
+  }
+
+  #brand-book-printable,
+  #brand-book-printable * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #brand-book-printable .print-break-before {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  #brand-book-printable .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
 }
 
 @theme inline {
