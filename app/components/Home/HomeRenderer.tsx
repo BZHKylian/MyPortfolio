@@ -1007,6 +1007,16 @@ export default function HomeRenderer({
               ) : (
                 renderSkillGroup(displayed)
               )}
+
+              <div className={`mt-6 ${alignCentered ? "text-center" : ""}`}>
+                <Link
+                  href="/skills"
+                  className={`inline-flex items-center gap-2 border px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5 ${radii.btn} ${accent.outlineButton}`}
+                >
+                  <span>Explorer toutes les compétences</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
           </section>
         );
