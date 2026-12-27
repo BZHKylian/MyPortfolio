@@ -205,6 +205,26 @@ body {
   }
 }
 
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes gradientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 .animate-page-in {
   animation: pageFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -222,12 +242,61 @@ body {
   animation: subtleGlowPulse 3.6s ease-in-out infinite;
 }
 
+.animate-float-slow {
+  animation: floatSlow 6.5s ease-in-out infinite;
+}
+
+.animate-gradient-x {
+  background-size: 200% 200%;
+  animation: gradientShift 7s ease-in-out infinite;
+}
+
+/* Effet d'élévation et de reflet discret sur les cartes interactives */
+.card-interactive {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-3px);
+}
+
+.card-interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.09) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.card-interactive:hover::after {
+  transform: translateX(120%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in,
   .animate-bar-grow,
   .animate-panel-in,
-  .animate-glow-pulse {
+  .animate-glow-pulse,
+  .animate-float-slow,
+  .animate-gradient-x {
     animation: none !important;
+  }
+
+  .card-interactive,
+  .card-interactive::after {
+    transition: none !important;
   }
 }
 

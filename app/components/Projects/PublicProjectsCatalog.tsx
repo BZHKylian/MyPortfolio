@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
 import ThemeImage from "@/app/components/Theme/ThemeImage";
+import Reveal from "@/app/components/Motion/Reveal";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
 import {
@@ -405,12 +406,16 @@ export default function PublicProjectsCatalog({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((project) => (
-              <Link
+            {filtered.map((project, idx) => (
+              <Reveal
                 key={project.publicId}
-                href={`/projets?id=${encodeURIComponent(project.publicId)}`}
-                className={`group flex min-w-0 flex-col overflow-hidden ${cardRadius} ${cardStyle} ${hoverCls}`}
+                delayMs={Math.min(idx * 55, 320)}
+                className="flex"
               >
+                <Link
+                  href={`/projets?id=${encodeURIComponent(project.publicId)}`}
+                  className={`card-interactive group flex w-full min-w-0 flex-col overflow-hidden ${cardRadius} ${cardStyle} ${hoverCls}`}
+                >
                 <div className="aspect-[16/9] w-full overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950">
                   <ThemeImage
                     src={project.imageUrl}
@@ -469,6 +474,7 @@ export default function PublicProjectsCatalog({
                   </div>
                 </div>
               </Link>
+              </Reveal>
             ))}
           </div>
         )}

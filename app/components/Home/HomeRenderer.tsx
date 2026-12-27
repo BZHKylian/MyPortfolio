@@ -7,6 +7,7 @@ import ThemeImage from "@/app/components/Theme/ThemeImage";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
 import Reveal from "@/app/components/Motion/Reveal";
+import CountUp from "@/app/components/Motion/CountUp";
 import {
   HomeCardStyle,
   HomeConfig,
@@ -445,7 +446,7 @@ export default function HomeRenderer({
                 <h1 className="break-words text-3xl font-bold leading-tight tracking-tight text-neutral-900 @md:text-4xl @3xl:text-5xl @5xl:text-6xl dark:text-neutral-50">
                   {section.title}{" "}
                   {section.highlightedWord && (
-                    <span className={accent.gradientText}>
+                    <span className={`${accent.gradientText} animate-gradient-x`}>
                       {section.highlightedWord}
                     </span>
                   )}
@@ -497,7 +498,7 @@ export default function HomeRenderer({
                 >
                   {heroImg || heroImgDark ? (
                     <div
-                      className={`overflow-hidden border bg-neutral-100 p-2 shadow-xl dark:bg-neutral-900 ${shapeCls} ${accent.ring}`}
+                      className={`animate-float-slow overflow-hidden border bg-neutral-100 p-2 shadow-xl dark:bg-neutral-900 ${shapeCls} ${accent.ring}`}
                     >
                       <ThemeImage
                         src={heroImg}
@@ -545,12 +546,12 @@ export default function HomeRenderer({
                 {section.items.map((item) => (
                   <div
                     key={item.id}
-                    className={`p-5 text-center @3xl:p-6 ${radii.card} ${cardCls}`}
+                    className={`card-interactive p-5 text-center @3xl:p-6 ${radii.card} ${cardCls}`}
                   >
                     <p
                       className={`text-2xl font-bold tracking-tight @3xl:text-3xl ${accent.text}`}
                     >
-                      {item.value}
+                      <CountUp value={item.value} />
                     </p>
                     <p className="mt-1 text-xs font-medium text-neutral-600 dark:text-neutral-400">
                       {item.label}
@@ -664,7 +665,7 @@ export default function HomeRenderer({
                 {section.cards.map((card) => (
                   <article
                     key={card.id}
-                    className={`p-5 transition hover:-translate-y-0.5 @3xl:p-6 ${radii.card} ${cardCls}`}
+                    className={`card-interactive p-5 @3xl:p-6 ${radii.card} ${cardCls}`}
                   >
                     {card.title && (
                       <h3 className="text-sm font-semibold text-neutral-900 @3xl:text-base dark:text-neutral-50">
@@ -747,7 +748,7 @@ export default function HomeRenderer({
                     return (
                     <article
                       key={project.publicId || project._id}
-                      className={`group flex min-w-0 flex-col overflow-hidden ${hoverCls} ${radii.card} ${cardCls}`}
+                      className={`card-interactive group flex min-w-0 flex-col overflow-hidden ${hoverCls} ${radii.card} ${cardCls}`}
                     >
                       {section.showImage && (
                         <a
