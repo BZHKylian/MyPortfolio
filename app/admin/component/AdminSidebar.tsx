@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { href: "/home", label: "Page d'accueil" },
   { href: "/projects", label: "Projets" },
   { href: "/cv", label: "CV & Signature" },
+  { href: "/emails", label: "E-mails & SMTP" },
   { href: "/messages", label: "Messages", badge: "New" },
   { href: "/skills", label: "Compétences" },
 ];
