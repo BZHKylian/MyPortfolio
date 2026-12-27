@@ -369,7 +369,7 @@ html.custom-cursor-active [contenteditable="true"] {
   border-color: #d4d4d8 !important;
 }
 
-:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-white"]:not([class*="bg-indigo-6"]):not([class*="bg-emerald-6"]):not([class*="bg-rose-6"]):not([class*="bg-sky-6"]):not([class*="bg-violet-6"]):not([class*="bg-amber-6"]):not([class*="bg-gradient"]):not([class*="bg-[#5865F2]"]):not([class*="bg-indigo-5"]):not([class*="bg-rose-5"]):not([class*="bg-emerald-5"]),
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-white"],
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-100"],
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-200"],
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-300"],
@@ -383,26 +383,37 @@ html.custom-cursor-active [contenteditable="true"] {
   color: #18181b !important;
 }
 
-/* Garde le texte blanc sur les boutons et badges pleins colorés */
+/* Garde le texte blanc UNIQUEMENT sur les vrais fonds pleins opaques
+   (exclut les variantes translucides /10, /15, /20, /30 et les cartes from-zinc-*). */
 :root:not(.dark) :is(.admin-shell, .admin-shell *) :is(
-  [class*="bg-indigo-6"],
-  [class*="bg-emerald-6"],
-  [class*="bg-rose-6"],
-  [class*="bg-sky-6"],
-  [class*="bg-violet-6"],
-  [class*="bg-amber-6"],
-  [class*="bg-gradient"],
-  [class*="bg-[#5865F2]"]
+  .bg-indigo-600,
+  .bg-emerald-600,
+  .bg-rose-600,
+  .bg-sky-600,
+  .bg-violet-600,
+  .bg-amber-600,
+  .bg-red-600,
+  .from-indigo-600,
+  .from-violet-600,
+  .from-emerald-600,
+  .from-rose-600,
+  .from-sky-600,
+  .bg-\[\#5865F2\]
 ),
 :root:not(.dark) :is(.admin-shell, .admin-shell *) :is(
-  [class*="bg-indigo-6"],
-  [class*="bg-emerald-6"],
-  [class*="bg-rose-6"],
-  [class*="bg-sky-6"],
-  [class*="bg-violet-6"],
-  [class*="bg-amber-6"],
-  [class*="bg-gradient"],
-  [class*="bg-[#5865F2]"]
+  .bg-indigo-600,
+  .bg-emerald-600,
+  .bg-rose-600,
+  .bg-sky-600,
+  .bg-violet-600,
+  .bg-amber-600,
+  .bg-red-600,
+  .from-indigo-600,
+  .from-violet-600,
+  .from-emerald-600,
+  .from-rose-600,
+  .from-sky-600,
+  .bg-\[\#5865F2\]
 ) * {
   color: #ffffff !important;
 }
