@@ -102,11 +102,18 @@ export default function ProjectModal({
     return initial.length <= 2 ? initial.map((b) => b.id) : [];
   });
 
-  // Fichier image de couverture
+  // Fichiers images de couverture (thème clair + variante sombre optionnelle)
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
   const [removeCover, setRemoveCover] = useState(false);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [coverDarkFile, setCoverDarkFile] = useState<File | null>(null);
+  const [coverDarkPreviewUrl, setCoverDarkPreviewUrl] = useState<string | null>(
+    null
+  );
+  const [removeCoverDark, setRemoveCoverDark] = useState(false);
+  const coverDarkInputRef = useRef<HTMLInputElement | null>(null);
 
   // Fichiers images des blocs (indexés par block.id)
   const [blockFiles, setBlockFiles] = useState<Record<string, File>>({});
@@ -115,6 +122,7 @@ export default function ProjectModal({
   >({});
 
   const liveCoverUrlRef = useRef<string | null>(null);
+  const liveCoverDarkUrlRef = useRef<string | null>(null);
   const liveBlockUrlsRef = useRef<Record<string, string>>({});
 
   const [submitting, setSubmitting] = useState(false);
@@ -125,12 +133,19 @@ export default function ProjectModal({
   }, [coverPreviewUrl]);
 
   useEffect(() => {
+    liveCoverDarkUrlRef.current = coverDarkPreviewUrl;
+  }, [coverDarkPreviewUrl]);
+
+  useEffect(() => {
     liveBlockUrlsRef.current = blockPreviewUrls;
   }, [blockPreviewUrls]);
 
   useEffect(() => {
     return () => {
       if (liveCoverUrlRef.current) URL.revokeObjectURL(liveCoverUrlRef.current);
+      if (liveCoverDarkUrlRef.current) {
+        URL.revokeObjectURL(liveCoverDarkUrlRef.current);
+      }
       for (const url of Object.values(liveBlockUrlsRef.current)) {
         URL.revokeObjectURL(url);
       }
@@ -208,6 +223,23 @@ export default function ProjectModal({
     if (coverInputRef.current) coverInputRef.current.value = "";
   }
 
+  function handleCoverDarkChange(e: ChangeEvent<HTMLInputElement>) {
+    const selected = e.target.files?.[0] ?? null;
+    setFeedback(null);
+    if (coverDarkPreviewUrl) URL.revokeObjectURL(coverDarkPreviewUrl);
+    setCoverDarkFile(selected);
+    setCoverDarkPreviewUrl(selected ? URL.createObjectURL(selected) : null);
+    if (selected) setRemoveCoverDark(false);
+  }
+
+  function handleClearCoverDark() {
+    if (coverDarkPreviewUrl) URL.revokeObjectURL(coverDarkPreviewUrl);
+    setCoverDarkPreviewUrl(null);
+    setCoverDarkFile(null);
+    setRemoveCoverDark(true);
+    if (coverDarkInputRef.current) coverDarkInputRef.current.value = "";
+  }
+
   function handleSelectBlockFile(blockId: string, file: File | null) {
     setBlockPreviewUrls((prev) => {
       if (prev[blockId]) URL.revokeObjectURL(prev[blockId]);
@@ -252,6 +284,9 @@ export default function ProjectModal({
 
   const activeCoverPreview =
     coverPreviewUrl || (!removeCover ? editingProject?.imageUrl || null : null);
+  const activeCoverDarkPreview =
+    coverDarkPreviewUrl ||
+    (!removeCoverDark ? editingProject?.imageUrlDark || null : null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -363,6 +398,12 @@ export default function ProjectModal({
       }
       if (coverFile) {
         formData.append("image", coverFile);
+      }
+      if (removeCoverDark && !coverDarkFile) {
+        formData.append("removeImageDark", "true");
+      }
+      if (coverDarkFile) {
+        formData.append("imageDark", coverDarkFile);
       }
 
       const activeBlockIds = new Set(blocks.map((b) => b.id));
@@ -642,52 +683,100 @@ export default function ProjectModal({
                   )}
                 </div>
 
-                {/* Image de couverture */}
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                    Image de couverture (PNG, JPG, WebP, AVIF, SVG — max 5 Mo,
-                    optionnel)
-                  </label>
-                  <input
-                    ref={coverInputRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
-                    onChange={handleCoverChange}
-                    className="block w-full cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-400 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-indigo-300 hover:file:bg-indigo-500/25"
-                  />
+                {/* Images de couverture (clair / sombre + fallback logo) */}
+                <div className="space-y-2.5">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300">
+                      Images de couverture (AVIF/WebP auto — max 5 Mo)
+                    </label>
+                    <p className="mt-0.5 text-[11px] text-zinc-500">
+                      Une seule image suffit si elle passe sur les deux thèmes.
+                      Sans image, le logo du portfolio (adapté au thème) est
+                      utilisé automatiquement.
+                    </p>
+                  </div>
 
-                  {activeCoverPreview && (
-                    <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <img
-                          src={activeCoverPreview}
-                          alt="Aperçu"
-                          loading="lazy"
-                          decoding="async"
-                          className="h-14 w-24 shrink-0 rounded-lg border border-zinc-800 bg-zinc-900 object-cover"
-                        />
-                        <div className="min-w-0 text-xs">
-                          <p className="truncate font-medium text-zinc-200">
-                            {coverFile
-                              ? coverFile.name
-                              : "Image actuelle conservée"}
-                          </p>
-                          <p className="truncate text-zinc-500">
-                            {coverFile
-                              ? `${Math.round(coverFile.size / 1024)} Ko`
-                              : editingProject?.imageUrl}
-                          </p>
-                        </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {/* Couverture thème clair */}
+                    <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
+                      <label className="block text-[11px] font-semibold text-zinc-200">
+                        Image thème clair
+                      </label>
+                      <div className="flex h-24 items-center justify-center overflow-hidden rounded-lg border border-neutral-200 bg-white">
+                        {activeCoverPreview ? (
+                          <img
+                            src={activeCoverPreview}
+                            alt="Aperçu couverture clair"
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src="/assets/image/logo/logo_light.png"
+                            alt="Logo fallback clair"
+                            className="h-12 w-12 object-contain opacity-30"
+                          />
+                        )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleClearCover}
-                        className="shrink-0 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-400 transition hover:bg-rose-500/20"
-                      >
-                        Retirer
-                      </button>
+                      <input
+                        ref={coverInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                        onChange={handleCoverChange}
+                        className="block w-full cursor-pointer text-[10px] text-zinc-400 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:px-2.5 file:py-1 file:text-[10px] file:font-medium file:text-indigo-300"
+                      />
+                      {activeCoverPreview && (
+                        <button
+                          type="button"
+                          onClick={handleClearCover}
+                          className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[10px] font-medium text-rose-400 hover:bg-rose-500/20"
+                        >
+                          Retirer
+                        </button>
+                      )}
                     </div>
-                  )}
+
+                    {/* Couverture thème sombre */}
+                    <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
+                      <label className="block text-[11px] font-semibold text-zinc-200">
+                        Image thème sombre
+                      </label>
+                      <div className="flex h-24 items-center justify-center overflow-hidden rounded-lg border border-zinc-800 bg-[#09090b]">
+                        {activeCoverDarkPreview ? (
+                          <img
+                            src={activeCoverDarkPreview}
+                            alt="Aperçu couverture sombre"
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src="/assets/image/logo/logo_dark.png"
+                            alt="Logo fallback sombre"
+                            className="h-12 w-12 object-contain opacity-30"
+                          />
+                        )}
+                      </div>
+                      <input
+                        ref={coverDarkInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                        onChange={handleCoverDarkChange}
+                        className="block w-full cursor-pointer text-[10px] text-zinc-400 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:px-2.5 file:py-1 file:text-[10px] file:font-medium file:text-indigo-300"
+                      />
+                      {activeCoverDarkPreview && (
+                        <button
+                          type="button"
+                          onClick={handleClearCoverDark}
+                          className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[10px] font-medium text-rose-400 hover:bg-rose-500/20"
+                        >
+                          Retirer
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Options */}

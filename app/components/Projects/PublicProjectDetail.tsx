@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import ThemeImage from "@/app/components/Theme/ThemeImage";
 import {
   CalloutVariant,
   PROJECT_BLOCK_REGISTRY,
@@ -527,10 +528,12 @@ export default function PublicProjectDetail({
 
         {/* En-tête du projet */}
         <header className={`overflow-hidden ${cardRadius} ${cardCls}`}>
-          {project.imageUrl && (
-            <img
+          {(project.imageUrl || project.imageUrlDark) && (
+            <ThemeImage
               src={project.imageUrl}
+              darkSrc={project.imageUrlDark}
               alt={project.title}
+              loading="eager"
               decoding="async"
               fetchPriority="high"
               className="max-h-[26rem] w-full border-b border-neutral-200 object-cover dark:border-neutral-800"

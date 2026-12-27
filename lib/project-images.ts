@@ -84,6 +84,7 @@ export interface ParsedProjectPayload {
   repoUrl: string;
   liveUrl: string;
   imageUrl: string;
+  imageUrlDark: string;
   published: boolean;
   featured: boolean;
   showOnCv: boolean;
@@ -92,7 +93,7 @@ export interface ParsedProjectPayload {
 
 export async function parseProjectFormData(
   formData: FormData,
-  options: { existingImageUrl?: string } = {}
+  options: { existingImageUrl?: string; existingImageUrlDark?: string } = {}
 ): Promise<{ data?: ParsedProjectPayload; error?: string }> {
   const title = String(formData.get("title") ?? "").trim();
   const summary = String(formData.get("summary") ?? "").trim();
@@ -109,6 +110,7 @@ export async function parseProjectFormData(
   const featured = formData.get("featured") === "true";
   const showOnCv = formData.get("showOnCv") === "true";
   const removeImage = formData.get("removeImage") === "true";
+  const removeImageDark = formData.get("removeImageDark") === "true";
 
   if (!title) {
     return { error: "Le titre du projet est obligatoire." };
@@ -158,8 +160,21 @@ export async function parseProjectFormData(
   const coverFile =
     coverEntry instanceof File && coverEntry.size > 0 ? coverEntry : null;
   if (coverFile) {
-    const coverErr = validateImageFile(coverFile, "L'image de couverture");
+    const coverErr = validateImageFile(coverFile, "L'image de couverture (clair)");
     if (coverErr) return { error: coverErr };
+  }
+
+  const coverDarkEntry = formData.get("imageDark");
+  const coverDarkFile =
+    coverDarkEntry instanceof File && coverDarkEntry.size > 0
+      ? coverDarkEntry
+      : null;
+  if (coverDarkFile) {
+    const coverDarkErr = validateImageFile(
+      coverDarkFile,
+      "L'image de couverture (sombre)"
+    );
+    if (coverDarkErr) return { error: coverDarkErr };
   }
 
   const pendingBlockImages = new Map<string, File>();
@@ -188,6 +203,14 @@ export async function parseProjectFormData(
     if (coverFile) {
       imageUrl = await saveProjectImage(coverFile, title);
       newlySavedUrls.push(imageUrl);
+    }
+
+    let imageUrlDark = removeImageDark
+      ? ""
+      : options.existingImageUrlDark ?? "";
+    if (coverDarkFile) {
+      imageUrlDark = await saveProjectImage(coverDarkFile, `${title}-dark`);
+      newlySavedUrls.push(imageUrlDark);
     }
 
     const finalBlocks: ProjectBlock[] = [];
@@ -227,6 +250,7 @@ export async function parseProjectFormData(
         repoUrl,
         liveUrl,
         imageUrl,
+        imageUrlDark,
         published,
         featured,
         showOnCv,

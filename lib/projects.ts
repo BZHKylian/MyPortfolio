@@ -72,6 +72,7 @@ export interface ProjectItem {
   repoUrl: string;
   liveUrl: string;
   imageUrl: string;
+  imageUrlDark: string;
   published: boolean;
   featured: boolean;
   showOnCv: boolean;
@@ -234,6 +235,7 @@ export function parseExtraLinks(
 
 export function collectProjectLocalImageUrls(project: {
   imageUrl?: string;
+  imageUrlDark?: string;
   blocks?: readonly ProjectBlock[];
 }): Set<string> {
   const urls = collectBlockLocalImageUrls(project.blocks ?? []);
@@ -242,6 +244,12 @@ export function collectProjectLocalImageUrls(project: {
     project.imageUrl.startsWith(PROJECT_IMAGE_PREFIX)
   ) {
     urls.add(project.imageUrl);
+  }
+  if (
+    project.imageUrlDark &&
+    project.imageUrlDark.startsWith(PROJECT_IMAGE_PREFIX)
+  ) {
+    urls.add(project.imageUrlDark);
   }
   return urls;
 }
@@ -347,6 +355,7 @@ export function serializeProject(doc: Record<string, unknown>): ProjectItem {
     repoUrl: String(doc.repoUrl ?? ""),
     liveUrl: String(doc.liveUrl ?? ""),
     imageUrl: String(doc.imageUrl ?? ""),
+    imageUrlDark: String(doc.imageUrlDark ?? ""),
     published: Boolean(doc.published),
     featured: Boolean(doc.featured),
     showOnCv: Boolean(doc.showOnCv),

@@ -199,6 +199,7 @@ export async function getHomeDynamicData(): Promise<{
             categories: p.categories,
             technologies: p.technologies,
             imageUrl: p.imageUrl,
+            imageUrlDark: p.imageUrlDark,
             repoUrl: p.repoUrl,
             liveUrl: p.liveUrl,
             featured: p.featured,

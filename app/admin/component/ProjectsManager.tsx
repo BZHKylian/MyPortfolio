@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
+import ThemeImage from "@/app/components/Theme/ThemeImage";
 import { PROJECT_BLOCK_REGISTRY } from "@/lib/project-blocks";
 import {
   PROJECT_CATEGORIES,
@@ -306,21 +307,16 @@ export default function ProjectsManager({
                 className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-800/80 bg-gradient-to-b from-zinc-900/70 to-zinc-950/80 transition duration-200 hover:-translate-y-0.5 hover:border-indigo-500/40 hover:shadow-xl hover:shadow-indigo-950/25"
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-zinc-800/80 bg-zinc-950">
-                  {project.imageUrl ? (
-                    <img
-                      src={project.imageUrl}
-                      alt={project.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-zinc-900 to-zinc-950 text-zinc-600">
-                      <span className="text-[11px] font-medium">
-                        Aucune image de couverture
-                      </span>
-                    </div>
-                  )}
+                  <ThemeImage
+                    src={project.imageUrl}
+                    darkSrc={project.imageUrlDark}
+                    alt={project.title}
+                    fallbackToLogo
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    logoClassName="h-full w-full object-contain p-10 opacity-30"
+                  />
 
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                     <span

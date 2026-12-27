@@ -53,6 +53,7 @@ export async function PATCH(
     const formData = await req.formData();
     const parsed = await parseProjectFormData(formData, {
       existingImageUrl: previousSerialized.imageUrl,
+      existingImageUrlDark: previousSerialized.imageUrlDark,
     });
     if (parsed.error || !parsed.data) {
       return NextResponse.json(

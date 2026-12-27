@@ -753,19 +753,16 @@ export default function HomeRenderer({
                           href={detailHref}
                           className="block aspect-[16/9] w-full overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950"
                         >
-                          {project.imageUrl ? (
-                            <img
-                              src={project.imageUrl}
-                              alt={project.title}
-                              loading="lazy"
-                              decoding="async"
-                              className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-xs font-medium text-neutral-400 dark:text-neutral-600">
-                              Aperçu
-                            </div>
-                          )}
+                          <ThemeImage
+                            src={project.imageUrl}
+                            darkSrc={project.imageUrlDark}
+                            alt={project.title}
+                            fallbackToLogo
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                            logoClassName="h-full w-full object-contain p-10 opacity-25"
+                          />
                         </a>
                       )}
 
