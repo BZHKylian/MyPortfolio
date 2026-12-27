@@ -158,18 +158,81 @@ export function parsePeriodSpan(
   return { start: fallbackYear, end: fallbackYear + 0.5, hasParsedSpan: false };
 }
 
+const FORMATION_KEYWORDS = [
+  "baccalaureat",
+  "bac ",
+  "bac.",
+  "but ",
+  "bts ",
+  "dut ",
+  "licence",
+  "bachelor",
+  "master",
+  "diplome",
+  "formation",
+  "etude",
+  "lycee",
+  "universite",
+  "iut",
+  "ecole",
+  "scolarite",
+  "certif",
+];
+
+const EXPERIENCE_KEYWORDS = [
+  "stage",
+  "alternance",
+  "apprentissage",
+  "emploi",
+  "cdi",
+  "cdd",
+  "interim",
+  "developpeur",
+  "technicien",
+  "ingenieur",
+  "mission",
+  "entreprise",
+];
+
 function classifySection(title: string, subtitle: string): ParcoursKind {
   const key = normalizeText(`${title} ${subtitle}`);
-  if (
+  const hasFormation =
     key.includes("formation") ||
     key.includes("etude") ||
     key.includes("diplome") ||
     key.includes("education") ||
-    key.includes("scolarite")
-  ) {
-    return "formation";
-  }
+    key.includes("scolarite");
+  const hasExperience =
+    key.includes("experience") ||
+    key.includes("stage") ||
+    key.includes("pro");
+
+  // Si la section mélange explicitement les deux, on s'appuiera sur chaque item
+  if (hasFormation && !hasExperience) return "formation";
   return "experience";
+}
+
+function classifyItem(
+  item: { title: string; organization: string; description: string },
+  sectionKind: ParcoursKind
+): ParcoursKind {
+  const text = ` ${normalizeText(`${item.title} ${item.organization} ${item.description}`)} `;
+  const isExp = EXPERIENCE_KEYWORDS.some((kw) => text.includes(kw));
+  const isForm = FORMATION_KEYWORDS.some((kw) => text.includes(kw));
+
+  if (isExp && !isForm) return "experience";
+  if (isForm && !isExp) return "formation";
+  if (isExp && isForm) {
+    // Ex. "Stage développeur" mentionnant l'école dans la description : priorité au titre
+    const titleNorm = ` ${normalizeText(item.title)} `;
+    if (EXPERIENCE_KEYWORDS.some((kw) => titleNorm.includes(kw))) {
+      return "experience";
+    }
+    if (FORMATION_KEYWORDS.some((kw) => titleNorm.includes(kw))) {
+      return "formation";
+    }
+  }
+  return sectionKind;
 }
 
 /**
@@ -187,13 +250,15 @@ export function buildParcoursEntries(
     const sectionKind = classifySection(section.title, section.subtitle);
 
     for (const item of section.items) {
+      const kind = classifyItem(item, sectionKind);
       const span = parsePeriodSpan(item.period, 2025, {
-        isFormation: sectionKind === "formation",
+        isFormation: kind === "formation",
       });
       entries.push({
         id: item.id,
-        kind: sectionKind,
-        sectionTitle: section.title || (sectionKind === "formation" ? "Formation" : "Expérience"),
+        kind,
+        sectionTitle:
+          section.title || (kind === "formation" ? "Formation" : "Expérience"),
         title: item.title,
         organization: item.organization,
         period: item.period,
