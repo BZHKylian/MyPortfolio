@@ -1640,6 +1640,7 @@ export interface HomeProjectSummary {
   categories: string[];
   technologies: string[];
   imageUrl: string;
+  imageUrlDark?: string;
   repoUrl: string;
   liveUrl: string;
   featured: boolean;

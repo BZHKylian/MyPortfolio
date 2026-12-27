@@ -62,6 +62,7 @@ async function AdminSkillsContent() {
       level: String(s.level ?? ""),
       description: String(s.description ?? ""),
       imageUrl: String(s.imageUrl ?? ""),
+      imageUrlDark: String(s.imageUrlDark ?? ""),
     };
   });
 

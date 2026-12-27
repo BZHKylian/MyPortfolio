@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import ThemeLogo from "@/app/components/Theme/ThemeLogo";
+import ThemeImage from "@/app/components/Theme/ThemeImage";
 import AnnouncementBanner from "@/app/components/Home/AnnouncementBanner";
 import CompanionPopup from "@/app/components/Home/CompanionPopup";
 import {
@@ -411,19 +412,16 @@ export default function PublicProjectsCatalog({
                 className={`group flex min-w-0 flex-col overflow-hidden ${cardRadius} ${cardStyle} ${hoverCls}`}
               >
                 <div className="aspect-[16/9] w-full overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950">
-                  {project.imageUrl ? (
-                    <img
-                      src={project.imageUrl}
-                      alt={project.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs font-medium text-neutral-400 dark:text-neutral-600">
-                      Aperçu
-                    </div>
-                  )}
+                  <ThemeImage
+                    src={project.imageUrl}
+                    darkSrc={project.imageUrlDark}
+                    alt={project.title}
+                    fallbackToLogo
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    logoClassName="h-full w-full object-contain p-10 opacity-25"
+                  />
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">

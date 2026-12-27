@@ -90,53 +90,61 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!(file instanceof File) || file.size === 0) {
-      return NextResponse.json(
-        { error: "Une image est requise." },
-        { status: 400 }
-      );
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json(
-        { error: "L'image dépasse la taille maximale de 2 Mo." },
-        { status: 400 }
-      );
-    }
-
-    const ext = ALLOWED_MIME_TYPES[file.type];
-    if (!ext) {
-      return NextResponse.json(
-        {
-          error: "Format non supporté. Utilise PNG, JPG, WebP, AVIF ou SVG.",
-        },
-        { status: 400 }
-      );
-    }
-
+    let imageUrl = "";
     const baseName = slugify(name) || "skill";
-    const imageUrl = await optimizeAndSaveImage({
-      file,
-      baseName,
-      fallbackExt: ext,
-      prefix: "/assets/image/skills/",
-      segments: ["skills"],
-    });
-    savedImageUrl = imageUrl;
+    if (file instanceof File && file.size > 0) {
+      if (file.size > MAX_FILE_SIZE) {
+        return NextResponse.json(
+          { error: "L'image claire dépasse la taille maximale de 2 Mo." },
+          { status: 400 }
+        );
+      }
 
-    // Variante sombre optionnelle (si absente, l'image claire sert aux deux thèmes)
+      const ext = ALLOWED_MIME_TYPES[file.type];
+      if (!ext) {
+        return NextResponse.json(
+          {
+            error: "Format non supporté. Utilise PNG, JPG, WebP, AVIF ou SVG.",
+          },
+          { status: 400 }
+        );
+      }
+
+      imageUrl = await optimizeAndSaveImage({
+        file,
+        baseName,
+        fallbackExt: ext,
+        prefix: "/assets/image/skills/",
+        segments: ["skills"],
+      });
+      savedImageUrl = imageUrl;
+    }
+
+    // Variante sombre optionnelle (si absente, l'image claire ou le logo sert de fallback)
     let imageUrlDark = "";
     const darkFile = formData.get("imageDark");
     if (darkFile instanceof File && darkFile.size > 0) {
-      if (darkFile.size <= MAX_FILE_SIZE && ALLOWED_MIME_TYPES[darkFile.type]) {
-        imageUrlDark = await optimizeAndSaveImage({
-          file: darkFile,
-          baseName: `${baseName}-dark`,
-          fallbackExt: ALLOWED_MIME_TYPES[darkFile.type],
-          prefix: "/assets/image/skills/",
-          segments: ["skills"],
-        });
+      if (darkFile.size > MAX_FILE_SIZE) {
+        return NextResponse.json(
+          { error: "L'image sombre dépasse la taille maximale de 2 Mo." },
+          { status: 400 }
+        );
       }
+      if (!ALLOWED_MIME_TYPES[darkFile.type]) {
+        return NextResponse.json(
+          {
+            error: "Format non supporté. Utilise PNG, JPG, WebP, AVIF ou SVG.",
+          },
+          { status: 400 }
+        );
+      }
+      imageUrlDark = await optimizeAndSaveImage({
+        file: darkFile,
+        baseName: `${baseName}-dark`,
+        fallbackExt: ALLOWED_MIME_TYPES[darkFile.type],
+        prefix: "/assets/image/skills/",
+        segments: ["skills"],
+      });
     }
 
     const client = await clientPromise;

@@ -863,16 +863,16 @@ export default function HomeRenderer({
                     key={skill._id}
                     className={`inline-flex items-center gap-2 border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-100 ${radii.btn}`}
                   >
-                    {(skill.imageUrl || skill.imageUrlDark) && (
                       <ThemeImage
                         src={skill.imageUrl}
                         darkSrc={skill.imageUrlDark}
                         alt={skill.name}
+                        fallbackToLogo
                         loading="lazy"
                         decoding="async"
                         className="h-4 w-4 object-contain"
+                        logoClassName="object-contain opacity-60"
                       />
-                    )}
                     <span>{skill.name}</span>
                     {showSkillLevel && skill.level && (
                       <span className="text-[10px] text-neutral-500">
@@ -896,20 +896,16 @@ export default function HomeRenderer({
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center border border-neutral-200 bg-white p-1.5 dark:border-neutral-800 dark:bg-neutral-950 ${radii.img}`}
                     >
-                      {skill.imageUrl || skill.imageUrlDark ? (
-                        <ThemeImage
-                          src={skill.imageUrl}
-                          darkSrc={skill.imageUrlDark}
-                          alt={skill.name}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-contain"
-                        />
-                      ) : (
-                        <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
-                          {skill.name.slice(0, 2).toUpperCase()}
-                        </span>
-                      )}
+                      <ThemeImage
+                        src={skill.imageUrl}
+                        darkSrc={skill.imageUrlDark}
+                        alt={skill.name}
+                        fallbackToLogo
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-contain"
+                        logoClassName="object-contain opacity-40"
+                      />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-neutral-900 dark:text-neutral-100">
@@ -937,20 +933,16 @@ export default function HomeRenderer({
                   <div
                     className={`flex h-10 w-10 items-center justify-center border border-neutral-200 bg-white p-2 @3xl:h-11 @3xl:w-11 dark:border-neutral-800 dark:bg-neutral-950 ${radii.img}`}
                   >
-                    {skill.imageUrl || skill.imageUrlDark ? (
-                      <ThemeImage
-                        src={skill.imageUrl}
-                        darkSrc={skill.imageUrlDark}
-                        alt={skill.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
-                        {skill.name.slice(0, 2).toUpperCase()}
-                      </span>
-                    )}
+                    <ThemeImage
+                      src={skill.imageUrl}
+                      darkSrc={skill.imageUrlDark}
+                      alt={skill.name}
+                      fallbackToLogo
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-contain"
+                      logoClassName="object-contain opacity-40"
+                    />
                   </div>
                   <p className="truncate text-xs font-semibold text-neutral-900 dark:text-neutral-100">
                     {skill.name}

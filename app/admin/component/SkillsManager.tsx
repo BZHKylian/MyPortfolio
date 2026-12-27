@@ -7,6 +7,7 @@ import {
   FormEvent,
   ChangeEvent,
 } from "react";
+import ThemeImage from "@/app/components/Theme/ThemeImage";
 
 export interface SkillItem {
   _id: string;
@@ -15,6 +16,7 @@ export interface SkillItem {
   level?: string;
   description?: string;
   imageUrl: string;
+  imageUrlDark?: string;
 }
 
 const CATEGORIES = [
@@ -197,6 +199,10 @@ export default function SkillsManager({
   const [description, setDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [removeLightImage, setRemoveLightImage] = useState(false);
+  const [darkFile, setDarkFile] = useState<File | null>(null);
+  const [darkPreviewUrl, setDarkPreviewUrl] = useState<string | null>(null);
+  const [removeDarkImage, setRemoveDarkImage] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -204,12 +210,14 @@ export default function SkillsManager({
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const darkFileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (darkPreviewUrl) URL.revokeObjectURL(darkPreviewUrl);
     };
-  }, [previewUrl]);
+  }, [previewUrl, darkPreviewUrl]);
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -249,9 +257,17 @@ export default function SkillsManager({
     setFile(null);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(null);
+    setRemoveLightImage(false);
+    setDarkFile(null);
+    if (darkPreviewUrl) URL.revokeObjectURL(darkPreviewUrl);
+    setDarkPreviewUrl(null);
+    setRemoveDarkImage(false);
     setFeedback(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
+    }
+    if (darkFileInputRef.current) {
+      darkFileInputRef.current.value = "";
     }
   }
 
@@ -298,6 +314,32 @@ export default function SkillsManager({
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setFile(selected);
     setPreviewUrl(selected ? URL.createObjectURL(selected) : null);
+    if (selected) setRemoveLightImage(false);
+  }
+
+  function handleDarkFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const selected = e.target.files?.[0] ?? null;
+    setFeedback(null);
+    if (darkPreviewUrl) URL.revokeObjectURL(darkPreviewUrl);
+    setDarkFile(selected);
+    setDarkPreviewUrl(selected ? URL.createObjectURL(selected) : null);
+    if (selected) setRemoveDarkImage(false);
+  }
+
+  function clearLightImage() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setFile(null);
+    setPreviewUrl(null);
+    setRemoveLightImage(true);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  function clearDarkImage() {
+    if (darkPreviewUrl) URL.revokeObjectURL(darkPreviewUrl);
+    setDarkFile(null);
+    setDarkPreviewUrl(null);
+    setRemoveDarkImage(true);
+    if (darkFileInputRef.current) darkFileInputRef.current.value = "";
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -321,14 +363,6 @@ export default function SkillsManager({
       return;
     }
 
-    if (!editingSkill && !file) {
-      setFeedback({
-        type: "error",
-        message: "Sélectionne une image avant d'enregistrer.",
-      });
-      return;
-    }
-
     setSubmitting(true);
     try {
       const formData = new FormData();
@@ -338,6 +372,13 @@ export default function SkillsManager({
       formData.append("description", description);
       if (file) {
         formData.append("image", file);
+      } else if (removeLightImage) {
+        formData.append("removeImage", "true");
+      }
+      if (darkFile) {
+        formData.append("imageDark", darkFile);
+      } else if (removeDarkImage) {
+        formData.append("removeImageDark", "true");
       }
 
       const isEdit = Boolean(editingSkill);
@@ -427,7 +468,11 @@ export default function SkillsManager({
     return matchesCategory && matchesQuery;
   });
 
-  const activePreview = previewUrl || editingSkill?.imageUrl || null;
+  const activePreview =
+    previewUrl || (removeLightImage ? null : editingSkill?.imageUrl || null);
+  const activeDarkPreview =
+    darkPreviewUrl ||
+    (removeDarkImage ? null : editingSkill?.imageUrlDark || null);
 
   return (
     <div className="space-y-6">
@@ -521,19 +566,14 @@ export default function SkillsManager({
               <div className="relative">
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-zinc-800/90 bg-zinc-950 p-2.5 shadow-inner transition group-hover:border-indigo-500/30">
-                    {skill.imageUrl ? (
-                      <img
-                        src={skill.imageUrl}
-                        alt={skill.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <span className="text-lg font-bold uppercase text-zinc-500">
-                        {skill.name.slice(0, 2) || "?"}
-                      </span>
-                    )}
+                    <ThemeImage
+                      src={skill.imageUrl}
+                      darkSrc={skill.imageUrlDark}
+                      alt={skill.name}
+                      fallbackToLogo
+                      className="h-full w-full object-contain"
+                      logoClassName="object-contain opacity-45"
+                    />
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -694,40 +734,93 @@ export default function SkillsManager({
                 />
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Logo / Image (PNG, JPG, WebP, AVIF, SVG — max 2 Mo){" "}
-                  {editingSkill ? "(optionnel si inchangé)" : "*"}
-                </label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
-                  onChange={handleFileChange}
-                  className="block w-full cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-400 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-indigo-300 hover:file:bg-indigo-500/25"
-                />
-              </div>
+              <div className="space-y-3">
+                <p className="text-[11px] leading-relaxed text-zinc-400">
+                  Une seule image suffit si elle passe sur les deux thèmes. Si
+                  aucune image n&apos;est ajoutée, le logo du portfolio (adapté
+                  au thème) est utilisé automatiquement sans duplication.
+                </p>
 
-              {activePreview && (
-                <div className="flex items-center gap-3.5 rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                  <img
-                    src={activePreview}
-                    alt="Aperçu"
-                    decoding="async"
-                    className="h-12 w-12 rounded-xl border border-zinc-800 bg-zinc-900 p-1.5 object-contain"
-                  />
-                  <div className="min-w-0 text-xs">
-                    <p className="truncate font-medium text-zinc-200">
-                      {file ? file.name : "Image actuelle conservée"}
-                    </p>
-                    <p className="text-zinc-500">
-                      {file
-                        ? `${Math.round(file.size / 1024)} Ko`
-                        : editingSkill?.imageUrl}
-                    </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {/* Image thème clair */}
+                  <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
+                    <label className="block text-[11px] font-semibold text-zinc-200">
+                      Image thème clair
+                    </label>
+                    <div className="flex h-20 items-center justify-center rounded-lg border border-neutral-200 bg-white p-2">
+                      {activePreview ? (
+                        <img
+                          src={activePreview}
+                          alt="Aperçu thème clair"
+                          decoding="async"
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <img
+                          src="/assets/image/logo/logo_light.png"
+                          alt="Logo fallback clair"
+                          className="h-10 w-10 object-contain opacity-30"
+                        />
+                      )}
+                    </div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                      onChange={handleFileChange}
+                      className="block w-full cursor-pointer text-[10px] text-zinc-400 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:px-2.5 file:py-1 file:text-[10px] file:font-medium file:text-indigo-300"
+                    />
+                    {activePreview && (
+                      <button
+                        type="button"
+                        onClick={clearLightImage}
+                        className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[10px] font-medium text-rose-400 hover:bg-rose-500/20"
+                      >
+                        Retirer
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Image thème sombre */}
+                  <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
+                    <label className="block text-[11px] font-semibold text-zinc-200">
+                      Image thème sombre
+                    </label>
+                    <div className="flex h-20 items-center justify-center rounded-lg border border-zinc-800 bg-[#09090b] p-2">
+                      {activeDarkPreview ? (
+                        <img
+                          src={activeDarkPreview}
+                          alt="Aperçu thème sombre"
+                          decoding="async"
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <img
+                          src="/assets/image/logo/logo_dark.png"
+                          alt="Logo fallback sombre"
+                          className="h-10 w-10 object-contain opacity-30"
+                        />
+                      )}
+                    </div>
+                    <input
+                      ref={darkFileInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                      onChange={handleDarkFileChange}
+                      className="block w-full cursor-pointer text-[10px] text-zinc-400 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-500/15 file:px-2.5 file:py-1 file:text-[10px] file:font-medium file:text-indigo-300"
+                    />
+                    {activeDarkPreview && (
+                      <button
+                        type="button"
+                        onClick={clearDarkImage}
+                        className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[10px] font-medium text-rose-400 hover:bg-rose-500/20"
+                      >
+                        Retirer
+                      </button>
+                    )}
                   </div>
                 </div>
-              )}
+              </div>
 
               {feedback && (
                 <div

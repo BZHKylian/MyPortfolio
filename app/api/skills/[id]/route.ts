@@ -84,7 +84,8 @@ export async function PATCH(
     }
 
     const previousImageUrl = String(existing.imageUrl ?? "");
-    let imageUrl = previousImageUrl;
+    let imageUrl =
+      formData.get("removeImage") === "true" ? "" : previousImageUrl;
 
     if (file instanceof File && file.size > 0) {
       if (file.size > MAX_FILE_SIZE) {
@@ -146,7 +147,7 @@ export async function PATCH(
       .updateOne({ _id: objectId }, { $set: updateFields });
 
     // Supprime les anciennes images du disque si remplacées ou retirées
-    if (newUploadedUrl && previousImageUrl && previousImageUrl !== newUploadedUrl) {
+    if (previousImageUrl && previousImageUrl !== imageUrl) {
       await deleteUploadFileIfLocal(
         previousImageUrl,
         SKILL_IMAGE_PREFIX,
