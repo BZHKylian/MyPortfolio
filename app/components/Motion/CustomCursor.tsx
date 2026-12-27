@@ -14,6 +14,7 @@ type CursorMode = "default" | "interactive" | "project" | "hidden";
  */
 export default function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [mode, setMode] = useState<CursorMode>("hidden");
   const [pressed, setPressed] = useState(false);
 
@@ -102,10 +103,31 @@ export default function CustomCursor() {
       setMode("hidden");
     }
 
+    function onBeforePrint() {
+      setPrinting(true);
+      document.documentElement.classList.remove("custom-cursor-active");
+    }
+
+    function onAfterPrint() {
+      setPrinting(false);
+      if (visibleRef.current) {
+        document.documentElement.classList.add("custom-cursor-active");
+      }
+    }
+
+    const printQuery = window.matchMedia("print");
+    function onPrintMediaChange(e: MediaQueryListEvent) {
+      if (e.matches) onBeforePrint();
+      else onAfterPrint();
+    }
+
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     window.addEventListener("mouseup", onMouseUp, { passive: true });
     document.addEventListener("mouseleave", onMouseLeave);
+    window.addEventListener("beforeprint", onBeforePrint);
+    window.addEventListener("afterprint", onAfterPrint);
+    printQuery.addEventListener("change", onPrintMediaChange);
     rafId = requestAnimationFrame(loop);
 
     return () => {
@@ -114,11 +136,14 @@ export default function CustomCursor() {
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
       document.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("beforeprint", onBeforePrint);
+      window.removeEventListener("afterprint", onAfterPrint);
+      printQuery.removeEventListener("change", onPrintMediaChange);
       document.documentElement.classList.remove("custom-cursor-active");
     };
   }, []);
 
-  if (!enabled) return null;
+  if (!enabled || printing) return null;
 
   const isHidden = mode === "hidden";
   const isInteractive = mode === "interactive";
@@ -127,6 +152,7 @@ export default function CustomCursor() {
   return (
     <div
       aria-hidden="true"
+      data-custom-cursor="true"
       className="pointer-events-none fixed inset-0 z-[100] overflow-hidden print:hidden"
     >
       {/* Anneau / halo externe fluide */}

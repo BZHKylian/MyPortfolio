@@ -105,6 +105,19 @@
     box-shadow: none !important;
   }
 
+  /* Masque toujours le curseur personnalisé et fige les animations en impression */
+  [data-custom-cursor="true"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+
+  .animate-page-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   /* Charte graphique : multi-pages A4 avec marges naturelles et sans coupure titre/contenu */
   #brand-book-printable,
   #brand-book-printable * {
@@ -117,12 +130,6 @@
     width: 100% !important;
     max-width: none !important;
     color: #18181b !important;
-  }
-
-  #brand-book-printable .animate-page-in {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
 
   #brand-book-printable h1,
