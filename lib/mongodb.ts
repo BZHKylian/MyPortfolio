@@ -1,4 +1,5 @@
 import { MongoClient, type Db, type MongoClientOptions } from "mongodb";
+import { ensurePortfolioIndexes } from "@/lib/db-indexes";
 
 const DEFAULT_DB_NAME = process.env.MONGODB_DB || "portfolio";
 
@@ -67,7 +68,10 @@ export function getMongoClient(): Promise<MongoClient> {
  */
 export async function getDb(dbName: string = DEFAULT_DB_NAME): Promise<Db> {
   const client = await getMongoClient();
-  return client.db(dbName);
+  const db = client.db(dbName);
+  // Démarre l'indexation idempotente une seule fois sans bloquer la requête
+  void ensurePortfolioIndexes(db);
+  return db;
 }
 
 /**
