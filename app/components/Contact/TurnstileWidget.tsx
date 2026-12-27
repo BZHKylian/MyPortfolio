@@ -43,6 +43,7 @@ export default function TurnstileWidget({
   const widgetIdRef = useRef<string | null>(null);
   const onTokenChangeRef = useRef(onTokenChange);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [errorCode, setErrorCode] = useState<string>("");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -92,8 +93,9 @@ export default function TurnstileWidget({
           "expired-callback": () => {
             onTokenChangeRef.current("");
           },
-          "error-callback": () => {
+          "error-callback": (code?: string) => {
             onTokenChangeRef.current("");
+            setErrorCode(code || "");
             setStatus("error");
           },
         });
@@ -194,12 +196,16 @@ export default function TurnstileWidget({
       {status === "error" && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
           <span>
-            Le widget anti-robot n&apos;a pas pu se charger (bloqueur de pub ou
-            domaine non autorisé dans Cloudflare).
+            {errorCode === "110200"
+              ? "Domaine non autorisé dans Cloudflare Turnstile (code 110200). Ajoute ce domaine (ex. localhost ou kylianhouedec.fr) dans les Hostnames de ton widget."
+              : errorCode === "110100" || errorCode === "110110"
+                ? `Clé publique Turnstile invalide ou désactivée (code ${errorCode}).`
+                : `Le widget anti-robot n'a pas pu se charger${errorCode ? ` (code ${errorCode})` : " (bloqueur de pub ou domaine non autorisé dans Cloudflare)"}.`}
           </span>
           <button
             type="button"
             onClick={() => {
+              setErrorCode("");
               setStatus("loading");
               setAttempt((a) => a + 1);
             }}

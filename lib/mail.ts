@@ -20,22 +20,35 @@ const ALL_SLUGS: EmailTemplateSlug[] = [
   "contact_user_confirmation",
 ];
 
+function getSmtpPassword(): string {
+  return (
+    process.env.SMTP_PASS?.trim() || process.env.SMTP_PASSWORD?.trim() || ""
+  );
+}
+
+function getSmtpSecure(port: number): boolean {
+  const raw = process.env.SMTP_SECURE?.trim().toLowerCase();
+  if (raw === "true" || raw === "1") return true;
+  if (raw === "false" || raw === "0") return false;
+  return port === 465;
+}
+
 function getTransporter() {
   const host = process.env.SMTP_HOST?.trim();
   const port = Number(process.env.SMTP_PORT || "587");
   const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
+  const pass = getSmtpPassword();
 
   if (!host || !user || !pass) {
     throw new Error(
-      "Configuration SMTP incomplète (SMTP_HOST, SMTP_USER, SMTP_PASS)."
+      "Configuration SMTP incomplète (SMTP_HOST, SMTP_USER, SMTP_PASS / SMTP_PASSWORD)."
     );
   }
 
   return nodemailer.createTransport({
     host,
     port,
-    secure: port === 465,
+    secure: getSmtpSecure(port),
     auth: { user, pass },
   });
 }
@@ -230,13 +243,13 @@ export function getMailConfigStatus() {
   const host = process.env.SMTP_HOST?.trim() || "";
   const port = Number(process.env.SMTP_PORT || "587");
   const hasUser = Boolean(process.env.SMTP_USER?.trim());
-  const hasPass = Boolean(process.env.SMTP_PASS?.trim());
+  const hasPass = Boolean(getSmtpPassword());
 
   return {
     smtpConfigured: Boolean(host && hasUser && hasPass),
     host,
     port,
-    secure: port === 465,
+    secure: getSmtpSecure(port),
     from: process.env.MAIL_FROM?.trim() || "",
     adminTo: getAdminRecipientEmail(),
     turnstileConfigured: Boolean(
