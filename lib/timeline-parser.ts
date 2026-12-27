@@ -285,10 +285,10 @@ export function buildParcoursEntries(
     });
   }
 
-  // Tri chronologique inversé : le plus récent en premier
+  // Tri chronologique (du plus ancien au plus récent) pour la frise /parcours
   return entries.sort((a, b) => {
-    if (b.end !== a.end) return b.end - a.end;
-    return b.start - a.start;
+    if (a.start !== b.start) return a.start - b.start;
+    return a.end - b.end;
   });
 }
 

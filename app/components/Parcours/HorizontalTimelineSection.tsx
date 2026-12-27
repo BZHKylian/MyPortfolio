@@ -125,8 +125,9 @@ export default function HorizontalTimelineSection({
         return;
       }
       const rect = wrapper.getBoundingClientRect();
-      const scrollable = Math.max(1, wrapper.offsetHeight - window.innerHeight);
-      const raw = -rect.top / scrollable;
+      const stickyH = Math.min(window.innerHeight, 600);
+      const scrollable = Math.max(1, wrapper.offsetHeight - stickyH);
+      const raw = (window.innerHeight * 0.1 - rect.top) / scrollable;
       const clamped = Math.min(1, Math.max(0, raw));
       setProgress(clamped);
 
@@ -232,22 +233,23 @@ export default function HorizontalTimelineSection({
     );
   }
 
-  const wrapperHeight = maxScroll > 0 ? viewportH + maxScroll : undefined;
+  const wrapperHeight =
+    maxScroll > 0 ? Math.min(viewportH, 600) + maxScroll : undefined;
 
   return (
     <div
       ref={wrapperRef}
       id={anchor || "parcours"}
-      className={`relative ${bandCls}`}
+      className={`relative py-6 ${bandCls}`}
       style={wrapperHeight ? { height: `${wrapperHeight}px` } : undefined}
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+      <div className="sticky top-[10vh] flex h-[min(76vh,560px)] flex-col justify-center overflow-hidden">
         <div className={`mx-auto w-full ${widthClass} px-6`}>
           {/* En-tête + compteur d'étape */}
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1.5">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
               {title && (
-                <h2 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
+                <h2 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl dark:text-neutral-50">
                   {title}
                 </h2>
               )}
@@ -263,7 +265,7 @@ export default function HorizontalTimelineSection({
                 <span className={`text-lg font-bold ${accent.text}`}>
                   {String(activeIndex + 1).padStart(2, "0")}
                 </span>
-                <span>/ {String(items.length).padStart(2, "0")}</span>
+                <span>/ {String(sortedItems.length).padStart(2, "0")}</span>
               </div>
               <Link
                 href="/parcours"
@@ -276,7 +278,7 @@ export default function HorizontalTimelineSection({
           </div>
 
           {/* Barre de progression horizontale */}
-          <div className="relative mb-7 h-[3px] w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+          <div className="relative mb-4 h-[3px] w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
             <div
               className="h-full origin-left rounded-full will-change-transform"
               style={{
@@ -389,7 +391,7 @@ export default function HorizontalTimelineSection({
             </div>
           </div>
 
-          <p className="mt-6 text-right text-[11px] text-neutral-400 dark:text-neutral-500">
+          <p className="mt-3 text-right text-[11px] text-neutral-400 dark:text-neutral-500">
             Fais défiler vers le bas pour parcourir la frise →
           </p>
         </div>
