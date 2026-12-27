@@ -1281,7 +1281,7 @@ export default function HomeRenderer({
             >
               <div className="flex flex-col items-center gap-1.5 @3xl:items-start">
                 <p>{config.theme.footerText}</p>
-                <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-neutral-400 @3xl:justify-start dark:text-neutral-500">
+                <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-neutral-500 @3xl:justify-start dark:text-neutral-400">
                   <Link
                     href="/mentions-legales"
                     className="transition hover:text-neutral-700 dark:hover:text-neutral-300"

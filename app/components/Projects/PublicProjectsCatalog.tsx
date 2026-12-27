@@ -215,7 +215,7 @@ export function PublicSiteChrome({
               className={`mx-auto flex ${widthClass} flex-col items-center justify-between gap-4 px-4 text-center md:flex-row md:text-left sm:px-6`}
             >
               <p className="text-neutral-500">{theme.footerText}</p>
-              <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-neutral-400 dark:text-neutral-500">
+              <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-neutral-500 dark:text-neutral-400">
                 <Link
                   href="/mentions-legales"
                   className="transition hover:text-neutral-700 dark:hover:text-neutral-300"

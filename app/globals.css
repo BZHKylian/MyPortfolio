@@ -369,17 +369,47 @@ html.custom-cursor-active [contenteditable="true"] {
   border-color: #d4d4d8 !important;
 }
 
-:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-white"]:not(button):not(button *):not([class*="bg-indigo"]):not([class*="bg-gradient"]),
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-white"]:not([class*="bg-indigo-6"]):not([class*="bg-emerald-6"]):not([class*="bg-rose-6"]):not([class*="bg-sky-6"]):not([class*="bg-violet-6"]):not([class*="bg-amber-6"]):not([class*="bg-gradient"]):not([class*="bg-[#5865F2]"]):not([class*="bg-indigo-5"]):not([class*="bg-rose-5"]):not([class*="bg-emerald-5"]),
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-100"],
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-200"],
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-300"],
-:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-400"] {
-  color: #27272a !important;
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-400"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-slate-100"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-slate-200"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-slate-300"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-neutral-100"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-neutral-200"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-neutral-300"] {
+  color: #18181b !important;
+}
+
+/* Garde le texte blanc sur les boutons et badges pleins colorés */
+:root:not(.dark) :is(.admin-shell, .admin-shell *) :is(
+  [class*="bg-indigo-6"],
+  [class*="bg-emerald-6"],
+  [class*="bg-rose-6"],
+  [class*="bg-sky-6"],
+  [class*="bg-violet-6"],
+  [class*="bg-amber-6"],
+  [class*="bg-gradient"],
+  [class*="bg-[#5865F2]"]
+),
+:root:not(.dark) :is(.admin-shell, .admin-shell *) :is(
+  [class*="bg-indigo-6"],
+  [class*="bg-emerald-6"],
+  [class*="bg-rose-6"],
+  [class*="bg-sky-6"],
+  [class*="bg-violet-6"],
+  [class*="bg-amber-6"],
+  [class*="bg-gradient"],
+  [class*="bg-[#5865F2]"]
+) * {
+  color: #ffffff !important;
 }
 
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-500"],
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-zinc-600"] {
-  color: #71717a !important;
+  color: #52525b !important;
 }
 
 :root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-indigo-200"],
@@ -400,7 +430,39 @@ html.custom-cursor-active [contenteditable="true"] {
   color: #be123c !important;
 }
 
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-amber-200"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-amber-300"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-amber-400"] {
+  color: #92400e !important;
+}
+
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-sky-200"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-sky-300"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-cyan-300"] {
+  color: #0369a1 !important;
+}
+
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-violet-200"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-violet-300"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-fuchsia-300"] {
+  color: #6d28d9 !important;
+}
+
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-teal-300"] {
+  color: #0f766e !important;
+}
+
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-pink-300"],
+:root:not(.dark) :is(.admin-shell, .admin-shell *)[class*="text-orange-300"] {
+  color: #9a3412 !important;
+}
+
 :root:not(.dark) :is(.admin-shell, .admin-shell) input,
-:root:not(.dark) :is(.admin-shell, .admin-shell) textarea {
-  color: #18181b;
+:root:not(.dark) :is(.admin-shell, .admin-shell) textarea,
+:root:not(.dark) :is(.admin-shell, .admin-shell) select {
+  color: #18181b !important;
+}
+
+:root:not(.dark) :is(.admin-shell, .admin-shell) ::placeholder {
+  color: #71717a !important;
 }

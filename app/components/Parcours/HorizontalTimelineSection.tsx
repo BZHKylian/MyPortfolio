@@ -290,7 +290,7 @@ export default function HorizontalTimelineSection({
                           className={`font-mono text-2xl font-extrabold tracking-tight ${
                             isActive
                               ? accent.text
-                              : "text-neutral-300 dark:text-neutral-700"
+                              : "text-neutral-400 dark:text-neutral-600"
                           }`}
                         >
                           {String(idx + 1).padStart(2, "0")}
