@@ -67,6 +67,8 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const SECTION_IMAGE_PREFIX = "sectionImage_";
 const SECTION_IMAGE_DARK_PREFIX = "sectionImageDark_";
+const SOCIAL_LOGO_PREFIX = "socialLogo_";
+const SOCIAL_LOGO_DARK_PREFIX = "socialLogoDark_";
 
 export async function saveHomeImage(
   file: File,
@@ -271,13 +273,17 @@ export async function parseHomeFormData(formData: FormData): Promise<{
 
   const normalized = normalizeHomeConfig(parsedJson);
 
-  // Validation préalable des images (clair + variante sombre optionnelle)
+  // Validation préalable des images (sections + logos réseaux, clair/sombre)
   const pendingFiles = new Map<string, File>();
   const pendingDarkFiles = new Map<string, File>();
+  const pendingSocialLogos = new Map<string, File>();
+  const pendingSocialLogosDark = new Map<string, File>();
   for (const [key, value] of formData.entries()) {
     const isLight = key.startsWith(SECTION_IMAGE_PREFIX);
     const isDark = key.startsWith(SECTION_IMAGE_DARK_PREFIX);
-    if (!isLight && !isDark) continue;
+    const isSocLight = key.startsWith(SOCIAL_LOGO_PREFIX);
+    const isSocDark = key.startsWith(SOCIAL_LOGO_DARK_PREFIX);
+    if (!isLight && !isDark && !isSocLight && !isSocDark) continue;
     if (!(value instanceof File) || value.size === 0) continue;
     if (value.size > MAX_FILE_SIZE) {
       return {
@@ -291,7 +297,11 @@ export async function parseHomeFormData(formData: FormData): Promise<{
         error: "Format d'image non supporté (PNG, JPG, WebP, AVIF, SVG).",
       };
     }
-    if (isDark) {
+    if (isSocDark) {
+      pendingSocialLogosDark.set(key.slice(SOCIAL_LOGO_DARK_PREFIX.length), value);
+    } else if (isSocLight) {
+      pendingSocialLogos.set(key.slice(SOCIAL_LOGO_PREFIX.length), value);
+    } else if (isDark) {
       pendingDarkFiles.set(key.slice(SECTION_IMAGE_DARK_PREFIX.length), value);
     } else {
       pendingFiles.set(key.slice(SECTION_IMAGE_PREFIX.length), value);
@@ -325,8 +335,36 @@ export async function parseHomeFormData(formData: FormData): Promise<{
       finalSections.push(sec);
     }
 
+    const finalSocials = [];
+    for (const soc of normalized.theme.socials) {
+      let nextSoc = soc;
+      const pendingLogo = pendingSocialLogos.get(soc.id);
+      if (pendingLogo) {
+        const uploadedUrl = await saveHomeImage(
+          pendingLogo,
+          `social-${soc.label || soc.id}`
+        );
+        newlySavedUrls.push(uploadedUrl);
+        nextSoc = { ...nextSoc, logoUrl: uploadedUrl };
+      }
+      const pendingLogoDark = pendingSocialLogosDark.get(soc.id);
+      if (pendingLogoDark) {
+        const uploadedDarkUrl = await saveHomeImage(
+          pendingLogoDark,
+          `social-${soc.label || soc.id}-dark`
+        );
+        newlySavedUrls.push(uploadedDarkUrl);
+        nextSoc = { ...nextSoc, logoUrlDark: uploadedDarkUrl };
+      }
+      finalSocials.push(nextSoc);
+    }
+
     return {
-      config: { ...normalized, sections: finalSections },
+      config: {
+        ...normalized,
+        theme: { ...normalized.theme, socials: finalSocials },
+        sections: finalSections,
+      },
       newlySavedUrls,
     };
   } catch (error) {

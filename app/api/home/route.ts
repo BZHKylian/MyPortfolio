@@ -34,7 +34,10 @@ export async function PUT(req: NextRequest) {
   let savedUrls: string[] = [];
   try {
     const previousConfig = await getHomeConfig();
-    const previousUrls = collectHomeLocalImageUrls(previousConfig.sections);
+    const previousUrls = collectHomeLocalImageUrls(
+      previousConfig.sections,
+      previousConfig.theme.socials
+    );
 
     const formData = await req.formData();
     const parsed = await parseHomeFormData(formData);
@@ -65,7 +68,10 @@ export async function PUT(req: NextRequest) {
       );
 
     // Supprimer les anciennes images locales non utilisées
-    const nextUrls = collectHomeLocalImageUrls(parsed.config.sections);
+    const nextUrls = collectHomeLocalImageUrls(
+      parsed.config.sections,
+      parsed.config.theme.socials
+    );
     const orphaned = [...previousUrls].filter((url) => !nextUrls.has(url));
     await Promise.all(orphaned.map((url) => deleteHomeImageIfLocal(url)));
 
@@ -95,7 +101,10 @@ export async function DELETE() {
 
   try {
     const previousConfig = await getHomeConfig();
-    const urlsToDelete = collectHomeLocalImageUrls(previousConfig.sections);
+    const urlsToDelete = collectHomeLocalImageUrls(
+      previousConfig.sections,
+      previousConfig.theme.socials
+    );
 
     const client = await clientPromise;
     const db = client.db(DB_NAME);

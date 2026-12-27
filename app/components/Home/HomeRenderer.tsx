@@ -238,14 +238,28 @@ export default function HomeRenderer({
         {valid.map((soc) => {
           const external =
             soc.url.startsWith("http://") || soc.url.startsWith("https://");
+          const logoLight =
+            sectionImageOverrides[`social_${soc.id}`] || soc.logoUrl || "";
+          const logoDark =
+            sectionImageOverrides[`social_dark_${soc.id}`] ||
+            soc.logoUrlDark ||
+            "";
           return (
             <a
               key={soc.id}
               href={soc.url}
               target={external ? "_blank" : undefined}
               rel={external ? "noopener noreferrer" : undefined}
-              className={`inline-flex items-center gap-1.5 border border-neutral-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white ${radii.btn}`}
+              className={`inline-flex items-center gap-2 border border-neutral-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white ${radii.btn}`}
             >
+              {(logoLight || logoDark) && (
+                <ThemeImage
+                  src={logoLight}
+                  darkSrc={logoDark}
+                  alt=""
+                  className="h-4 w-4 shrink-0 object-contain"
+                />
+              )}
               <span>{soc.label}</span>
             </a>
           );

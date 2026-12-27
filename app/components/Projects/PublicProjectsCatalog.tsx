@@ -246,9 +246,16 @@ export function PublicSiteChrome({
                             ? "noopener noreferrer"
                             : undefined
                         }
-                        className={`inline-flex items-center gap-1.5 border border-neutral-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-300 ${btnRadius}`}
+                        className={`inline-flex items-center gap-2 border border-neutral-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-300 ${btnRadius}`}
                       >
-                        <span>{soc.icon}</span>
+                        {(soc.logoUrl || soc.logoUrlDark) && (
+                          <ThemeImage
+                            src={soc.logoUrl}
+                            darkSrc={soc.logoUrlDark}
+                            alt=""
+                            className="h-4 w-4 shrink-0 object-contain"
+                          />
+                        )}
                         <span>{soc.label}</span>
                       </a>
                     ))}

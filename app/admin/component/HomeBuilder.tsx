@@ -208,7 +208,22 @@ export default function HomeBuilder({
       formData.append("config", JSON.stringify(config));
 
       const activeIds = new Set(config.sections.map((s) => s.id));
+      const activeSocialIds = new Set(config.theme.socials.map((s) => s.id));
       for (const [secKey, file] of Object.entries(pendingFiles)) {
+        if (secKey.startsWith("social_dark_")) {
+          const socId = secKey.slice("social_dark_".length);
+          if (activeSocialIds.has(socId)) {
+            formData.append(`socialLogoDark_${socId}`, file);
+          }
+          continue;
+        }
+        if (secKey.startsWith("social_")) {
+          const socId = secKey.slice("social_".length);
+          if (activeSocialIds.has(socId)) {
+            formData.append(`socialLogo_${socId}`, file);
+          }
+          continue;
+        }
         const isDark = secKey.endsWith("_dark");
         const baseId = isDark ? secKey.slice(0, -5) : secKey;
         if (activeIds.has(baseId)) {
@@ -1923,77 +1938,174 @@ export default function HomeBuilder({
                     </button>
                   </div>
 
-                  {config.theme.socials.map((soc, idx) => (
-                    <div
-                      key={soc.id}
-                      className="grid grid-cols-[3rem_0.9fr_1.3fr_auto] gap-1.5"
-                    >
-                      <input
-                        type="text"
-                        value={soc.icon}
-                        onChange={(e) =>
-                          updateConfig((prev) => {
-                            const next = [...prev.theme.socials];
-                            next[idx] = { ...soc, icon: e.target.value };
-                            return {
-                              ...prev,
-                              theme: { ...prev.theme, socials: next },
-                            };
-                          })
-                        }
-                        className={`${INPUT_CLS} px-1 text-center`}
-                      />
-                      <input
-                        type="text"
-                        value={soc.label}
-                        onChange={(e) =>
-                          updateConfig((prev) => {
-                            const next = [...prev.theme.socials];
-                            next[idx] = { ...soc, label: e.target.value };
-                            return {
-                              ...prev,
-                              theme: { ...prev.theme, socials: next },
-                            };
-                          })
-                        }
-                        placeholder="GitHub"
-                        className={INPUT_CLS}
-                      />
-                      <input
-                        type="text"
-                        value={soc.url}
-                        onChange={(e) =>
-                          updateConfig((prev) => {
-                            const next = [...prev.theme.socials];
-                            next[idx] = { ...soc, url: e.target.value };
-                            return {
-                              ...prev,
-                              theme: { ...prev.theme, socials: next },
-                            };
-                          })
-                        }
-                        placeholder="https://..."
-                        className={INPUT_CLS}
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateConfig((prev) => ({
-                            ...prev,
-                            theme: {
-                              ...prev.theme,
-                              socials: prev.theme.socials.filter(
-                                (item) => item.id !== soc.id
-                              ),
-                            },
-                          }))
-                        }
-                        className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-2 text-xs text-rose-400"
+                  {config.theme.socials.map((soc, idx) => {
+                    const lightLogo =
+                      previewUrls[`social_${soc.id}`] || soc.logoUrl || "";
+                    const darkLogo =
+                      previewUrls[`social_dark_${soc.id}`] ||
+                      soc.logoUrlDark ||
+                      "";
+                    return (
+                      <div
+                        key={soc.id}
+                        className="space-y-2 rounded-xl border border-zinc-800/80 bg-zinc-950/50 p-2.5"
                       >
-                        ×
-                      </button>
-                    </div>
-                  ))}
+                        <div className="grid grid-cols-[0.9fr_1.3fr_auto] gap-1.5">
+                          <input
+                            type="text"
+                            value={soc.label}
+                            onChange={(e) =>
+                              updateConfig((prev) => {
+                                const next = [...prev.theme.socials];
+                                next[idx] = { ...soc, label: e.target.value };
+                                return {
+                                  ...prev,
+                                  theme: { ...prev.theme, socials: next },
+                                };
+                              })
+                            }
+                            placeholder="GitHub"
+                            className={INPUT_CLS}
+                          />
+                          <input
+                            type="text"
+                            value={soc.url}
+                            onChange={(e) =>
+                              updateConfig((prev) => {
+                                const next = [...prev.theme.socials];
+                                next[idx] = { ...soc, url: e.target.value };
+                                return {
+                                  ...prev,
+                                  theme: { ...prev.theme, socials: next },
+                                };
+                              })
+                            }
+                            placeholder="https://..."
+                            className={INPUT_CLS}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateConfig((prev) => ({
+                                ...prev,
+                                theme: {
+                                  ...prev.theme,
+                                  socials: prev.theme.socials.filter(
+                                    (item) => item.id !== soc.id
+                                  ),
+                                },
+                              }))
+                            }
+                            className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-2 text-xs text-rose-400"
+                          >
+                            ×
+                          </button>
+                        </div>
+
+                        {/* Logos clair / sombre du réseau */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-white px-2 py-1.5">
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded">
+                              {lightLogo ? (
+                                <img
+                                  src={lightLogo}
+                                  alt={`${soc.label} clair`}
+                                  className="h-full w-full object-contain"
+                                />
+                              ) : (
+                                <span className="text-[9px] font-semibold text-neutral-400">
+                                  C
+                                </span>
+                              )}
+                            </div>
+                            <label className="min-w-0 flex-1 cursor-pointer truncate text-[10px] font-medium text-neutral-700 hover:text-indigo-600">
+                              Logo clair
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0] ?? null;
+                                  e.target.value = "";
+                                  handleSelectImage(`social_${soc.id}`, f);
+                                }}
+                                className="sr-only"
+                              />
+                            </label>
+                            {lightLogo && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleSelectImage(`social_${soc.id}`, null);
+                                  updateConfig((prev) => {
+                                    const next = [...prev.theme.socials];
+                                    next[idx] = { ...soc, logoUrl: "" };
+                                    return {
+                                      ...prev,
+                                      theme: { ...prev.theme, socials: next },
+                                    };
+                                  });
+                                }}
+                                className="text-[11px] font-bold text-rose-500"
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-[#09090b] px-2 py-1.5">
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded">
+                              {darkLogo ? (
+                                <img
+                                  src={darkLogo}
+                                  alt={`${soc.label} sombre`}
+                                  className="h-full w-full object-contain"
+                                />
+                              ) : (
+                                <span className="text-[9px] font-semibold text-zinc-500">
+                                  S
+                                </span>
+                              )}
+                            </div>
+                            <label className="min-w-0 flex-1 cursor-pointer truncate text-[10px] font-medium text-zinc-300 hover:text-indigo-400">
+                              Logo sombre
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0] ?? null;
+                                  e.target.value = "";
+                                  handleSelectImage(`social_dark_${soc.id}`, f);
+                                }}
+                                className="sr-only"
+                              />
+                            </label>
+                            {darkLogo && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleSelectImage(
+                                    `social_dark_${soc.id}`,
+                                    null
+                                  );
+                                  updateConfig((prev) => {
+                                    const next = [...prev.theme.socials];
+                                    next[idx] = { ...soc, logoUrlDark: "" };
+                                    return {
+                                      ...prev,
+                                      theme: { ...prev.theme, socials: next },
+                                    };
+                                  });
+                                }}
+                                className="text-[11px] font-bold text-rose-400"
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {/* Pied de page */}

@@ -254,6 +254,8 @@ export interface HomeSocialLink {
   label: string;
   url: string;
   icon: string;
+  logoUrl?: string;
+  logoUrlDark?: string;
 }
 
 export interface HomeNavbarConfig {
@@ -1188,6 +1190,9 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
             icon: String(r.icon ?? "").slice(0, 8),
             label: String(r.label ?? "").slice(0, 40),
             url: validateHomeUrl(String(r.url ?? "")) ?? "",
+            logoUrl: validateHomeImageUrl(String(r.logoUrl ?? "")) ?? "",
+            logoUrlDark:
+              validateHomeImageUrl(String(r.logoUrlDark ?? "")) ?? "",
           };
         })
         .slice(0, 10)
@@ -1615,7 +1620,8 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
 }
 
 export function collectHomeLocalImageUrls(
-  sections: readonly HomeSection[]
+  sections: readonly HomeSection[],
+  socials: readonly HomeSocialLink[] = []
 ): Set<string> {
   const urls = new Set<string>();
   for (const sec of sections) {
@@ -1626,6 +1632,14 @@ export function collectHomeLocalImageUrls(
       if (sec.imageUrlDark?.startsWith(HOME_IMAGE_PREFIX)) {
         urls.add(sec.imageUrlDark);
       }
+    }
+  }
+  for (const soc of socials) {
+    if (soc.logoUrl?.startsWith(HOME_IMAGE_PREFIX)) {
+      urls.add(soc.logoUrl);
+    }
+    if (soc.logoUrlDark?.startsWith(HOME_IMAGE_PREFIX)) {
+      urls.add(soc.logoUrlDark);
     }
   }
   return urls;
