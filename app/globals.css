@@ -118,7 +118,34 @@
     transform: none !important;
   }
 
+  /* Pages dédiées pour l'export PDF de la charte graphique (clair / sombre) */
+  @page brandbook_light {
+    size: A4 portrait;
+    margin: 14mm;
+    background: #ffffff;
+  }
+
+  @page brandbook_dark {
+    size: A4 portrait;
+    margin: 14mm;
+    background: #09090b;
+  }
+
   /* Charte graphique : multi-pages A4 avec marges naturelles et sans coupure titre/contenu */
+  html[data-print-theme="light"],
+  html[data-print-theme="light"] body {
+    background: #ffffff !important;
+    color: #18181b !important;
+    color-scheme: light !important;
+  }
+
+  html[data-print-theme="dark"],
+  html[data-print-theme="dark"] body {
+    background: #09090b !important;
+    color: #f4f4f5 !important;
+    color-scheme: dark !important;
+  }
+
   #brand-book-printable,
   #brand-book-printable * {
     -webkit-print-color-adjust: exact !important;
@@ -129,7 +156,20 @@
     display: block !important;
     width: 100% !important;
     max-width: none !important;
+    padding: 6mm 6mm !important;
+    box-sizing: border-box !important;
+  }
+
+  html[data-print-theme="light"] #brand-book-printable {
+    page: brandbook_light;
+    background: #ffffff !important;
     color: #18181b !important;
+  }
+
+  html[data-print-theme="dark"] #brand-book-printable {
+    page: brandbook_dark;
+    background: #09090b !important;
+    color: #f4f4f5 !important;
   }
 
   #brand-book-printable h1,
@@ -150,6 +190,7 @@
   #brand-book-printable .print-break-before {
     break-before: page !important;
     page-break-before: always !important;
+    padding-top: 4mm !important;
   }
 
   #brand-book-printable .print-avoid-break {

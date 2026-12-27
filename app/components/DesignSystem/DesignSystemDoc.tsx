@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   getHomeAccent,
@@ -183,6 +183,47 @@ export default function DesignSystemDoc({
   const [demoSwitch, setDemoSwitch] = useState(true);
   const [demoCheck, setDemoCheck] = useState(true);
   const [demoTab, setDemoTab] = useState<"a" | "b">("a");
+  const printRestoreRef = useRef<(() => void) | null>(null);
+
+  const restoreThemeAfterPrint = useCallback(() => {
+    if (printRestoreRef.current) {
+      printRestoreRef.current();
+      printRestoreRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      restoreThemeAfterPrint();
+    };
+  }, [restoreThemeAfterPrint]);
+
+  function exportPdf(pdfTheme: "light" | "dark") {
+    restoreThemeAfterPrint();
+
+    const root = document.documentElement;
+    const wasDark = root.classList.contains("dark");
+    const prevPrintTheme = root.dataset.printTheme;
+
+    root.dataset.printTheme = pdfTheme;
+    root.classList.toggle("dark", pdfTheme === "dark");
+
+    const cleanup = () => {
+      root.classList.toggle("dark", wasDark);
+      if (prevPrintTheme) root.dataset.printTheme = prevPrintTheme;
+      else delete root.dataset.printTheme;
+      window.removeEventListener("afterprint", cleanup);
+    };
+
+    printRestoreRef.current = cleanup;
+    window.addEventListener("afterprint", cleanup);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        window.print();
+      });
+    });
+  }
 
   async function copyHex(hex: string) {
     try {
@@ -217,13 +258,22 @@ export default function DesignSystemDoc({
             ))}
           </nav>
 
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${activeAccent.button}`}
-          >
-            <span>Exporter en PDF (A4)</span>
-          </button>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => exportPdf("dark")}
+              className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${activeAccent.button}`}
+            >
+              <span>PDF Thème sombre</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => exportPdf("light")}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
+            >
+              <span>PDF Thème clair</span>
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -232,15 +282,24 @@ export default function DesignSystemDoc({
         {/* Barre d'export mobile / tablette */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white/85 px-4 py-3 lg:hidden print:hidden dark:border-neutral-800 dark:bg-neutral-900/60">
           <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
-            Version imprimable A4 prête
+            Export PDF A4
           </span>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${activeAccent.button}`}
-          >
-            Exporter PDF (A4)
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => exportPdf("dark")}
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${activeAccent.button}`}
+            >
+              Thème sombre
+            </button>
+            <button
+              type="button"
+              onClick={() => exportPdf("light")}
+              className="rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
+            >
+              Thème clair
+            </button>
+          </div>
         </div>
 
         {/* Couverture éditoriale accordée à l'en-tête du CV / Hero / Bannière LinkedIn */}
