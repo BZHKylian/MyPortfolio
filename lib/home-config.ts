@@ -328,6 +328,8 @@ export interface HomeFaqItem {
   id: string;
   question: string;
   answer: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
 }
 
 export interface HomeQuickLinkItem {
@@ -1585,6 +1587,8 @@ export function normalizeHomeConfig(raw: unknown): HomeConfig {
                     id: String(r.id ?? `faq-${idx}`),
                     question: String(r.question ?? "").slice(0, 200),
                     answer: String(r.answer ?? "").slice(0, 3000),
+                    ctaLabel: String(r.ctaLabel ?? "").trim().slice(0, 60),
+                    ctaUrl: validateHomeUrl(String(r.ctaUrl ?? "")) ?? "",
                   };
                 })
                 .slice(0, 30)

@@ -1328,6 +1328,30 @@ export default function HomeSectionEditor({
                     placeholder="Réponse..."
                     className={INPUT_CLS}
                   />
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={item.ctaLabel ?? ""}
+                      onChange={(e) => {
+                        const next = [...section.items];
+                        next[idx] = { ...item, ctaLabel: e.target.value };
+                        onChange({ ...section, items: next });
+                      }}
+                      placeholder="Bouton (optionnel, ex. Voir mes projets)"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      type="text"
+                      value={item.ctaUrl ?? ""}
+                      onChange={(e) => {
+                        const next = [...section.items];
+                        next[idx] = { ...item, ctaUrl: e.target.value };
+                        onChange({ ...section, items: next });
+                      }}
+                      placeholder="Lien (ex. /projets, /contact, https://...)"
+                      className={INPUT_CLS}
+                    />
+                  </div>
                 </div>
               ))}
               <button

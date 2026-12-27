@@ -1180,8 +1180,17 @@ export default function HomeRenderer({
                         </span>
                       </button>
                       {isOpen && (
-                        <div className="border-t border-neutral-200 px-4 py-3.5 text-xs leading-relaxed whitespace-pre-wrap text-neutral-600 @3xl:px-5 @3xl:py-4 dark:border-neutral-800 dark:text-neutral-300">
-                          {item.answer || "Réponse à rédiger."}
+                        <div className="space-y-3 border-t border-neutral-200 px-4 py-3.5 text-xs leading-relaxed whitespace-pre-wrap text-neutral-600 @3xl:px-5 @3xl:py-4 dark:border-neutral-800 dark:text-neutral-300">
+                          <p>{item.answer || "Réponse à rédiger."}</p>
+                          {item.ctaLabel && item.ctaUrl && (
+                            <div className="pt-1">
+                              <CtaButton
+                                label={`${item.ctaLabel} →`}
+                                url={item.ctaUrl}
+                                className={`inline-flex w-fit items-center gap-1.5 px-3.5 py-2 text-xs font-semibold ${radii.btn} ${accent.button}`}
+                              />
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
