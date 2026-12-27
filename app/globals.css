@@ -52,25 +52,38 @@
 }
 
 @media print {
+  /* Marges confortables par défaut pour les documents multi-pages (ex: Charte graphique) */
   @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  /* Page dédiée sans marges pour le CV A4 */
+  @page cvpage {
     size: A4 portrait;
     margin: 0mm;
   }
 
   html,
   body {
-    width: 210mm !important;
-    height: 297mm !important;
     margin: 0 !important;
     padding: 0 !important;
-    overflow: hidden !important;
     background: #ffffff !important;
-    color: #09090b !important;
+    color: #18181b !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Conserve fidèlement les fonds, dégradés, bordures et grille du CV */
+  /* CV : 1 page A4 exacte sans aucune marge */
+  html:has(#cv-printable-document),
+  body:has(#cv-printable-document) {
+    width: 210mm !important;
+    height: 297mm !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    color: #09090b !important;
+  }
+
   #cv-printable-document,
   #cv-printable-document * {
     -webkit-print-color-adjust: exact !important;
@@ -78,6 +91,7 @@
   }
 
   #cv-printable-document {
+    page: cvpage;
     position: fixed !important;
     inset: 0 !important;
     width: 210mm !important;
@@ -91,102 +105,24 @@
     box-shadow: none !important;
   }
 
-  /* Export PDF A4 multi-pages de la charte graphique (sans affecter le CV) */
-  @page brandbook {
-    size: A4 portrait;
-    margin: 15mm 14mm 15mm 14mm;
-  }
-
-  html:has(#brand-book-printable),
-  body:has(#brand-book-printable) {
-    width: auto !important;
-    height: auto !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    background: #ffffff !important;
-    color: #18181b !important;
-    color-scheme: light !important;
-  }
-
-  /* Casse le flex/min-h-screen parent qui perturbe la pagination Chromium */
-  body:has(#brand-book-printable) > div,
-  body:has(#brand-book-printable) > div > div,
-  body:has(#brand-book-printable) main {
-    display: block !important;
-    min-height: 0 !important;
-    height: auto !important;
-    overflow: visible !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    background: #ffffff !important;
-  }
-
-  body:has(#brand-book-printable) .site-pattern-overlay {
-    display: none !important;
-  }
-
-  body:has(#brand-book-printable) .animate-page-in {
-    display: block !important;
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  #brand-book-printable {
-    page: brandbook;
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
-    padding: 6mm 6mm 8mm 6mm !important;
-    box-sizing: border-box !important;
-    color: #18181b !important;
-    background: #ffffff !important;
-  }
-
+  /* Charte graphique : multi-pages A4 avec marges naturelles et sans coupure titre/contenu */
   #brand-book-printable,
   #brand-book-printable * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Assure un contraste propre même si le site est imprimé depuis le mode sombre */
-  #brand-book-printable :is(section, footer) [class*="dark:bg-neutral-900"],
-  #brand-book-printable :is(section, footer) [class*="dark:bg-neutral-950"] {
-    background-color: #ffffff !important;
-  }
-
-  #brand-book-printable :is(section, footer) [class*="bg-neutral-50"],
-  #brand-book-printable :is(section, footer) thead {
-    background-color: #f4f4f5 !important;
-  }
-
-  #brand-book-printable :is(section, footer) [class*="dark:border-neutral-800"],
-  #brand-book-printable :is(section, footer) [class*="divide-neutral-800"] {
-    border-color: #e4e4e7 !important;
-  }
-
-  #brand-book-printable :is(section, footer) [class*="dark:text-white"],
-  #brand-book-printable :is(section, footer) [class*="dark:text-neutral-100"],
-  #brand-book-printable :is(section, footer) [class*="dark:text-neutral-200"] {
+  #brand-book-printable {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
     color: #18181b !important;
   }
 
-  #brand-book-printable :is(section, footer) [class*="dark:text-neutral-300"],
-  #brand-book-printable :is(section, footer) [class*="dark:text-neutral-400"] {
-    color: #52525b !important;
-  }
-
-  /* Garde les blocs noirs explicites (logo sombre, motifs) avec du texte lisible */
-  #brand-book-printable .print-dark-card {
-    background-color: #09090b !important;
-    color: #f4f4f5 !important;
-  }
-
-  #brand-book-printable .print-dark-card * {
-    color: #d4d4d8 !important;
+  #brand-book-printable .animate-page-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   #brand-book-printable h1,
@@ -201,25 +137,17 @@
   #brand-book-printable > section {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    padding-top: 2mm !important;
-    margin-bottom: 6mm !important;
+    margin-bottom: 18px !important;
   }
 
   #brand-book-printable .print-break-before {
     break-before: page !important;
     page-break-before: always !important;
-    padding-top: 4mm !important;
   }
 
   #brand-book-printable .print-avoid-break {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-  }
-
-  #brand-book-printable footer {
-    margin-top: 8mm !important;
-    padding-top: 4mm !important;
-    padding-bottom: 2mm !important;
   }
 }
 

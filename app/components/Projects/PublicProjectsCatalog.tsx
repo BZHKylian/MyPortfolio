@@ -56,14 +56,14 @@ export function PublicSiteChrome({
     >
       {/* Ambiance de fond partagée */}
       {theme.backgroundStyle === "aurora" && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden print:hidden">
           <div
             className={`absolute -top-32 left-1/2 h-80 w-[34rem] -translate-x-1/2 rounded-full blur-3xl md:h-96 md:w-[46rem] ${accent.glow}`}
           />
         </div>
       )}
       {theme.backgroundStyle === "mesh" && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-60">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-60 print:hidden">
           <div
             className={`absolute -left-24 top-0 h-96 w-96 rounded-full blur-3xl ${accent.glow}`}
           />
@@ -74,7 +74,7 @@ export function PublicSiteChrome({
       )}
       {theme.backgroundStyle === "grid" && (
         <div
-          className="site-pattern-overlay pointer-events-none absolute inset-0 z-0"
+          className="site-pattern-overlay pointer-events-none absolute inset-0 z-0 print:hidden"
           style={
             {
               backgroundImage: `linear-gradient(to right, rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px), linear-gradient(to bottom, rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px)`,
@@ -87,7 +87,7 @@ export function PublicSiteChrome({
       )}
       {theme.backgroundStyle === "dots" && (
         <div
-          className="site-pattern-overlay pointer-events-none absolute inset-0 z-0"
+          className="site-pattern-overlay pointer-events-none absolute inset-0 z-0 print:hidden"
           style={
             {
               backgroundImage: `radial-gradient(rgb(var(--site-pattern-rgb)) ${theme.patternSize}px, transparent ${theme.patternSize}px)`,
