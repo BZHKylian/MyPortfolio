@@ -287,25 +287,37 @@ export default function HorizontalTimelineSection({
             />
           </div>
 
-          {/* Rail horizontal avec léger flou/fondu sur les deux bords */}
+          {/* Rail horizontal avec flou et fondu progressifs sur les deux bords */}
           <div className="relative">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 z-20 w-12 bg-gradient-to-r from-white/95 via-white/50 to-transparent backdrop-blur-[1.5px] dark:from-neutral-950/95 dark:via-neutral-950/50"
+              className="pointer-events-none absolute inset-y-0 left-0 z-20 w-24 bg-gradient-to-r from-white/90 via-white/40 to-transparent backdrop-blur-[6px] dark:from-neutral-950/90 dark:via-neutral-950/40"
+              style={{
+                maskImage:
+                  "linear-gradient(to right, black 0%, black 25%, transparent 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, black 0%, black 25%, transparent 100%)",
+              }}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 z-20 w-12 bg-gradient-to-l from-white/95 via-white/50 to-transparent backdrop-blur-[1.5px] dark:from-neutral-950/95 dark:via-neutral-950/50"
+              className="pointer-events-none absolute inset-y-0 right-0 z-20 w-24 bg-gradient-to-l from-white/90 via-white/40 to-transparent backdrop-blur-[6px] dark:from-neutral-950/90 dark:via-neutral-950/40"
+              style={{
+                maskImage:
+                  "linear-gradient(to left, black 0%, black 25%, transparent 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(to left, black 0%, black 25%, transparent 100%)",
+              }}
             />
 
             <div
               ref={viewportRef}
-              className="w-full overflow-hidden px-4 py-2"
+              className="w-full overflow-hidden px-6 py-2"
               style={{
                 maskImage:
-                  "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
+                  "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
                 WebkitMaskImage:
-                  "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
+                  "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
               }}
             >
               <div
